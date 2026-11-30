@@ -98,7 +98,8 @@ export const searchListingsTool = defineTool({
       .max(300)
       .optional()
       .describe("What the visitor asked for in their words (views, features, style)"),
-    purpose: z.enum(["sale", "rent"]).optional(),
+    // "buy" is what visitors say, and what a model in a hurry sends: it means sale.
+    purpose: z.enum(["sale", "rent", "buy"]).optional(),
     areas: z.array(z.string().max(80)).max(5).optional().describe("Area or building names"),
     types: z
       .array(z.string().max(40))
@@ -118,17 +119,21 @@ export const searchListingsTool = defineTool({
   }),
   async run(input, ctx) {
     const db = await dbOf(ctx);
-    const market = await loadSettings("market", db);
+    // The lookups do not depend on each other: one round trip instead of three.
+    const [market, found, typeSlugs] = await Promise.all([
+      loadSettings("market", db),
+      input.areas?.length ? findLocations(db, input.areas) : null,
+      input.types?.length ? findTypeSlugs(db, input.types) : null,
+    ]);
     const filters: HybridFilters = {};
-    if (input.purpose) filters.purpose = input.purpose;
+    if (input.purpose) filters.purpose = input.purpose === "buy" ? "sale" : input.purpose;
     if (input.completion) filters.completion = input.completion;
     if (input.minPrice !== undefined) filters.min = input.minPrice;
     if (input.maxPrice !== undefined) filters.max = input.maxPrice;
     if (input.beds?.length) filters.beds = input.beds;
     if (input.polygon) filters.poly = input.polygon;
     const unknownAreas: string[] = [];
-    if (input.areas?.length) {
-      const found = await findLocations(db, input.areas);
+    if (input.areas?.length && found) {
       filters.loc = found.map((l) => l.slug);
       unknownAreas.push(
         ...input.areas.filter(
@@ -143,10 +148,7 @@ export const searchListingsTool = defineTool({
           advice: `The agency has no area called ${input.areas.join(", ")}. Say so and ask where else they would like to look.`,
         };
     }
-    if (input.types?.length) {
-      const slugs = await findTypeSlugs(db, input.types);
-      if (slugs.length) filters.type = slugs;
-    }
+    if (typeSlugs?.length) filters.type = typeSlugs;
     const res = await hybridSearch({ text: input.text ?? null, filters, limit: 6 }, { db });
     const f = marketFormats(market);
     return {

@@ -95,6 +95,26 @@ async function textRanking(
   return rows.rows.map((r) => r.id);
 }
 
+/**
+ * A visitor's words, embedded once: the same question asked again (by them or someone else)
+ * skips the Workers AI call. Plain vectors per process (never a pending promise), for 10
+ * minutes, at most 200 of them. Prices and availability are never cached: they come from the
+ * live rows on every search.
+ */
+const QUERY_VECTORS = new Map<string, { vector: number[]; at: number }>();
+const QUERY_VECTOR_TTL_MS = 10 * 60_000;
+
+async function embedQuery(provider: EmbeddingProvider, text: string): Promise<number[]> {
+  const key = `${provider.model}|${text.trim().toLowerCase()}`;
+  const hit = QUERY_VECTORS.get(key);
+  if (hit && Date.now() - hit.at < QUERY_VECTOR_TTL_MS) return hit.vector;
+  const { vectors } = await provider.embed([text]);
+  const vector = vectors[0]!;
+  if (QUERY_VECTORS.size >= 200) QUERY_VECTORS.delete(QUERY_VECTORS.keys().next().value!);
+  QUERY_VECTORS.set(key, { vector, at: Date.now() });
+  return vector;
+}
+
 export async function hybridSearch(
   input: { text?: string | null; filters?: HybridFilters; limit?: number },
   options: { db?: DbOrTx; provider?: EmbeddingProvider } = {},
@@ -142,11 +162,11 @@ export async function hybridSearch(
   } else {
     const provider = options.provider ?? (await currentEmbeddingProvider(db));
     const tsquery = orTsQuery(text);
-    const [{ vectors }, words] = await Promise.all([
-      provider.embed([text]),
+    const [vectors, words] = await Promise.all([
+      embedQuery(provider, text),
       tsquery ? textRanking(db, "property", tsquery, candidates) : Promise.resolve([]),
     ]);
-    const vector = await vectorRanking(db, "property", vectors[0]!, provider.model, candidates);
+    const vector = await vectorRanking(db, "property", vectors, provider.model, candidates);
     // Title, building and reference matches (works even before a listing is indexed).
     const titles = tsquery
       ? (

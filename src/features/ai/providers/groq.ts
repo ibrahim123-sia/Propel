@@ -147,6 +147,8 @@ export function groqRequestBody(
         },
       };
     });
+  // Reasoning models (gpt-oss on Workers AI and Groq) think less, and answer sooner, on "low".
+  if (req.effort && /gpt-oss/.test(req.model)) body.reasoning_effort = req.effort;
   if (stream) {
     body.stream = true;
     body.stream_options = { include_usage: true };

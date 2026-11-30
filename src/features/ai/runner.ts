@@ -2,6 +2,7 @@ import "server-only";
 import { getDb, type DbOrTx } from "@/db/client";
 import type { AiFeature } from "@/db/schema/ai";
 import { ai as t } from "@/lib/i18n/dictionaries/ai";
+import { log } from "@/lib/log";
 import { proposeAction, type ProposedAction } from "./actions";
 import { AiNotConfiguredError, providerFor, type AiConfig, type ModelTier } from "./config";
 import { checkAiAvailable, notifySpendThresholds, type AiBlockReason } from "./limits";
@@ -184,7 +185,20 @@ export async function runAgent(options: RunAgentOptions): Promise<RunAgentResult
   let cost = 0;
   let model: string | null = null;
   let steps = 0;
-  const finish = (status: RunStatus, text: string, extra: Partial<RunAgentResult> = {}) => ({
+  // Where the time goes (one "ai.timing" log line per run): set-up, each model call (and when
+  // its first text came), each tool.
+  const started = Date.now();
+  const timing: Record<string, number | string>[] = [];
+  const finish = (status: RunStatus, text: string, extra: Partial<RunAgentResult> = {}) => {
+    log("info", "ai.timing", {
+      feature: options.feature,
+      status,
+      totalMs: Date.now() - started,
+      steps: timing,
+    });
+    return finishRun(status, text, extra);
+  };
+  const finishRun = (status: RunStatus, text: string, extra: Partial<RunAgentResult> = {}) => ({
     status,
     text,
     messages,
@@ -223,10 +237,19 @@ export async function runAgent(options: RunAgentOptions): Promise<RunAgentResult
   const ctx: AiToolContext = { ...options.context, feature: options.feature, db };
   const maxSteps = options.maxSteps ?? DEFAULT_MAX_STEPS;
   const requestModel = config.models[options.tier ?? "chat"];
+  timing.push({ step: "setup", ms: Date.now() - started });
 
   while (steps < maxSteps) {
     steps += 1;
     let response: AiResponse;
+    const callStart = Date.now();
+    let firstTextMs: number | null = null;
+    const onEvent = options.onEvent
+      ? (event: RunEvent) => {
+          if (event.type === "text" && firstTextMs === null) firstTextMs = Date.now() - callStart;
+          options.onEvent!(event);
+        }
+      : undefined;
     try {
       response = await callModel(
         provider,
@@ -240,8 +263,14 @@ export async function runAgent(options: RunAgentOptions): Promise<RunAgentResult
           effort: options.effort,
           signal: options.signal,
         },
-        options.onEvent,
+        onEvent,
       );
+      timing.push({
+        step: "model",
+        ms: Date.now() - callStart,
+        // Set inside the callback, which TypeScript's narrowing cannot see.
+        ...((firstTextMs as number | null) !== null ? { firstTextMs: firstTextMs! } : {}),
+      });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       console.error(`[ai] ${options.feature} call failed:`, message);
@@ -269,7 +298,14 @@ export async function runAgent(options: RunAgentOptions): Promise<RunAgentResult
     if (response.stopReason !== "tool_use" || calls.length === 0) return finish("done", text);
 
     // All results go back in one user message, in the order of the calls.
-    const outcomes = await Promise.all(calls.map((call) => runTool(call, tools, ctx, db)));
+    const outcomes = await Promise.all(
+      calls.map(async (call) => {
+        const toolStart = Date.now();
+        const outcome = await runTool(call, tools, ctx, db);
+        timing.push({ step: `tool:${call.name}`, ms: Date.now() - toolStart });
+        return outcome;
+      }),
+    );
     for (const o of outcomes) {
       toolCalls.push(o.log);
       if (o.proposal) proposals.push(o.proposal);
