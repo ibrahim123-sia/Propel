@@ -1,0 +1,18 @@
+/**
+ * The old Cloudflare address, now only a redirect to Vercel (see index.js).
+ * Deploy: pnpm exec wrangler deploy -c deploy/workers-redirect/wrangler.jsonc
+ * Same Worker name as the old site, so it replaces it at propel.syedibrahimali.workers.dev.
+ */
+{
+  "name": "propel",
+  "main": "index.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  // The old site's every-minute cron and its Durable Objects (Next's cache only) are gone.
+  "triggers": { "crons": [] },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["DOQueueHandler", "DOShardedTagCache"] },
+    { "tag": "v2", "deleted_classes": ["DOQueueHandler", "DOShardedTagCache"] }
+  ]
+}
