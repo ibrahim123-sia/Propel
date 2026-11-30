@@ -61,7 +61,9 @@ export type RunAgentResult = {
   error?: string;
 };
 
-export type RunEvent = AiStreamEvent | { type: "tool_result"; call: ToolCallLog };
+/** `retry`: the model call failed and runs again; drop the text it streamed so far. */
+export type RunEvent =
+  AiStreamEvent | { type: "tool_result"; call: ToolCallLog } | { type: "retry"; error: string };
 
 export type RunAgentOptions = {
   feature: AiFeature;
@@ -85,6 +87,7 @@ export type RunAgentOptions = {
 };
 
 export const DEFAULT_MAX_STEPS = 6;
+const MODEL_RETRY_DELAY_MS = 1000;
 
 async function callModel(
   provider: AiProvider,
@@ -250,21 +253,31 @@ export async function runAgent(options: RunAgentOptions): Promise<RunAgentResult
           options.onEvent!(event);
         }
       : undefined;
+    const request = {
+      model: requestModel,
+      system: options.system,
+      // A copy: the history grows after the call.
+      messages: [...messages],
+      tools: specs.length ? specs : undefined,
+      maxTokens: options.maxTokens ?? 4096,
+      effort: options.effort,
+      signal: options.signal,
+    };
     try {
-      response = await callModel(
-        provider,
-        {
-          model: requestModel,
-          system: options.system,
-          // A copy: the history grows after the call.
-          messages: [...messages],
-          tools: specs.length ? specs : undefined,
-          maxTokens: options.maxTokens ?? 4096,
-          effort: options.effort,
-          signal: options.signal,
-        },
-        onEvent,
-      );
+      try {
+        response = await callModel(provider, request, onEvent);
+      } catch (first) {
+        // One more try before giving up (a rate limit that has just passed, a model that sent a
+        // tool call the provider rejected, a dropped connection).
+        if (options.signal?.aborted) throw first;
+        const reason = first instanceof Error ? first.message : String(first);
+        log("warn", "ai.retry", { feature: options.feature, step: steps, error: reason });
+        timing.push({ step: "model-failed", ms: Date.now() - callStart });
+        options.onEvent?.({ type: "retry", error: reason });
+        await new Promise((r) => setTimeout(r, MODEL_RETRY_DELAY_MS));
+        firstTextMs = null;
+        response = await callModel(provider, request, onEvent);
+      }
       timing.push({
         step: "model",
         ms: Date.now() - callStart,

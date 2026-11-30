@@ -19,6 +19,7 @@ import { enqueue } from "@/jobs/enqueue";
 import { defineJob } from "@/jobs/types";
 import { ai as t } from "@/lib/i18n/dictionaries/ai";
 import { format } from "@/lib/i18n";
+import { log } from "@/lib/log";
 import type { AiFeature } from "@/db/schema/ai";
 import { prompt } from "../prompts";
 import { runAgent, type RunAgentResult, type RunEvent, type ToolCallLog } from "../runner";
@@ -432,6 +433,15 @@ export async function replyInConversation(
 
     const toolCalls = turn.toolCalls.map(summarise);
     if (turn.status === "unavailable" || turn.status === "error") {
+      // Only after the runner's retry failed too; the reason goes to the logs.
+      log("warn", "chat.fallback", {
+        conversationId: conv.id,
+        status: turn.status,
+        reason: turn.unavailable?.reason ?? null,
+        error: turn.unavailable?.message ?? turn.error ?? null,
+        model: turn.model,
+        steps: turn.steps,
+      });
       await fallBackToTeam(db, conv.id, turn.unavailable?.reason ?? turn.error ?? "error", now);
       return { status: "fallback", reason: turn.unavailable?.reason ?? "error" };
     }

@@ -92,6 +92,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const onEvent = (event: RunEvent) => {
     if (event.type === "text") send({ type: "text", text: event.text });
+    else if (event.type === "retry") send({ type: "reset" });
     else if (event.type === "tool_use_start") {
       send({ type: "reset" });
       send({ type: "status", tool: event.name });
