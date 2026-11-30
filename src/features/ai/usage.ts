@@ -7,6 +7,7 @@ import { loadSettings } from "@/features/settings/queries";
 import { localDateString } from "@/lib/local-date";
 import { costMicros } from "./pricing";
 import type { AiUsageCount } from "./types";
+import { addWorkersAiSpend } from "./workers-ai";
 
 /** `ai_usage`: requests, tokens and estimated cost per agency day, feature and model. */
 
@@ -50,6 +51,8 @@ export async function recordUsage(
         updatedAt: sql`now()`,
       },
     });
+  // Workers AI also counts per UTC day, against the free daily allowance (workers-ai.ts).
+  if (input.model.startsWith("@cf/")) await addWorkersAiSpend(db, cost, options.now ?? new Date());
   return cost;
 }
 
