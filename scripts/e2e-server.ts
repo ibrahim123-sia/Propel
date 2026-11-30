@@ -39,6 +39,8 @@ const env: NodeJS.ProcessEnv = {
   RATE_LIMITS: "off",
   TURNSTILE_SECRET_KEY: "off",
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: "off",
+  // Embeddings use the test provider: never Workers AI, even when .env.local has its token.
+  CLOUDFLARE_AI_TOKEN: "",
   // Brochure PDFs use fallback fonts: tests never reach Google Fonts.
   BROCHURE_WEB_FONTS: "off",
   NEXT_DIST_DIR: ".next-e2e",

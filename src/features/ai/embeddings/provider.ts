@@ -94,6 +94,46 @@ type AiBinding = {
   ) => Promise<{ data?: number[][]; shape?: number[] }>;
 };
 
+/**
+ * Off Cloudflare (Node hosting such as Vercel): the same models through the REST API, with a
+ * token that has "Workers AI: Read". Same model, same vectors, so nothing is re-indexed.
+ */
+function restBinding(): AiBinding | null {
+  const account = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
+  const token = process.env.CLOUDFLARE_AI_TOKEN?.trim();
+  if (!account || !token) return null;
+  return {
+    async run(model, input, options) {
+      const gateway = options?.gateway?.id;
+      const url = gateway
+        ? `https://gateway.ai.cloudflare.com/v1/${account}/${encodeURIComponent(gateway)}/workers-ai/${model}`
+        : `https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${model}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+        body: JSON.stringify(input),
+      });
+      const body = (await res.json().catch(() => null)) as {
+        result?: { data?: number[][]; shape?: number[] };
+        errors?: { message?: string }[];
+      } | null;
+      if (!res.ok || !body?.result)
+        throw new Error(
+          `Workers AI ${model} answered ${res.status}: ${body?.errors?.[0]?.message ?? "no result"}`,
+        );
+      return body.result;
+    },
+  };
+}
+
+/** Workers AI can be reached: the binding on Cloudflare, or the REST token elsewhere. */
+function workersAiReachable(): boolean {
+  return (
+    isWorkersRuntime() ||
+    Boolean(process.env.CLOUDFLARE_ACCOUNT_ID?.trim() && process.env.CLOUDFLARE_AI_TOKEN?.trim())
+  );
+}
+
 const BATCH = 50;
 
 export function workersAiEmbeddings(model: string, gatewayName: string | null): EmbeddingProvider {
@@ -103,12 +143,14 @@ export function workersAiEmbeddings(model: string, gatewayName: string | null): 
     dimensions: EMBEDDING_DIMENSIONS,
     thresholds: { high: 0.62, low: 0.45 },
     async embed(texts) {
-      const binding = await aiBinding<AiBinding>();
-      if (!binding)
-        throw new Error("Workers AI is only available on Cloudflare (the AI binding is missing).");
+      const run = (await aiBinding<AiBinding>()) ?? restBinding();
+      if (!run)
+        throw new Error(
+          "Workers AI needs the AI binding (Cloudflare) or CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_AI_TOKEN.",
+        );
       const vectors: number[][] = [];
       for (let i = 0; i < texts.length; i += BATCH) {
-        const out = await binding.run(
+        const out = await run.run(
           model,
           { text: texts.slice(i, i + BATCH) },
           gatewayName ? { gateway: { id: gatewayName } } : undefined,
@@ -129,15 +171,15 @@ export function workersAiEmbeddings(model: string, gatewayName: string | null): 
 }
 
 /**
- * The provider for the settings. Workers AI only exists on Cloudflare; in local development
- * and tests the test provider stands in (its vectors are stored under their own model name,
- * so the two never mix).
+ * The provider for the settings. Workers AI needs its binding (Cloudflare) or a REST token;
+ * without either (local development, tests) the test provider stands in (its vectors are
+ * stored under their own model name, so the two never mix).
  */
 export function embeddingProviderFor(config: {
   embedding: { provider: "mock" | "workers_ai"; model: string };
   gateway: { name: string } | null;
 }): EmbeddingProvider {
-  if (config.embedding.provider === "workers_ai" && isWorkersRuntime())
+  if (config.embedding.provider === "workers_ai" && workersAiReachable())
     return workersAiEmbeddings(config.embedding.model, config.gateway?.name ?? null);
   return mockEmbeddings;
 }
