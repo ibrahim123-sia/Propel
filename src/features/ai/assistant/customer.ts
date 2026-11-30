@@ -266,8 +266,9 @@ export async function runCustomerTurn(options: {
     },
     maxSteps: 8,
     maxTokens: 2048,
-    // gpt-oss thinks less on "low": the visitor sees text seconds sooner, the tools still fit.
-    effort: "low",
+    // Not "low": gpt-oss then answered without searching (no cards) and wrote listings out as
+    // bullet lists (2026-11-30, 3 of 3 runs). The streamed answer keeps the wait short.
+    effort: "medium",
     db: options.db,
     provider: options.provider,
     onEvent: options.onEvent,
