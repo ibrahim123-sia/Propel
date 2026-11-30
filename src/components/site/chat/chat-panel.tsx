@@ -338,8 +338,10 @@ export function ChatPanel({
     setErrors({});
     setText("");
     fastUntil.current = fastPollUntil();
+    // The answer starts at once; the poll shows the visitor's message meanwhile.
+    const reply = res.data.replyTo ? streamReply(res.data.replyTo) : null;
     await load(true);
-    if (res.data.replyTo) await streamReply(res.data.replyTo);
+    await reply;
   };
   const submitMessage = async () => {
     if (!text.trim()) return;
@@ -352,8 +354,9 @@ export function ChatPanel({
     if (!res?.ok) return setError(res && !res.ok ? res.error : t.failed);
     setText("");
     fastUntil.current = fastPollUntil();
+    const reply = res.data.replyTo ? streamReply(res.data.replyTo) : null;
     await load();
-    if (res.data.replyTo) await streamReply(res.data.replyTo);
+    await reply;
   };
   const submit = () => {
     if (busy) return;
@@ -401,7 +404,8 @@ export function ChatPanel({
     status === "ai" && messages.length > 0 && (humanButton === "always" || sentByMe >= 3);
   const typing = started === true && lastMine && status === "ai" && !required;
   // The streamed answer shows until the saved message (with its cards) replaces it.
-  const streaming = typing && draft?.text ? draft.text : null;
+  // Bold marks the model may write are dropped from the saved answer too (plainChatText).
+  const streaming = typing && draft?.text ? draft.text.replace(/\*\*|__/g, "") : null;
   const working = typing && draft?.tool ? (t.working[draft.tool] ?? t.workingOther) : null;
   const locked = started === true && required && !contact.hasContact;
   const err = (k: string) =>

@@ -175,6 +175,20 @@ export function historyMessages(lines: ChatLine[]): AiMessage[] {
 
 /* One turn ------------------------------------------------------------------------------- */
 
+/**
+ * The chat shows text as it is, so Markdown the model writes anyway (bold, headings, "- "
+ * bullets, despite the prompt) would show its symbols: drop the marks, keep the words.
+ */
+export function plainChatText(text: string): string {
+  return text
+    .replace(/\*\*(.+?)\*\*/gs, "$1")
+    .replace(/__(.+?)__/gs, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/^[ \t]*[-*][ \t]+/gm, "• ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 /** "I've asked our team to reply", "I'll pass this on to our agents": a promised hand-over. */
 export function claimsHandover(text: string): boolean {
   const done = /\bi(?:'ve|’ve| have)\s+(?:just\s+)?(?:asked|told|passed|forwarded|notified|let)\b/i;
@@ -421,7 +435,7 @@ export async function replyInConversation(
       await fallBackToTeam(db, conv.id, turn.unavailable?.reason ?? turn.error ?? "error", now);
       return { status: "fallback", reason: turn.unavailable?.reason ?? "error" };
     }
-    let text = turn.text;
+    let text = plainChatText(turn.text);
     let handedOver = turn.handedOver;
     if (turn.handoverOnlyClaimed)
       await handOver(db, {
