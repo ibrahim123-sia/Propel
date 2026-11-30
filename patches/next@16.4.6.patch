@@ -164,6 +164,54 @@ index c693c6587fc922b31eab1c6323d3f79242a6f5a7..f9b3a321ace91d4ba9a0a11585f2d870
      const moduleLoadingSignal = getModuleLoadingSignal();
      // We can't just use `cacheSignal.trackRead(moduleLoadingSignal.cacheReady())`,
      // because we might start and finish multiple batches of module loads while waiting for caches,
+diff --git a/dist/esm/server/lib/cache-handlers/default.js b/dist/esm/server/lib/cache-handlers/default.js
+index f6007550920eaa96f5a237e301b6f41971eefe0b..4adff5beee5b37bc0069641ec28f81d4387304da 100644
+--- a/dist/esm/server/lib/cache-handlers/default.js
++++ b/dist/esm/server/lib/cache-handlers/default.js
+@@ -29,11 +29,19 @@ export function createDefaultCacheHandler(maxSize) {
+     }
+     const memoryCache = new LRUCache(maxSize, (entry, cacheKey)=>entry.size + cacheKey.length);
+     const pendingSets = new Map();
++    // Propel patch (Cloudflare Workers): pendingSets is shared by every request in the isolate.
++    // A set started by a request that was cancelled never finished (its stream never closed),
++    // so every later get for that key, i.e. every page using that 'use cache' entry, waited
++    // forever ("Worker's code had hung", Error 1101, 2026-11-30). On Workers a get never waits
++    // for another request's set: a miss, the caller fills the entry itself. The start time of
++    // each pending set is kept on globalThis for the Worker's watchdog log.
++    const propelOnWorkers = typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
++    const propelPendingSince = globalThis.__propelPendingUseCacheSets ??= new Map();
+     const debug = process.env.NEXT_PRIVATE_DEBUG_CACHE ? console.debug.bind(console, 'DefaultCacheHandler:') : undefined;
+     return {
+         async get (cacheKey) {
+             const pendingPromise = pendingSets.get(cacheKey);
+-            if (pendingPromise) {
++            if (pendingPromise && !propelOnWorkers) {
+                 debug == null ? void 0 : debug('get', cacheKey, 'pending');
+                 await pendingPromise;
+             }
+@@ -98,8 +106,11 @@ export function createDefaultCacheHandler(maxSize) {
+                 resolvePending = resolve;
+             });
+             pendingSets.set(cacheKey, pendingPromise);
+-            const entry = await pendingEntry;
++            propelPendingSince.set(pendingPromise, Date.now());
+             try {
++                // Propel patch: awaited inside the try, so a rejected entry still resolves and
++                // removes the pending set in the `finally` (outside it, every later get hung).
++                const entry = await pendingEntry;
+                 // In production an `expire: 0` entry is dynamic: the "use cache"
+                 // wrapper regenerates it on every read instead of serving the stored
+                 // copy, so persisting it would be a wasted write of a value that is
+@@ -126,7 +137,8 @@ export function createDefaultCacheHandler(maxSize) {
+                 debug == null ? void 0 : debug('set', cacheKey, 'failed', err);
+             } finally{
+                 resolvePending();
+-                pendingSets.delete(cacheKey);
++                propelPendingSince.delete(pendingPromise);
++                if (pendingSets.get(cacheKey) === pendingPromise) pendingSets.delete(cacheKey);
+             }
+         },
+         async refreshTags () {
 diff --git a/dist/esm/server/response-cache/index.js b/dist/esm/server/response-cache/index.js
 index 8d629a259f07fae2f8068be40ab63ff6dbe184c6..a7276724b4d4df9686e5149dd33c3bc6536841ff 100644
 --- a/dist/esm/server/response-cache/index.js
@@ -242,6 +290,54 @@ index a7150c4d3ad9ea01e573a2c01a718a4daade5e9a..be74f8ed1dbb27e56ba6be31f713ce53
      const moduleLoadingSignal = getModuleLoadingSignal();
      // We can't just use `cacheSignal.trackRead(moduleLoadingSignal.cacheReady())`,
      // because we might start and finish multiple batches of module loads while waiting for caches,
+diff --git a/dist/server/lib/cache-handlers/default.js b/dist/server/lib/cache-handlers/default.js
+index c29f388b0c99f754768db33aaf31c18e5b2d4b93..4779b1cef398d8b89a8d44344192b84981431d5e 100644
+--- a/dist/server/lib/cache-handlers/default.js
++++ b/dist/server/lib/cache-handlers/default.js
+@@ -39,11 +39,19 @@ function createDefaultCacheHandler(maxSize) {
+     }
+     const memoryCache = new _lrucache.LRUCache(maxSize, (entry, cacheKey)=>entry.size + cacheKey.length);
+     const pendingSets = new Map();
++    // Propel patch (Cloudflare Workers): pendingSets is shared by every request in the isolate.
++    // A set started by a request that was cancelled never finished (its stream never closed),
++    // so every later get for that key, i.e. every page using that 'use cache' entry, waited
++    // forever ("Worker's code had hung", Error 1101, 2026-11-30). On Workers a get never waits
++    // for another request's set: a miss, the caller fills the entry itself. The start time of
++    // each pending set is kept on globalThis for the Worker's watchdog log.
++    const propelOnWorkers = typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
++    const propelPendingSince = globalThis.__propelPendingUseCacheSets ??= new Map();
+     const debug = process.env.NEXT_PRIVATE_DEBUG_CACHE ? console.debug.bind(console, 'DefaultCacheHandler:') : undefined;
+     return {
+         async get (cacheKey) {
+             const pendingPromise = pendingSets.get(cacheKey);
+-            if (pendingPromise) {
++            if (pendingPromise && !propelOnWorkers) {
+                 debug == null ? void 0 : debug('get', cacheKey, 'pending');
+                 await pendingPromise;
+             }
+@@ -108,8 +116,11 @@ function createDefaultCacheHandler(maxSize) {
+                 resolvePending = resolve;
+             });
+             pendingSets.set(cacheKey, pendingPromise);
+-            const entry = await pendingEntry;
++            propelPendingSince.set(pendingPromise, Date.now());
+             try {
++                // Propel patch: awaited inside the try, so a rejected entry still resolves and
++                // removes the pending set in the `finally` (outside it, every later get hung).
++                const entry = await pendingEntry;
+                 // In production an `expire: 0` entry is dynamic: the "use cache"
+                 // wrapper regenerates it on every read instead of serving the stored
+                 // copy, so persisting it would be a wasted write of a value that is
+@@ -136,7 +147,8 @@ function createDefaultCacheHandler(maxSize) {
+                 debug == null ? void 0 : debug('set', cacheKey, 'failed', err);
+             } finally{
+                 resolvePending();
+-                pendingSets.delete(cacheKey);
++                propelPendingSince.delete(pendingPromise);
++                if (pendingSets.get(cacheKey) === pendingPromise) pendingSets.delete(cacheKey);
+             }
+         },
+         async refreshTags () {
 diff --git a/dist/server/response-cache/index.js b/dist/server/response-cache/index.js
 index c8008b7fbb187cb0c1d56a9637362944497ea9f6..6c39240cbf4a5cbc70266479b276cdf728647391 100644
 --- a/dist/server/response-cache/index.js
