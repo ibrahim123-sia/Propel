@@ -42,6 +42,8 @@ export function HeroSearchCard({
       method="get"
       role="search"
       aria-label={t.search.submit}
+      // On phones the chat button stays hidden while this card is on screen (chat-launcher).
+      data-chat-avoid=""
       className="@container rounded-[20px] bg-surface p-3 shadow-soft md:p-4"
       onSubmit={(e) => {
         e.preventDefault();

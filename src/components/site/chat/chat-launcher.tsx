@@ -2,7 +2,9 @@
 
 import { MessageCircleIcon } from "lucide-react";
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { cn } from "cn";
 import { chat as t } from "@/lib/i18n/dictionaries/chat";
 import {
   HIDE_CHAT_EVENT,
@@ -29,6 +31,27 @@ export function ChatLauncher(props: {
   const [hidden, setHidden] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
+  const pathname = usePathname();
+  /** A card marked `data-chat-avoid` (the hero search) is on screen: phones hide the button. */
+  const [avoid, setAvoid] = useState(false);
+
+  useEffect(() => {
+    const targets = document.querySelectorAll("[data-chat-avoid]");
+    if (!targets.length || typeof IntersectionObserver === "undefined") return;
+    const visible = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) visible.add(e.target);
+        else visible.delete(e.target);
+      }
+      setAvoid(visible.size > 0);
+    });
+    targets.forEach((el) => io.observe(el));
+    return () => {
+      io.disconnect();
+      setAvoid(false); // the next page may have no card
+    };
+  }, [pathname]);
 
   useEffect(() => {
     const onOpen = (e: Event) =>
@@ -65,7 +88,12 @@ export function ChatLauncher(props: {
       type="button"
       onClick={() => setOpen({ prompt: "" })}
       aria-haspopup="dialog"
-      className="group fixed end-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-30 inline-flex h-12 items-center gap-2.5 rounded-full bg-ink ps-1.5 pe-5 text-[14px] font-semibold text-surface shadow-[0_10px_30px_-8px_rgba(20,35,43,0.45)] transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-ink-soft motion-reduce:transition-none lg:end-6 lg:bottom-6 print:hidden"
+      aria-label={t.open}
+      className={cn(
+        // Phones: a round icon button; from 640px the labelled pill.
+        "group fixed end-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-30 inline-flex size-14 items-center justify-center rounded-full bg-ink text-[14px] font-semibold text-surface shadow-[0_10px_30px_-8px_rgba(20,35,43,0.45)] transition-[transform,background-color,opacity,visibility] duration-150 hover:-translate-y-0.5 hover:bg-ink-soft motion-reduce:transition-none sm:h-12 sm:w-auto sm:justify-start sm:gap-2.5 sm:ps-1.5 sm:pe-5 lg:end-6 lg:bottom-6 print:hidden",
+        avoid && "max-sm:invisible max-sm:translate-y-3 max-sm:opacity-0",
+      )}
     >
       <span className="relative grid size-9 place-items-center rounded-full bg-surface/12">
         <MessageCircleIcon className="size-[18px]" aria-hidden />
@@ -74,7 +102,7 @@ export function ChatLauncher(props: {
           className="absolute end-0.5 top-0.5 size-2.5 rounded-full bg-success ring-2 ring-ink"
         />
       </span>
-      {t.open}
+      <span className="hidden sm:inline">{t.open}</span>
     </button>
   );
 }
