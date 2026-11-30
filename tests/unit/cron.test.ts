@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { at, every, localTime } from "@/jobs/cron";
+import { at, cronTasks, dueToday, every, localTime } from "@/jobs/cron";
 
 describe("cron schedule in the agency time zone", () => {
   it("converts UTC to the agency's local time", () => {
@@ -29,5 +29,16 @@ describe("cron schedule in the agency time zone", () => {
     expect(every(15)({ hour: 3, minute: 45, weekday: 1, day: 1 })).toBe(true);
     expect(every(15)({ hour: 3, minute: 46, weekday: 1, day: 1 })).toBe(false);
     expect(every(10)({ hour: 0, minute: 0, weekday: 1, day: 1 })).toBe(true);
+  });
+
+  it("a once-a-day run takes every task that falls on that day", () => {
+    const tuesday = { hour: 21, minute: 0, weekday: 2, day: 20 };
+    const names = (t: typeof tuesday) =>
+      cronTasks.filter((task) => dueToday(task, t)).map((task) => task.name);
+    expect(names(tuesday)).toEqual(
+      expect.arrayContaining(["jobs.run-due", "alerts.daily-digest", "listings.daily"]),
+    );
+    expect(names(tuesday)).not.toContain("alerts.weekly-digest");
+    expect(names({ ...tuesday, weekday: 1 })).toContain("alerts.weekly-digest");
   });
 });

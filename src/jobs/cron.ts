@@ -267,16 +267,29 @@ export function localTime(date: Date, timeZone: string): LocalTime {
 }
 
 /** Runs the tasks due at `scheduled`; each run is recorded in job_runs for the Jobs page. */
+/**
+ * Due at some minute of the day of `t` (same weekday and date). A host that can trigger only
+ * once a day (Vercel Hobby) runs each task that falls on that day once, at whatever time.
+ */
+export function dueToday(task: CronTask, t: LocalTime): boolean {
+  for (let minute = 0; minute < 24 * 60; minute++) {
+    if (task.due({ ...t, hour: Math.floor(minute / 60), minute: minute % 60 })) return true;
+  }
+  return false;
+}
+
 export async function runCron(
   scheduled: Date,
   tasks: CronTask[] = cronTasks,
+  options: { daily?: boolean } = {},
 ): Promise<Array<{ task: string; ok: boolean; error?: string }>> {
   const db = await getDb();
   const general = await loadSettings("general", db);
   const t = localTime(scheduled, general.timeZone);
   const results: Array<{ task: string; ok: boolean; error?: string }> = [];
+  const due = options.daily ? (x: CronTask) => dueToday(x, t) : (x: CronTask) => x.due(t);
 
-  for (const task of tasks.filter((x) => x.due(t))) {
+  for (const task of tasks.filter(due)) {
     const id = newId();
     const logged = !task.quiet;
     if (logged) {

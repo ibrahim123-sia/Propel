@@ -48,3 +48,6 @@ next-env.d.ts
 
 # product spec and build log: kept locally by the maintainers, not in the repository
 /docs/
+
+# Vercel CLI project link
+.vercel
