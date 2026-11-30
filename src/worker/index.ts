@@ -69,8 +69,12 @@ async function serve(req: Request, env: Env, ctx: Ctx): Promise<Response> {
     },
   });
   const watchdog = setTimeout(() => {
+    // Set by the Next patch: start time of each 'use cache' write still open in this isolate.
+    const sets = (globalThis as { __propelPendingUseCacheSets?: Map<unknown, number> })
+      .__propelPendingUseCacheSets;
+    const staleSets = [...(sets?.values() ?? [])].filter((t) => Date.now() - t > WATCHDOG_MS);
     console.error(
-      `[watchdog] ${req.method} ${new URL(req.url).pathname}: no response after 10 s; ${pending.size} waitUntil open\n${[...pending.values()].join("\n---\n")}`,
+      `[watchdog] ${req.method} ${new URL(req.url).pathname}: no response after 10 s; ${pending.size} waitUntil open; ${staleSets.length} 'use cache' writes open over 10 s\n${[...pending.values()].join("\n---\n")}`,
     );
   }, WATCHDOG_MS);
   try {
