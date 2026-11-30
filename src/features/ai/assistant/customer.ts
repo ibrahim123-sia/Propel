@@ -266,6 +266,8 @@ export async function runCustomerTurn(options: {
     },
     maxSteps: 8,
     maxTokens: 2048,
+    // gpt-oss thinks less on "low": the visitor sees text seconds sooner, the tools still fit.
+    effort: "low",
     db: options.db,
     provider: options.provider,
     onEvent: options.onEvent,
@@ -346,7 +348,14 @@ export type ReplyOutcome =
  */
 export async function replyInConversation(
   db: Db,
-  input: { conversationId: string; page?: PageContext | null; now?: Date; provider?: AiProvider },
+  input: {
+    conversationId: string;
+    page?: PageContext | null;
+    now?: Date;
+    provider?: AiProvider;
+    /** The answer as it is written (the website chat streams it, see /api/chat/reply). */
+    onEvent?: (event: RunEvent) => void;
+  },
 ): Promise<ReplyOutcome> {
   const now = input.now ?? new Date();
   const [conv] = await db
@@ -395,6 +404,7 @@ export async function replyInConversation(
       conversationId: conv.id,
       now,
       provider: input.provider,
+      onEvent: input.onEvent,
     });
 
     // A person may have taken over while the model was thinking: their word wins.
@@ -534,10 +544,20 @@ export const customerReplyJob = defineJob({
   },
 });
 
-/** Queues the assistant's answer to a visitor's message. */
+/**
+ * Queues the assistant's answer to a visitor's message. With `runAfter` it is a fallback: the
+ * website chat streams the answer itself (/api/chat/reply), and the job only writes it when
+ * that never happened (it skips an answered message, and defers while the stream holds the
+ * conversation's lease).
+ */
 export function queueCustomerReply(
   db: DbOrTx,
-  input: { conversationId: string; messageId: string; page?: PageContext | null },
+  input: {
+    conversationId: string;
+    messageId: string;
+    page?: PageContext | null;
+    runAfter?: Date;
+  },
 ) {
   return enqueue(
     "ai.customer_reply",
@@ -546,7 +566,7 @@ export function queueCustomerReply(
       messageId: input.messageId,
       page: input.page?.path ? { path: input.page.path.slice(0, 500) } : null,
     },
-    { db, dedupeKey: `ai.customer_reply:${input.messageId}` },
+    { db, dedupeKey: `ai.customer_reply:${input.messageId}`, runAfter: input.runAfter },
   );
 }
 

@@ -217,6 +217,8 @@ export function ChatPanel({
   const [dismissedAt, setDismissedAt] = useState(0);
   const [details, setDetails] = useState({ name: "", phone: "", email: "", website: "" });
   const [detailsErrors, setDetailsErrors] = useState<Record<string, string[]>>({});
+  /** The answer while it streams in, and the tool it is waiting on (status line). */
+  const [draft, setDraft] = useState<{ text: string; tool: string | null } | null>(null);
   const last = useRef<string | null>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLLIElement>(null);
@@ -268,7 +270,7 @@ export function ChatPanel({
   }, [started, askContactFirst]);
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
-  }, [messages.length, contact.visitorMessages]);
+  }, [messages.length, contact.visitorMessages, draft?.text, draft?.tool]);
   // The composer is one line tall and grows with what is typed.
   useLayoutEffect(() => {
     const el = composer.current;
@@ -277,10 +279,56 @@ export function ChatPanel({
     el.style.height = `${Math.min(el.scrollHeight, COMPOSER_MAX_PX)}px`;
   }, [text, started]);
 
+  /**
+   * Streams the assistant's answer (/api/chat/reply) into the window as it is written. The
+   * saved message (with its cards) then arrives through the poll and takes the draft's place;
+   * when streaming fails, the poll picks up the answer the fallback job writes.
+   */
+  const streamReply = async (messageId: string) => {
+    setDraft({ text: "", tool: null });
+    try {
+      const res = await fetch("/api/chat/reply", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ messageId, page: pagePath() }),
+      });
+      if (!res.ok || !res.body) throw new Error(String(res.status));
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buffer = "";
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += value;
+        let nl: number;
+        while ((nl = buffer.indexOf("\n")) >= 0) {
+          const line = buffer.slice(0, nl).trim();
+          buffer = buffer.slice(nl + 1);
+          if (!line) continue;
+          const event = JSON.parse(line) as
+            | { type: "text"; text: string }
+            | { type: "status"; tool: string }
+            | { type: "reset" }
+            | { type: "done" };
+          if (event.type === "text")
+            setDraft((d) => ({ text: (d?.text ?? "") + event.text, tool: null }));
+          else if (event.type === "status")
+            setDraft((d) => ({ text: d?.text ?? "", tool: event.tool }));
+          else if (event.type === "reset") setDraft((d) => ({ text: "", tool: d?.tool ?? null }));
+        }
+      }
+    } catch {
+      // The fallback job answers; the poll shows it.
+    }
+    await load();
+    setDraft(null);
+  };
+
   const startWith = async (message: string) => {
     setBusy(true);
     setError(null);
-    const res = await startChat({ ...form, message, page: pagePath() }).catch(() => null);
+    const res = await startChat({ ...form, message, page: pagePath() }, { stream: true }).catch(
+      () => null,
+    );
     setBusy(false);
     if (!res) return setError(t.failed);
     if (!res.ok) {
@@ -291,17 +339,21 @@ export function ChatPanel({
     setText("");
     fastUntil.current = fastPollUntil();
     await load(true);
+    if (res.data.replyTo) await streamReply(res.data.replyTo);
   };
   const submitMessage = async () => {
     if (!text.trim()) return;
     setBusy(true);
     setError(null);
-    const res = await sendChatMessage({ text, page: pagePath() }).catch(() => null);
+    const res = await sendChatMessage({ text, page: pagePath() }, { stream: true }).catch(
+      () => null,
+    );
     setBusy(false);
     if (!res?.ok) return setError(res && !res.ok ? res.error : t.failed);
     setText("");
     fastUntil.current = fastPollUntil();
     await load();
+    if (res.data.replyTo) await streamReply(res.data.replyTo);
   };
   const submit = () => {
     if (busy) return;
@@ -348,6 +400,9 @@ export function ChatPanel({
   const showPerson =
     status === "ai" && messages.length > 0 && (humanButton === "always" || sentByMe >= 3);
   const typing = started === true && lastMine && status === "ai" && !required;
+  // The streamed answer shows until the saved message (with its cards) replaces it.
+  const streaming = typing && draft?.text ? draft.text : null;
+  const working = typing && draft?.tool ? (t.working[draft.tool] ?? t.workingOther) : null;
   const locked = started === true && required && !contact.hasContact;
   const err = (k: string) =>
     errors[k]?.[0] ? <span className="text-[12.5px] text-danger">{errors[k]![0]}</span> : null;
@@ -620,11 +675,25 @@ export function ChatPanel({
           </li>
         )}
 
-        {typing && (
+        {streaming && (
+          <li className="pt-2" aria-live="polite">
+            <TheirLine title={title} first>
+              <p className={theirBubble}>
+                <span className="sr-only">{t.assistant}: </span>
+                {streaming}
+              </p>
+            </TheirLine>
+          </li>
+        )}
+        {typing && !streaming && (
           <li className="pt-2" role="status">
             <TheirLine title={title} first>
               <span className="flex h-10 items-center gap-1 rounded-[18px] rounded-bl-[6px] border border-border bg-surface px-4">
-                <span className="sr-only">{t.typing}</span>
+                {working ? (
+                  <span className="pe-1.5 text-[13px] text-text-muted">{working}</span>
+                ) : (
+                  <span className="sr-only">{t.typing}</span>
+                )}
                 {[0, 150, 300].map((delay) => (
                   <span
                     key={delay}

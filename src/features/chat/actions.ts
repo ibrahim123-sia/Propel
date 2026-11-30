@@ -62,6 +62,14 @@ async function aiLimited(db: Db, visitorId: string): Promise<Fail | null> {
 }
 
 /**
+ * The chat window streams the answer from /api/chat/reply; the queued job is then only a
+ * fallback for a stream that never ran (it skips an answered message).
+ */
+type StreamOption = { stream?: boolean };
+const STREAM_FALLBACK_MS = 30_000;
+const streamFallbackAt = () => new Date(Date.now() + STREAM_FALLBACK_MS);
+
+/**
  * Starts the website chat (09 §1 #3): with name and email or phone it becomes (or joins) a
  * lead with source chat. When the assistant is on (Settings -> AI) it answers (status "ai");
  * otherwise, or when it cannot, the conversation waits in the inbox for a person. Bots that
@@ -69,7 +77,8 @@ async function aiLimited(db: Db, visitorId: string): Promise<Fail | null> {
  */
 export async function startChat(
   input: ChatStartInput,
-): Promise<ActionResult<{ conversationId: string }>> {
+  options: StreamOption = {},
+): Promise<ActionResult<{ conversationId: string; replyTo?: string }>> {
   try {
     const parsed = chatStartSchema.safeParse(input);
     if (!parsed.success) {
@@ -140,12 +149,16 @@ export async function startChat(
       at: now,
       leadEvent: !lead,
     });
-    if (conv.status === "ai")
+    if (conv.status === "ai") {
       await queueCustomerReply(db, {
         conversationId: conv.id,
         messageId,
         page: { path: data.page },
+        runAfter: options.stream ? streamFallbackAt() : undefined,
       });
+      if (options.stream)
+        return { ok: true, data: { conversationId: conv.id, replyTo: messageId } };
+    }
     return { ok: true, data: { conversationId: conv.id } };
   } catch (err) {
     return toActionError(err);
@@ -153,11 +166,14 @@ export async function startChat(
 }
 
 /** A further message in the visitor's open chat. */
-export async function sendChatMessage(input: {
-  text: string;
-  website?: string;
-  page?: string;
-}): Promise<ActionResult<{ ok: true }>> {
+export async function sendChatMessage(
+  input: {
+    text: string;
+    website?: string;
+    page?: string;
+  },
+  options: StreamOption = {},
+): Promise<ActionResult<{ ok: true; replyTo?: string }>> {
   try {
     const parsed = chatMessageSchema.safeParse(input);
     if (!parsed.success) {
@@ -206,8 +222,9 @@ export async function sendChatMessage(input: {
       conversationId: conv.id,
       messageId,
       page: { path: parsed.data.page },
+      runAfter: options.stream ? streamFallbackAt() : undefined,
     });
-    return { ok: true, data: { ok: true } };
+    return { ok: true, data: options.stream ? { ok: true, replyTo: messageId } : { ok: true } };
   } catch (err) {
     return toActionError(err);
   }
