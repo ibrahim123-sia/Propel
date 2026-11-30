@@ -50,6 +50,8 @@ export async function redispatch(ids: string[]): Promise<void> {
   for (const id of ids) await dispatch(id, 0);
 }
 
+const INLINE_DELAY_MAX_MS = 120_000;
+
 async function dispatch(id: string, delayMs: number): Promise<void> {
   const driver = process.env.JOBS_DRIVER ?? env().JOBS_DRIVER;
   if (driver === "manual") return;
@@ -70,8 +72,11 @@ async function dispatch(id: string, delayMs: number): Promise<void> {
     }
   }
 
-  if (delayMs > 0) return; // the cron runs it when due
+  // Longer delays wait for the cron. A short one (a deferred chat reply, a fallback) waits in
+  // this request's background time: on Vercel Hobby the cron runs only once a day.
+  if (delayMs > INLINE_DELAY_MAX_MS) return;
   const run = async () => {
+    if (delayMs > 0) await new Promise((r) => setTimeout(r, delayMs));
     const { runJob } = await import("./runner");
     await runJob(id);
   };
