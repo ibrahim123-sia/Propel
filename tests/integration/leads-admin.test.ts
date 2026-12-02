@@ -378,9 +378,10 @@ describe("Admin -> Leads list (09 §4)", () => {
     const { csv, count } = await exportLeadsCsv(db, [sara.leadId, ben.leadId]);
     expect(count).toBe(2);
     const lines = csv.replace(/^﻿/, "").trim().split(/\r?\n/);
-    expect(lines[0]).toContain("Name,Email,Phone,Type,Source");
+    expect(lines[0]).toContain("Name,Email,Phone,Language,Type,Source");
     // Phone numbers start with "+": quoted so spreadsheets never run them as formulas.
-    expect(lines[1]).toContain("Sara Khan,sara@example.com,'+971501110001,buyer,Website form");
+    // No language known for Sara: an empty column.
+    expect(lines[1]).toContain("Sara Khan,sara@example.com,'+971501110001,,buyer,Website form");
     expect(lines[1]).toContain("Paid search,marina-2bed");
     expect(lines[2]).toContain("Ben Ortiz");
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { DownloadIcon, KanbanSquareIcon, TableIcon, TagIcon, UserRoundIcon } from "lucide-react";
+import { languageName } from "@/lib/i18n/language-name";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
@@ -228,6 +229,14 @@ export function LeadsManager({
         header: "Type",
         meta: { label: "Type" },
         cell: ({ row: { original: l } }) => <span className="capitalize">{l.type}</span>,
+      },
+      {
+        id: "language",
+        header: "Language",
+        meta: { label: "Language (to call back in)" },
+        cell: ({ row: { original: l } }) => (
+          <span className="text-text">{languageName(l.language) ?? ""}</span>
+        ),
       },
       {
         id: "source",

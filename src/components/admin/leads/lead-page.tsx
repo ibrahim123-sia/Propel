@@ -11,6 +11,7 @@ import {
   TrophyIcon,
   XCircleIcon,
 } from "lucide-react";
+import { languageName } from "@/lib/i18n/language-name";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -436,7 +437,7 @@ export function LeadPage({
               <Row label="Phone">{contact.phone}</Row>
               <Row label="WhatsApp">{contact.whatsapp}</Row>
               <Row label="Prefers">{contact.preferredContact}</Row>
-              <Row label="Language">{contact.preferredLanguage}</Row>
+              <Row label="Language">{languageName(contact.preferredLanguage)}</Row>
               <Row label="Marketing">
                 {contact.marketingConsent
                   ? `Agreed${contact.marketingConsentAt ? ` on ${new Date(contact.marketingConsentAt).toLocaleDateString("en")}` : ""}`

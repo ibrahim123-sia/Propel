@@ -21,6 +21,8 @@ export type LeadRow = {
   name: string;
   email: string | null;
   phone: string | null;
+  /** The language to call back in (contacts.preferred_language), e.g. "ar" or "ur-Latn". */
+  language: string | null;
   type: string;
   source: (typeof leads.$inferSelect)["source"];
   sourceDetail: string | null;
@@ -184,6 +186,7 @@ const rowSelect = {
   name: contacts.name,
   email: contacts.email,
   phone: contacts.phone,
+  language: contacts.preferredLanguage,
   type: leads.type,
   source: leads.source,
   sourceDetail: leads.sourceDetail,
@@ -236,6 +239,7 @@ function toRow(r: RawRow, market: Market, now: Date): LeadRow {
     name: r.name,
     email: r.email,
     phone: r.phone,
+    language: r.language,
     type: r.type,
     source: r.source,
     sourceDetail: r.sourceDetail,
