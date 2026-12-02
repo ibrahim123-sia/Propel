@@ -250,6 +250,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The website chat in any of its languages: Latin from the body font's own face, Arabic and
+   Urdu, and Hindi from their faces, Chinese from the system's fonts (src/lib/fonts.ts). */
+@utility font-chat {
+  font-family:
+    var(--font-body-face), var(--font-chat-scripts), var(--font-body), "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

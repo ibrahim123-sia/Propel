@@ -1,9 +1,10 @@
+import type { CSSProperties } from "react";
 import type { Metadata, Viewport } from "next";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getSettings } from "@/features/settings/queries";
 import { getPublicMedia } from "@/features/media/queries";
 import { siteTitleTemplate } from "@/features/seo/titles";
-import { fontVariableClasses } from "@/lib/fonts";
+import { bodyFontFaces, chatScriptFonts, fontVariableClasses } from "@/lib/fonts";
 import { brandingCss } from "@/lib/tokens";
 import "./globals.css";
 import { readEnv } from "@/lib/legacy-env";
@@ -50,6 +51,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang={general.defaultLanguage}
       dir={general.rtl ? "rtl" : "ltr"}
       className={fontVariableClasses}
+      style={
+        {
+          "--font-chat-scripts": chatScriptFonts,
+          "--font-body-face": bodyFontFaces[branding.fontBody] ?? bodyFontFaces.Manrope,
+        } as CSSProperties
+      }
       suppressHydrationWarning
     >
       <head>

@@ -5,6 +5,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   ContactRoundIcon,
+  LanguagesIcon,
   UserRoundIcon,
   XIcon,
 } from "lucide-react";
@@ -13,7 +14,14 @@ import { cn } from "cn";
 import { askForPerson, saveChatContact, sendChatMessage, startChat } from "@/features/chat/actions";
 import type { ChatCard, ChatMessage } from "@/features/chat/schema";
 import { CHAT_CONTACT_ASK_AFTER, CHAT_CONTACT_REQUIRED_AFTER } from "@/features/chat/limits";
-import { chat as t } from "@/lib/i18n/dictionaries/chat";
+import {
+  chatDir,
+  chatLocaleNames,
+  chatLocales,
+  chatText,
+  type ChatLocale,
+  type ChatText,
+} from "@/lib/i18n/chat";
 
 type Status = "ai" | "needs_human" | "human" | "closed";
 type Poll = {
@@ -48,8 +56,9 @@ const photoUrl = (url: string, w: number) => `${url}${url.includes("?") ? "&" : 
 /** The booking straight from a card: the listing or project page opens its "Book a tour". */
 const tourHref = (href: string) => `${href}${href.includes("?") ? "&" : "?"}tour=1`;
 
-const timeOf = (iso: string) =>
-  new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+/** In the chat's language, with Latin digits like the prices in the answers. */
+const timeOf = (iso: string, locale: ChatLocale) =>
+  new Date(iso).toLocaleTimeString(`${locale}-u-nu-latn`, { hour: "numeric", minute: "2-digit" });
 
 function Avatar({ title, size = "md" }: { title: string; size?: "sm" | "md" }) {
   return (
@@ -70,7 +79,7 @@ function Avatar({ title, size = "md" }: { title: string; size?: "sm" | "md" }) {
  * side in a row that scrolls sideways: photo with the price on it, title and facts, then Open
  * and Book tour. Arrows page through the row with a mouse; touch swipes it.
  */
-function Cards({ cards }: { cards: ChatCard[] }) {
+function Cards({ cards, t }: { cards: ChatCard[]; t: ChatText }) {
   const row = useRef<HTMLUListElement>(null);
   const page = (dir: 1 | -1) => {
     const el = row.current;
@@ -181,7 +190,7 @@ function TheirLine({
 }
 
 const theirBubble =
-  "max-w-[82%] rounded-[18px] rounded-bl-[6px] border border-border bg-surface px-3.5 py-2.5 text-ink whitespace-pre-wrap";
+  "max-w-[82%] rounded-[18px] rounded-es-[6px] border border-border bg-surface px-3.5 py-2.5 text-ink whitespace-pre-wrap";
 
 /**
  * The chat window (09 §1 #3): the first message (with name and email or phone when Settings
@@ -193,6 +202,8 @@ export function ChatPanel({
   askContactFirst,
   humanButton,
   initialText = "",
+  locale,
+  onLocaleChange,
   onClose,
 }: {
   title: string;
@@ -201,8 +212,15 @@ export function ChatPanel({
   humanButton: "always" | "after_3";
   /** A question to start with (a teaser chip): typed in, for the visitor to send. */
   initialText?: string;
+  /** The widget's language (the switcher in the header changes it). */
+  locale: ChatLocale;
+  onLocaleChange: (locale: ChatLocale) => void;
   onClose: () => void;
 }) {
+  const t = chatText(locale);
+  /** A server answer in the visitor's language, by its code. */
+  const failure = (res: { error: string; code?: string } | null) =>
+    res ? (t.errors[res.code ?? ""] ?? res.error) : t.failed;
   const [started, setStarted] = useState<boolean | null>(null);
   const [status, setStatus] = useState<Status | null>(null);
   const fastUntil = useRef(0);
@@ -290,7 +308,7 @@ export function ChatPanel({
       const res = await fetch("/api/chat/reply", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ messageId, page: pagePath() }),
+        body: JSON.stringify({ messageId, page: pagePath(), lang: locale }),
       });
       if (!res.ok || !res.body) throw new Error(String(res.status));
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -326,14 +344,15 @@ export function ChatPanel({
   const startWith = async (message: string) => {
     setBusy(true);
     setError(null);
-    const res = await startChat({ ...form, message, page: pagePath() }, { stream: true }).catch(
-      () => null,
-    );
+    const res = await startChat(
+      { ...form, message, page: pagePath() },
+      { stream: true, lang: locale },
+    ).catch(() => null);
     setBusy(false);
     if (!res) return setError(t.failed);
     if (!res.ok) {
       setErrors(res.fieldErrors ?? {});
-      return setError(res.error);
+      return setError(failure(res));
     }
     setErrors({});
     setText("");
@@ -347,11 +366,12 @@ export function ChatPanel({
     if (!text.trim()) return;
     setBusy(true);
     setError(null);
-    const res = await sendChatMessage({ text, page: pagePath() }, { stream: true }).catch(
-      () => null,
-    );
+    const res = await sendChatMessage(
+      { text, page: pagePath() },
+      { stream: true, lang: locale },
+    ).catch(() => null);
     setBusy(false);
-    if (!res?.ok) return setError(res && !res.ok ? res.error : t.failed);
+    if (!res?.ok) return setError(failure(res && !res.ok ? res : null));
     setText("");
     fastUntil.current = fastPollUntil();
     const reply = res.data.replyTo ? streamReply(res.data.replyTo) : null;
@@ -366,16 +386,20 @@ export function ChatPanel({
   const submitPerson = async () => {
     setBusy(true);
     setError(null);
-    const res = await askForPerson().catch(() => null);
+    const res = await askForPerson({ lang: locale }).catch(() => null);
     setBusy(false);
-    if (!res?.ok) return setError(res && !res.ok ? res.error : t.failed);
+    if (!res?.ok) return setError(failure(res && !res.ok ? res : null));
     fastUntil.current = fastPollUntil();
     await load();
   };
   const submitDetails = async () => {
+    if (!details.phone.trim() && !details.email.trim())
+      return setDetailsErrors({ phone: [t.contactNeedOne] });
     setBusy(true);
     setError(null);
-    const res = await saveChatContact({ ...details, page: pagePath() }).catch(() => null);
+    const res = await saveChatContact({ ...details, page: pagePath() }, { lang: locale }).catch(
+      () => null,
+    );
     setBusy(false);
     if (!res) return setError(t.failed);
     if (!res.ok) return setDetailsErrors(res.fieldErrors ?? { name: [res.error] });
@@ -416,8 +440,10 @@ export function ChatPanel({
     <div
       role="dialog"
       aria-label={title}
+      lang={locale}
+      dir={chatDir(locale)}
       onKeyDown={(e) => e.key === "Escape" && onClose()}
-      className="fixed inset-0 z-[45] flex animate-in flex-col overflow-hidden bg-surface duration-200 fade-in slide-in-from-bottom-4 motion-reduce:animate-none sm:inset-auto sm:end-6 sm:bottom-6 sm:h-[min(46rem,calc(100dvh-3rem))] sm:w-[27rem] sm:rounded-[24px] sm:border sm:border-border sm:shadow-[0_28px_70px_-18px_rgba(20,35,43,0.35)] print:hidden"
+      className="fixed inset-0 z-[45] flex animate-in flex-col overflow-hidden bg-surface font-chat duration-200 fade-in slide-in-from-bottom-4 motion-reduce:animate-none sm:inset-auto sm:end-6 sm:bottom-6 sm:h-[min(46rem,calc(100dvh-3rem))] sm:w-[27rem] sm:rounded-[24px] sm:border sm:border-border sm:shadow-[0_28px_70px_-18px_rgba(20,35,43,0.35)] print:hidden"
     >
       <header className="flex items-center gap-3 border-b border-border px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
         <span className="relative">
@@ -431,6 +457,22 @@ export function ChatPanel({
           <h2 className="truncate font-display text-[18px] leading-tight text-ink">{title}</h2>
           <p className="truncate text-[12.5px] text-text-muted">{subtitle}</p>
         </div>
+        {/* The widget's language; the assistant answers in the language of each message anyway. */}
+        <label className="relative grid size-10 shrink-0 place-items-center rounded-full text-ink transition-colors focus-within:ring-4 focus-within:ring-ink/5 hover:bg-surface-muted">
+          <LanguagesIcon className="size-5" aria-hidden />
+          <span className="sr-only">{t.language}</span>
+          <select
+            value={locale}
+            onChange={(e) => onLocaleChange(e.target.value as ChatLocale)}
+            className="absolute inset-0 cursor-pointer opacity-0"
+          >
+            {chatLocales.map((l) => (
+              <option key={l} value={l} lang={l}>
+                {chatLocaleNames[l]}
+              </option>
+            ))}
+          </select>
+        </label>
         <button
           type="button"
           onClick={onClose}
@@ -454,7 +496,8 @@ export function ChatPanel({
         )}
         <li>
           <TheirLine title={title} first>
-            <p className={theirBubble}>{greeting}</p>
+            {/* English uses the greeting from Settings -> AI; other languages their own. */}
+            <p className={theirBubble}>{locale === "en" ? greeting : t.greeting}</p>
           </TheirLine>
         </li>
 
@@ -545,9 +588,12 @@ export function ChatPanel({
             <li key={m.id} className={cn("flex flex-col gap-2", firstOfRun && i > 0 && "pt-2")}>
               {m.body.trim() &&
                 (m.mine ? (
-                  <p className="max-w-[82%] self-end rounded-[18px] rounded-br-[6px] bg-ink px-3.5 py-2.5 whitespace-pre-wrap text-surface">
+                  <p className="max-w-[82%] self-end rounded-[18px] rounded-ee-[6px] bg-ink px-3.5 py-2.5 whitespace-pre-wrap text-surface">
                     <span className="sr-only">{t.you}: </span>
-                    {m.body}
+                    {/* Each message runs in its own direction (an Arabic answer in an English chat). */}
+                    <span dir="auto" className="block">
+                      {m.body}
+                    </span>
                   </p>
                 ) : (
                   <TheirLine title={title} first={firstOfRun}>
@@ -561,14 +607,16 @@ export function ChatPanel({
                           {m.sender === "ai" ? t.assistant : t.team}:{" "}
                         </span>
                       )}
-                      {m.body}
+                      <span dir="auto" className="block">
+                        {m.body}
+                      </span>
                     </p>
                   </TheirLine>
                 ))}
-              {m.cards.length > 0 && <Cards cards={m.cards} />}
+              {m.cards.length > 0 && <Cards cards={m.cards} t={t} />}
               {m.mine && (!messages[i + 1] || !messages[i + 1].mine) && (
                 <span className="self-end pe-1 text-[11px] text-text-muted">
-                  {timeOf(m.createdAt)}
+                  {timeOf(m.createdAt, locale)}
                 </span>
               )}
             </li>
@@ -684,7 +732,9 @@ export function ChatPanel({
             <TheirLine title={title} first>
               <p className={theirBubble}>
                 <span className="sr-only">{t.assistant}: </span>
-                {streaming}
+                <span dir="auto" className="block">
+                  {streaming}
+                </span>
               </p>
             </TheirLine>
           </li>
@@ -692,7 +742,7 @@ export function ChatPanel({
         {typing && !streaming && (
           <li className="pt-2" role="status">
             <TheirLine title={title} first>
-              <span className="flex h-10 items-center gap-1 rounded-[18px] rounded-bl-[6px] border border-border bg-surface px-4">
+              <span className="flex h-10 items-center gap-1 rounded-[18px] rounded-es-[6px] border border-border bg-surface px-4">
                 {working ? (
                   <span className="pe-1.5 text-[13px] text-text-muted">{working}</span>
                 ) : (
@@ -741,6 +791,7 @@ export function ChatPanel({
           <textarea
             ref={composer}
             rows={1}
+            dir="auto"
             aria-label={t.message}
             placeholder={locked ? t.lockedPlaceholder : t.placeholder}
             disabled={started === null || locked}

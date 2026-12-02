@@ -5,13 +5,14 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "cn";
-import { chat as t } from "@/lib/i18n/dictionaries/chat";
+import { chatDir, chatText } from "@/lib/i18n/chat";
 import {
   HIDE_CHAT_EVENT,
   OPEN_CHAT_EVENT,
   type HideChatDetail,
   type OpenChatDetail,
 } from "./open-chat";
+import { useChatLocale } from "./use-chat-locale";
 
 // The panel's code loads only when someone opens the chat (no cost on first paint).
 const ChatPanel = dynamic(() => import("./chat-panel").then((m) => m.ChatPanel), { ssr: false });
@@ -34,6 +35,8 @@ export function ChatLauncher(props: {
   const pathname = usePathname();
   /** A card marked `data-chat-avoid` (the hero search) is on screen: phones hide the button. */
   const [avoid, setAvoid] = useState(false);
+  const [locale, setLocale] = useChatLocale();
+  const t = chatText(locale);
 
   useEffect(() => {
     const targets = document.querySelectorAll("[data-chat-avoid]");
@@ -78,6 +81,8 @@ export function ChatLauncher(props: {
         key={open.prompt}
         {...props}
         initialText={open.prompt}
+        locale={locale}
+        onLocaleChange={setLocale}
         onClose={() => setOpen(null)}
       />
     );
@@ -89,7 +94,10 @@ export function ChatLauncher(props: {
       onClick={() => setOpen({ prompt: "" })}
       aria-haspopup="dialog"
       aria-label={t.open}
+      lang={locale}
+      dir={chatDir(locale)}
       className={cn(
+        "font-chat",
         // Phones: a round icon button; from 640px the labelled pill.
         "group fixed end-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-30 inline-flex size-14 items-center justify-center rounded-full bg-ink text-[14px] font-semibold text-surface shadow-[0_10px_30px_-8px_rgba(20,35,43,0.45)] transition-[transform,background-color,opacity,visibility] duration-150 hover:-translate-y-0.5 hover:bg-ink-soft motion-reduce:transition-none sm:h-12 sm:w-auto sm:justify-start sm:gap-2.5 sm:ps-1.5 sm:pe-5 lg:end-6 lg:bottom-6 print:hidden",
         avoid && "max-sm:invisible max-sm:translate-y-3 max-sm:opacity-0",
