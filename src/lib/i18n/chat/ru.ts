@@ -72,6 +72,16 @@ export const ru: ChatText = {
   contactLater: "Не сейчас",
   contactThanks: "Спасибо, {name}. Команда свяжется с вами; задавайте вопросы здесь.",
   contactNeedOne: "Укажите телефон или эл. почту.",
+  validation: {
+    "Enter your name": "Введите имя",
+    "Use at most 80 characters": "Не более 80 символов",
+    "Enter a valid email address": "Введите корректный адрес эл. почты",
+    "That number is too long": "Номер слишком длинный",
+    "Write your message": "Напишите сообщение",
+    "Use at most 2,000 characters": "Не более 2 000 символов",
+    "Enter an email address or a phone number so we can reply":
+      "Укажите эл. почту или телефон, чтобы мы могли ответить",
+  },
   notices: {
     fallback: "Спасибо за сообщение. Сотрудник нашей команды скоро ответит здесь.",
     handover: "Хороший вопрос для нашей команды. Я попросил(а) {agent} ответить вам.",

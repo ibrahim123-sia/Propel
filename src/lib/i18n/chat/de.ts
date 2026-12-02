@@ -75,6 +75,16 @@ export const de: ChatText = {
   contactLater: "Nicht jetzt",
   contactThanks: "Danke, {name}. Das Team meldet sich; fragen Sie hier gern weiter.",
   contactNeedOne: "Geben Sie eine Telefonnummer oder E-Mail-Adresse ein.",
+  validation: {
+    "Enter your name": "Geben Sie Ihren Namen ein",
+    "Use at most 80 characters": "Höchstens 80 Zeichen",
+    "Enter a valid email address": "Geben Sie eine gültige E-Mail-Adresse ein",
+    "That number is too long": "Diese Nummer ist zu lang",
+    "Write your message": "Schreiben Sie Ihre Nachricht",
+    "Use at most 2,000 characters": "Höchstens 2.000 Zeichen",
+    "Enter an email address or a phone number so we can reply":
+      "Geben Sie eine E-Mail-Adresse oder Telefonnummer ein, damit wir antworten können",
+  },
   notices: {
     fallback: "Danke für Ihre Nachricht. Jemand aus unserem Team antwortet Ihnen hier in Kürze.",
     handover: "Gute Frage für unser Team. Ich habe {agent} gebeten, Ihnen zu antworten.",

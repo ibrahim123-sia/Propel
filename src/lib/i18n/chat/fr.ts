@@ -75,6 +75,16 @@ export const fr: ChatText = {
   contactLater: "Pas maintenant",
   contactThanks: "Merci, {name}. L'équipe vous contactera ; continuez à poser vos questions ici.",
   contactNeedOne: "Indiquez un numéro de téléphone ou un e-mail.",
+  validation: {
+    "Enter your name": "Indiquez votre nom",
+    "Use at most 80 characters": "80 caractères maximum",
+    "Enter a valid email address": "Indiquez une adresse e-mail valide",
+    "That number is too long": "Ce numéro est trop long",
+    "Write your message": "Écrivez votre message",
+    "Use at most 2,000 characters": "2 000 caractères maximum",
+    "Enter an email address or a phone number so we can reply":
+      "Indiquez un e-mail ou un numéro de téléphone pour que nous puissions répondre",
+  },
   notices: {
     fallback: "Merci pour votre message. Un membre de notre équipe vous répondra ici sous peu.",
     handover: "Bonne question pour notre équipe. J'ai demandé à {agent} de vous répondre.",

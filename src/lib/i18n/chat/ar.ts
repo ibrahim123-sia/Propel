@@ -70,6 +70,16 @@ export const ar: ChatText = {
   contactLater: "ليس الآن",
   contactThanks: "شكرًا يا {name}. سيتواصل معك الفريق؛ يمكنك متابعة الأسئلة هنا.",
   contactNeedOne: "أدخل رقم هاتف أو بريدًا إلكترونيًا.",
+  validation: {
+    "Enter your name": "أدخل اسمك",
+    "Use at most 80 characters": "استخدم 80 حرفًا كحد أقصى",
+    "Enter a valid email address": "أدخل بريدًا إلكترونيًا صالحًا",
+    "That number is too long": "هذا الرقم طويل جدًا",
+    "Write your message": "اكتب رسالتك",
+    "Use at most 2,000 characters": "استخدم 2,000 حرف كحد أقصى",
+    "Enter an email address or a phone number so we can reply":
+      "أدخل بريدًا إلكترونيًا أو رقم هاتف لنتمكن من الرد عليك",
+  },
   notices: {
     fallback: "شكرًا على رسالتك. سيرد عليك أحد أعضاء فريقنا هنا قريبًا.",
     handover: "سؤال جيد لفريقنا. طلبت من {agent} الرد عليك.",

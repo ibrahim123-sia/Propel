@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { englishAreaName, englishAreaNames } from "@/features/ai/assistant/area-aliases";
 import { languageCode } from "@/features/ai/assistant/customer-tools";
 import { messageLanguage, replyLanguageHint } from "@/features/ai/assistant/language";
 import {
@@ -89,5 +91,44 @@ describe("the language of a visitor's message (the assistant's per-turn hint)", 
   it("asks for the same letters, and keeps the language when the message has none", () => {
     expect(replyLanguageHint("Mujhe ghar chahiye")).toMatch(/Roman Urdu.*Latin letters/);
     expect(replyLanguageHint("ok")).toMatch(/keep the language and letters of your previous reply/);
+  });
+});
+
+describe("Dubai areas written in other scripts (area search)", () => {
+  it.each([
+    ["دبي مارينا", "Dubai Marina"],
+    ["دبئی مرینا", "Dubai Marina"],
+    ["Дубай Марина", "Dubai Marina"],
+    ["दुबई मरीना", "Dubai Marina"],
+    ["迪拜码头", "Dubai Marina"],
+    ["ڈاؤن ٹاؤن", "Downtown Dubai"],
+    ["داون تاون", "Downtown Dubai"],
+    ["النخلة", "Palm Jumeirah"],
+    ["جے بی آر", "Jumeirah Beach Residence"],
+    ["JBR", "Jumeirah Beach Residence"],
+    ["  dubai   MARINA ", "Dubai Marina"],
+  ])("%s -> %s", (written, english) => {
+    expect(englishAreaName(written)).toBe(english);
+  });
+
+  it("leaves unknown places alone and offers the short English names too", () => {
+    expect(englishAreaName("Abu Dhabi")).toBeNull();
+    expect(englishAreaNames("ڈاؤن ٹاؤن")).toEqual(["Downtown Dubai", "downtown"]);
+    expect(englishAreaNames("Abu Dhabi")).toEqual([]);
+  });
+});
+
+describe("chat form errors", () => {
+  it("every field error the chat schema and actions send has a translation", () => {
+    const source = ["src/features/chat/schema.ts", "src/features/chat/actions.ts"]
+      .map((f) => readFileSync(f, "utf8"))
+      .join("\n");
+    const sent = [...source.matchAll(/"((?:Enter|Use at most|That number|Write your)[^"]*)"/g)].map(
+      (m) => m[1]!,
+    );
+    expect(sent.length).toBeGreaterThan(5);
+    for (const locale of chatLocales)
+      for (const message of sent)
+        expect(chatText(locale).validation[message], `${locale}: ${message}`).toBeTruthy();
   });
 });

@@ -197,7 +197,7 @@ const theirBubble =
  * asks) starts a conversation in the inbox; replies appear here, polled every few seconds.
  */
 export function ChatPanel({
-  title,
+  title: assistantName,
   greeting,
   askContactFirst,
   humanButton,
@@ -218,6 +218,10 @@ export function ChatPanel({
   onClose: () => void;
 }) {
   const t = chatText(locale);
+  // The name from Settings -> AI; the default one in the chat's language, a brand name as it is.
+  const title = assistantName.trim() === "Assistant" ? t.assistant : assistantName;
+  /** A field error from the server (English) in the chat's language. */
+  const fieldError = (message: string) => t.validation[message] ?? message;
   /** A server answer in the visitor's language, by its code. */
   const failure = (res: { error: string; code?: string } | null) =>
     res ? (t.errors[res.code ?? ""] ?? res.error) : t.failed;
@@ -433,7 +437,9 @@ export function ChatPanel({
   const working = typing && draft?.tool ? (t.working[draft.tool] ?? t.workingOther) : null;
   const locked = started === true && required && !contact.hasContact;
   const err = (k: string) =>
-    errors[k]?.[0] ? <span className="text-[12.5px] text-danger">{errors[k]![0]}</span> : null;
+    errors[k]?.[0] ? (
+      <span className="text-[12.5px] text-danger">{fieldError(errors[k]![0])}</span>
+    ) : null;
   const subtitle = status && status !== "ai" ? t.subtitleTeam : t.subtitle;
 
   return (
@@ -668,7 +674,9 @@ export function ChatPanel({
                 onChange={(e) => setDetails({ ...details, name: e.target.value })}
               />
               {detailsErrors.name?.[0] && (
-                <span className="text-[12.5px] text-danger">{detailsErrors.name[0]}</span>
+                <span className="text-[12.5px] text-danger">
+                  {fieldError(detailsErrors.name[0])}
+                </span>
               )}
               <div className="grid grid-cols-2 gap-2">
                 <input
@@ -692,7 +700,7 @@ export function ChatPanel({
               </div>
               {(detailsErrors.phone?.[0] ?? detailsErrors.email?.[0]) && (
                 <span className="text-[12.5px] text-danger">
-                  {detailsErrors.phone?.[0] ?? detailsErrors.email?.[0]}
+                  {fieldError((detailsErrors.phone?.[0] ?? detailsErrors.email?.[0])!)}
                 </span>
               )}
               <input

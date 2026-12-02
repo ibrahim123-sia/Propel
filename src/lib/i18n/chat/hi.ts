@@ -72,6 +72,16 @@ export const hi: ChatText = {
   contactLater: "अभी नहीं",
   contactThanks: "धन्यवाद {name}। टीम आपसे संपर्क करेगी; आप यहाँ सवाल पूछते रहें।",
   contactNeedOne: "फ़ोन नंबर या ईमेल दर्ज करें।",
+  validation: {
+    "Enter your name": "अपना नाम लिखें",
+    "Use at most 80 characters": "ज़्यादा से ज़्यादा 80 अक्षर लिखें",
+    "Enter a valid email address": "सही ईमेल पता लिखें",
+    "That number is too long": "यह नंबर बहुत लंबा है",
+    "Write your message": "अपना संदेश लिखें",
+    "Use at most 2,000 characters": "ज़्यादा से ज़्यादा 2,000 अक्षर लिखें",
+    "Enter an email address or a phone number so we can reply":
+      "ईमेल या फ़ोन नंबर लिखें ताकि हम जवाब दे सकें",
+  },
   notices: {
     fallback: "आपके संदेश के लिए धन्यवाद। हमारी टीम का कोई सदस्य जल्द ही यहाँ जवाब देगा।",
     handover: "यह हमारी टीम के लिए अच्छा सवाल है। मैंने {agent} से आपको जवाब देने को कहा है।",

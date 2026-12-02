@@ -58,6 +58,8 @@ test("Arabic from the browser: right to left, Arabic labels, a reply", async ({ 
   await expect(chat).toHaveAttribute("dir", "rtl");
   await expect(chat).toHaveAttribute("lang", "ar");
   await expect(chat.getByText("كيف يمكننا مساعدتك؟")).toBeVisible();
+  // The default assistant name ("Assistant" in Settings) in the chat's language.
+  await expect(chat.getByRole("heading", { name: "المساعد" })).toBeVisible();
   const box = chat.getByPlaceholder("اسأل عن عقار أو منطقة أو موعد معاينة…");
   await box.fill("أبحث عن شقة للإيجار في دبي مارينا");
   await box.press("Enter");

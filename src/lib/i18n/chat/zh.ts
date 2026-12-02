@@ -70,6 +70,16 @@ export const zh: ChatText = {
   contactLater: "暂不",
   contactThanks: "谢谢，{name}。团队会与您联系；您可以继续在这里提问。",
   contactNeedOne: "请输入电话号码或邮箱。",
+  validation: {
+    "Enter your name": "请输入您的姓名",
+    "Use at most 80 characters": "最多 80 个字符",
+    "Enter a valid email address": "请输入有效的邮箱地址",
+    "That number is too long": "号码太长",
+    "Write your message": "请输入您的留言",
+    "Use at most 2,000 characters": "最多 2,000 个字符",
+    "Enter an email address or a phone number so we can reply":
+      "请输入邮箱或电话号码，以便我们回复您",
+  },
   notices: {
     fallback: "感谢您的留言。我们的团队成员会很快在这里回复您。",
     handover: "这个问题很适合我们的团队回答。我已请 {agent} 回复您。",

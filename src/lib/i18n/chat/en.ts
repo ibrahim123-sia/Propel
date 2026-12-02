@@ -74,6 +74,17 @@ export const en = {
   contactLater: "Not now",
   contactThanks: "Thanks, {name}. The team will be in touch; keep asking here.",
   contactNeedOne: "Enter a phone number or an email.",
+  /** Field errors from the server (in English), by their English text. */
+  validation: {
+    "Enter your name": "Enter your name",
+    "Use at most 80 characters": "Use at most 80 characters",
+    "Enter a valid email address": "Enter a valid email address",
+    "That number is too long": "That number is too long",
+    "Write your message": "Write your message",
+    "Use at most 2,000 characters": "Use at most 2,000 characters",
+    "Enter an email address or a phone number so we can reply":
+      "Enter an email address or a phone number so we can reply",
+  } as Record<string, string>,
   /** Lines the server writes into the chat (saved as messages). */
   notices: {
     fallback: "Thanks for your message. Someone from our team will reply here shortly.",
