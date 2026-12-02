@@ -13,6 +13,7 @@ import type { SettingsOf } from "@/features/settings/schema";
 import { siteUrl } from "@/features/site/url";
 import { formatMoney } from "@/lib/money";
 import { formatArea } from "@/lib/units";
+import { englishAreaNames } from "./area-aliases";
 
 /**
  * Lookups the customer assistant's tools share: names the visitor types (areas, types,
@@ -28,10 +29,26 @@ export async function findLocations(
   names: string[],
 ): Promise<Array<{ id: string; slug: string; name: string }>> {
   const found: Array<{ id: string; slug: string; name: string }> = [];
-  for (const raw of names
+  for (const given of names
     .map((n) => n.trim())
     .filter(Boolean)
     .slice(0, 8)) {
+    // "دبي مارينا", "ڈاؤن ٹاؤن", "Дубай Марина": the stored English name first (area-aliases.ts).
+    let row: { id: string; slug: string; name: string } | null = null;
+    for (const name of [...englishAreaNames(given), given]) {
+      row = await findLocation(db, name);
+      if (row) break;
+    }
+    if (row && !found.some((f) => f.id === row.id)) found.push(row);
+  }
+  return found;
+}
+
+async function findLocation(
+  db: DbOrTx,
+  raw: string,
+): Promise<{ id: string; slug: string; name: string } | null> {
+  {
     const [row] = await db
       .select({ id: locations.id, slug: locations.slug, name: locations.name })
       .from(locations)
@@ -47,9 +64,8 @@ export async function findLocations(
         sql`length(${locations.name})`,
       )
       .limit(1);
-    if (row && !found.some((f) => f.id === row.id)) found.push(row);
+    return row ?? null;
   }
-  return found;
 }
 
 /** Property type slugs for names ("villa", "Apartments"). */

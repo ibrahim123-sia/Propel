@@ -34,6 +34,7 @@ import {
   publishedProject,
   visitorKeyOf,
 } from "./lookup";
+import { englishAreaNames } from "./area-aliases";
 
 /**
  * The customer assistant's tools (10 §2 "Tools (customer side)"). All are `read` tools: they
@@ -100,7 +101,11 @@ export const searchListingsTool = defineTool({
       .describe("What the visitor asked for in their words (views, features, style)"),
     // "buy" is what visitors say, and what a model in a hurry sends: it means sale.
     purpose: z.enum(["sale", "rent", "buy"]).optional(),
-    areas: z.array(z.string().max(80)).max(5).optional().describe("Area or building names"),
+    areas: z
+      .array(z.string().max(80))
+      .max(5)
+      .optional()
+      .describe("Area or building names in English, as the agency writes them (Dubai Marina)"),
     types: z
       .array(z.string().max(40))
       .max(4)
@@ -136,9 +141,11 @@ export const searchListingsTool = defineTool({
     if (input.areas?.length && found) {
       filters.loc = found.map((l) => l.slug);
       unknownAreas.push(
-        ...input.areas.filter(
-          (a) => !found.some((l) => l.name.toLowerCase().includes(a.trim().toLowerCase())),
-        ),
+        ...input.areas.filter((a) => {
+          // An area written in another script counts by its English names (area-aliases.ts).
+          const names = [...englishAreaNames(a), a].map((n) => n.trim().toLowerCase());
+          return !found.some((l) => names.some((n) => l.name.toLowerCase().includes(n)));
+        }),
       );
       // Every area unknown: searching everywhere would answer a different question.
       if (!found.length)
