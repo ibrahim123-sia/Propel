@@ -11,12 +11,11 @@ import { loadSettings } from "@/features/settings/queries";
 import { errorsByPath, toActionError, type ActionResult } from "@/lib/actions";
 import { hit, rateLimitRules } from "@/lib/rate-limit";
 import { currentRequestMeta } from "@/lib/request";
-import { ai as aiText } from "@/lib/i18n/dictionaries/ai";
 import { format } from "@/lib/i18n";
+import { chatText, isChatLocale, type ChatLocale } from "@/lib/i18n/chat";
 import { sendOutgoing } from "@/features/inbox/store";
 import { eq } from "drizzle-orm";
 import { conversations } from "@/db/schema/crm";
-import { chat as chatText } from "@/lib/i18n/dictionaries/chat";
 import {
   chatContactSchema,
   chatMessageSchema,
@@ -65,7 +64,12 @@ async function aiLimited(db: Db, visitorId: string): Promise<Fail | null> {
  * The chat window streams the answer from /api/chat/reply; the queued job is then only a
  * fallback for a stream that never ran (it skips an answered message).
  */
-type StreamOption = { stream?: boolean };
+type ChatOptions = {
+  stream?: boolean;
+  /** The widget's language: notices the server writes into the chat use it. */
+  lang?: ChatLocale;
+};
+const localeOf = (o: ChatOptions) => (isChatLocale(o.lang) ? o.lang : "en");
 const STREAM_FALLBACK_MS = 30_000;
 const streamFallbackAt = () => new Date(Date.now() + STREAM_FALLBACK_MS);
 
@@ -77,7 +81,7 @@ const streamFallbackAt = () => new Date(Date.now() + STREAM_FALLBACK_MS);
  */
 export async function startChat(
   input: ChatStartInput,
-  options: StreamOption = {},
+  options: ChatOptions = {},
 ): Promise<ActionResult<{ conversationId: string; replyTo?: string }>> {
   try {
     const parsed = chatStartSchema.safeParse(input);
@@ -127,6 +131,7 @@ export async function startChat(
             name: data.name || data.email || data.phone,
             email: data.email || null,
             phone: data.phone || null,
+            language: localeOf(options),
           },
           message: data.message,
           visitorKey: key,
@@ -154,6 +159,7 @@ export async function startChat(
         conversationId: conv.id,
         messageId,
         page: { path: data.page },
+        lang: localeOf(options),
         runAfter: options.stream ? streamFallbackAt() : undefined,
       });
       if (options.stream)
@@ -172,7 +178,7 @@ export async function sendChatMessage(
     website?: string;
     page?: string;
   },
-  options: StreamOption = {},
+  options: ChatOptions = {},
 ): Promise<ActionResult<{ ok: true; replyTo?: string }>> {
   try {
     const parsed = chatMessageSchema.safeParse(input);
@@ -212,7 +218,7 @@ export async function sendChatMessage(
     if (!state.hasContact && state.visitorMessages >= CHAT_CONTACT_REQUIRED_AFTER) {
       await sendOutgoing(db, {
         conversationId: conv.id,
-        text: chatText.contactRequired,
+        text: chatText(localeOf(options)).contactRequired,
         sender: "system",
         now: new Date(),
       });
@@ -222,6 +228,7 @@ export async function sendChatMessage(
       conversationId: conv.id,
       messageId,
       page: { path: parsed.data.page },
+      lang: localeOf(options),
       runAfter: options.stream ? streamFallbackAt() : undefined,
     });
     return { ok: true, data: options.stream ? { ok: true, replyTo: messageId } : { ok: true } };
@@ -237,7 +244,9 @@ export async function sendChatMessage(
  */
 export async function saveChatContact(
   input: ChatContactInput,
+  options: ChatOptions = {},
 ): Promise<ActionResult<{ ok: true }>> {
+  const text = chatText(localeOf(options));
   try {
     const parsed = chatContactSchema.safeParse(input);
     if (!parsed.success) {
@@ -254,9 +263,9 @@ export async function saveChatContact(
     if (!data.email && !data.phone)
       return {
         ok: false,
-        error: chatText.contactNeedOne,
+        error: text.contactNeedOne,
         code: "VALIDATION",
-        fieldErrors: { phone: [chatText.contactNeedOne] },
+        fieldErrors: { phone: [text.contactNeedOne] },
       };
     const db = await getDb();
     if (!(await loadSettings("ai", db)).webChat.enabled) return off;
@@ -271,7 +280,12 @@ export async function saveChatContact(
     const now = new Date();
     const lead = await captureLead(db, {
       source: "chat",
-      contact: { name: data.name, email: data.email || null, phone: data.phone || null },
+      contact: {
+        name: data.name,
+        email: data.email || null,
+        phone: data.phone || null,
+        language: localeOf(options),
+      },
       message: null,
       visitorKey: key,
       eventType: "chat",
@@ -283,7 +297,7 @@ export async function saveChatContact(
       .where(eq(conversations.id, conv.id));
     await sendOutgoing(db, {
       conversationId: conv.id,
-      text: format(chatText.contactThanks, { name: data.name.split(" ")[0]! }),
+      text: format(text.contactThanks, { name: data.name.split(" ")[0]! }),
       sender: "system",
       now,
     });
@@ -298,6 +312,7 @@ export async function saveChatContact(
           conversationId: conv.id,
           messageId: lastIn,
           page: { path: data.page },
+          lang: localeOf(options),
         });
     }
     return { ok: true, data: { ok: true } };
@@ -310,7 +325,7 @@ export async function saveChatContact(
  * "Talk to a person" (10 §2: the visitor can always hand over): the assistant stops, the team
  * is told, and the chat says who will reply.
  */
-export async function askForPerson(): Promise<ActionResult<{ ok: true }>> {
+export async function askForPerson(options: ChatOptions = {}): Promise<ActionResult<{ ok: true }>> {
   try {
     const db = await getDb();
     if (!(await loadSettings("ai", db)).webChat.enabled) return off;
@@ -326,9 +341,10 @@ export async function askForPerson(): Promise<ActionResult<{ ok: true }>> {
       conversationId: conv.id,
       reason: 'The visitor pressed "Talk to a person".',
     });
+    const notices = chatText(localeOf(options)).notices;
     await sendOutgoing(db, {
       conversationId: conv.id,
-      text: format(aiText.personAsked, { agent: result.agentName ?? "our team" }),
+      text: format(notices.personAsked, { agent: result.agentName ?? notices.ourTeam }),
       sender: "system",
       now: new Date(),
     });

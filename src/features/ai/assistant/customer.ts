@@ -17,7 +17,7 @@ import type { SettingsOf } from "@/features/settings/schema";
 import { zonedDate } from "@/features/viewings/slots";
 import { enqueue } from "@/jobs/enqueue";
 import { defineJob } from "@/jobs/types";
-import { ai as t } from "@/lib/i18n/dictionaries/ai";
+import { chatText, chatLocales, type ChatLocale } from "@/lib/i18n/chat";
 import { format } from "@/lib/i18n";
 import { log } from "@/lib/log";
 import type { AiFeature } from "@/db/schema/ai";
@@ -26,6 +26,7 @@ import { runAgent, type RunAgentResult, type RunEvent, type ToolCallLog } from "
 import type { AiActor } from "../tools/registry";
 import type { AiMessage, AiProvider } from "../types";
 import { customerTools } from "./customer-tools";
+import { replyLanguageHint } from "./language";
 import { handOver } from "./handover";
 import { registerCustomerMockRules } from "./customer-mock";
 
@@ -134,7 +135,13 @@ export async function pageContextText(db: DbOrTx, page: PageContext | null): Pro
   return `the page /${parts.join("/")}`;
 }
 
-export async function contextBlock(db: DbOrTx, page: PageContext | null, now: Date) {
+export async function contextBlock(
+  db: DbOrTx,
+  page: PageContext | null,
+  now: Date,
+  /** The visitor's latest message: its language and letters set the reply's. */
+  visitorText = "",
+) {
   const general = await loadSettings("general", db);
   const today = new Intl.DateTimeFormat("en-GB", {
     timeZone: general.timeZone,
@@ -147,6 +154,7 @@ export async function contextBlock(db: DbOrTx, page: PageContext | null, now: Da
     today: `${today} (${zonedDate(now, general.timeZone)})`,
     officeStatus: await officeStatus(db, now),
     pageContext: await pageContextText(db, page),
+    replyLanguage: replyLanguageHint(visitorText),
   });
 }
 
@@ -266,7 +274,12 @@ export async function runCustomerTurn(options: {
   // system prompt stays the same all conversation (cached).
   last.content.unshift({
     type: "text",
-    text: await contextBlock(options.db, options.page ?? null, now),
+    text: await contextBlock(
+      options.db,
+      options.page ?? null,
+      now,
+      last.content.map((b) => (b.type === "text" ? b.text : "")).join("\n"),
+    ),
   });
 
   const run = await runAgent({
@@ -371,9 +384,12 @@ export async function replyInConversation(
     provider?: AiProvider;
     /** The answer as it is written (the website chat streams it, see /api/chat/reply). */
     onEvent?: (event: RunEvent) => void;
+    /** The chat widget's language: the notices written here use it (the answer follows the visitor). */
+    lang?: ChatLocale | null;
   },
 ): Promise<ReplyOutcome> {
   const now = input.now ?? new Date();
+  const notices = chatText(input.lang).notices;
   const [conv] = await db
     .select()
     .from(conversations)
@@ -442,7 +458,13 @@ export async function replyInConversation(
         model: turn.model,
         steps: turn.steps,
       });
-      await fallBackToTeam(db, conv.id, turn.unavailable?.reason ?? turn.error ?? "error", now);
+      await fallBackToTeam(
+        db,
+        conv.id,
+        turn.unavailable?.reason ?? turn.error ?? "error",
+        now,
+        notices.fallback,
+      );
       return { status: "fallback", reason: turn.unavailable?.reason ?? "error" };
     }
     let text = plainChatText(turn.text);
@@ -462,8 +484,8 @@ export async function replyInConversation(
       const h = await handOver(db, { conversationId: conv.id, reason, now });
       text =
         turn.status === "max_steps"
-          ? t.stepsExhausted
-          : format(t.handover, { agent: h.agentName ?? "our team" });
+          ? notices.stepsExhausted
+          : format(notices.handover, { agent: h.agentName ?? notices.ourTeam });
       handedOver = true;
     }
     const sentAt = new Date(Math.max(now.getTime(), Date.now()));
@@ -518,7 +540,13 @@ async function sendWhatsappCards(db: Db, conversationId: string, ids: string[], 
 }
 
 /** The assistant is off or failed: the team answers, and the visitor is told once. */
-async function fallBackToTeam(db: Db, conversationId: string, reason: string, now: Date) {
+async function fallBackToTeam(
+  db: Db,
+  conversationId: string,
+  reason: string,
+  now: Date,
+  notice: string,
+) {
   await db
     .update(conversations)
     .set({ status: "needs_human" })
@@ -529,10 +557,10 @@ async function fallBackToTeam(db: Db, conversationId: string, reason: string, no
     .where(and(eq(messages.conversationId, conversationId), inArray(messages.sender, ["system"])))
     .orderBy(desc(messages.createdAt))
     .limit(1);
-  if (lastNotice?.body !== t.customerFallback)
+  if (lastNotice?.body !== notice)
     await sendOutgoing(db, {
       conversationId,
-      text: t.customerFallback,
+      text: notice,
       sender: "system",
       toolCalls: [{ tool: "fallback", summary: `The assistant did not answer (${reason})` }],
       now,
@@ -550,15 +578,16 @@ export const customerReplyJob = defineJob({
       .object({ path: z.string().max(500).nullable() })
       .nullable()
       .default(null),
+    lang: z.enum(chatLocales).nullable().default(null),
   }),
   maxAttempts: 3,
-  async run({ conversationId, messageId, page }, { db }) {
-    const outcome = await replyInConversation(db, { conversationId, page });
+  async run({ conversationId, messageId, page, lang }, { db }) {
+    const outcome = await replyInConversation(db, { conversationId, page, lang });
     if (outcome.status === "deferred")
       // Another reply is being written; this message is answered by it or right after it.
       await enqueue(
         "ai.customer_reply",
-        { conversationId, messageId, page },
+        { conversationId, messageId, page, lang },
         {
           db,
           dedupeKey: `ai.customer_reply:${messageId}:later`,
@@ -582,6 +611,7 @@ export function queueCustomerReply(
     messageId: string;
     page?: PageContext | null;
     runAfter?: Date;
+    lang?: ChatLocale | null;
   },
 ) {
   return enqueue(
@@ -590,6 +620,7 @@ export function queueCustomerReply(
       conversationId: input.conversationId,
       messageId: input.messageId,
       page: input.page?.path ? { path: input.page.path.slice(0, 500) } : null,
+      lang: input.lang ?? null,
     },
     { db, dedupeKey: `ai.customer_reply:${input.messageId}`, runAfter: input.runAfter },
   );

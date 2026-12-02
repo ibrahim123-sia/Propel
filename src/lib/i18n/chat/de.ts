@@ -1,0 +1,87 @@
+import type { ChatText } from "./en";
+
+/** Website chat wording, German. */
+export const de: ChatText = {
+  open: "KI-Assistent",
+  close: "Chat schließen",
+  language: "Sprache",
+  intro:
+    "Hinterlassen Sie Ihre Kontaktdaten und Ihre Frage; das Team antwortet hier und per E-Mail oder Telefon.",
+  name: "Name",
+  email: "E-Mail",
+  phone: "Telefon",
+  message: "Ihre Nachricht",
+  start: "Chat starten",
+  send: "Senden",
+  placeholder: "Fragen Sie nach einer Immobilie, einer Gegend oder einer Besichtigung…",
+  lockedPlaceholder: "Hinterlassen Sie oben Ihre Kontaktdaten, um weiterzuchatten",
+  you: "Sie",
+  team: "Team",
+  assistant: "Assistent",
+  waiting: "Danke. Jemand aus dem Team antwortet Ihnen hier in Kürze.",
+  typing: "Schreibt…",
+  working: {
+    search_listings: "Suche Immobilien…",
+    get_listing: "Rufe die Immobilie auf…",
+    get_project: "Rufe das Projekt auf…",
+    compare: "Vergleiche Immobilien…",
+    available_slots: "Prüfe Besichtigungstermine…",
+    book_viewing: "Buche die Besichtigung…",
+    area_info: "Suche Informationen zur Gegend…",
+    nearby: "Prüfe die Umgebung…",
+    mortgage_estimate: "Rechne nach…",
+    rental_return: "Rechne nach…",
+  },
+  workingOther: "Prüfe…",
+  person: "Mit einer Person sprechen",
+  listings: "Immobilien",
+  homesCount: "{n} Immobilien",
+  oneHome: "1 Immobilie",
+  previousHomes: "Vorherige Immobilien",
+  nextHomes: "Nächste Immobilien",
+  cardOpen: "Ansehen",
+  cardTour: "Besichtigung buchen",
+  subtitle: "KI-Assistent · antwortet in Sekunden",
+  subtitleTeam: "Das Team antwortet hier",
+  footerAi: "KI-Antworten können Fehler enthalten.",
+  welcomeTitle: "Wie können wir helfen?",
+  welcomeText:
+    "Fragen Sie zu Kauf, Miete oder Besichtigung. Eine Person kann jederzeit übernehmen.",
+  greeting:
+    "Hallo! Ich helfe Ihnen, eine Immobilie zu finden, beantworte Fragen und buche Besichtigungen.",
+  footerTeam: "Wir antworten hier und per E-Mail oder Telefon.",
+  suggestTitle: "Häufige Fragen",
+  suggestions: [
+    { label: "Zur Miete", prompt: "Ich suche eine Wohnung zur Miete." },
+    { label: "Zum Kauf", prompt: "Ich möchte eine Immobilie kaufen." },
+    { label: "Off-Plan-Projekte", prompt: "Welche Off-Plan-Projekte haben Sie?" },
+    { label: "Besichtigung buchen", prompt: "Ich möchte eine Besichtigung buchen." },
+  ],
+  failed: "Senden fehlgeschlagen. Bitte versuchen Sie es erneut.",
+  errors: {
+    RATE_LIMITED: "Zu viele Nachrichten in kurzer Zeit. Bitte warten Sie eine Minute.",
+    OFF: "Der Chat ist gerade nicht verfügbar.",
+    NO_CHAT: "Dieser Chat ist beendet. Starten Sie einen neuen.",
+    NO_VISITOR: "Bitte laden Sie die Seite neu und versuchen Sie es erneut.",
+    VALIDATION: "Bitte prüfen Sie die markierten Felder.",
+  },
+  contactTitle: "Soll sich das Team bei Ihnen melden?",
+  contactText:
+    "Hinterlassen Sie Ihren Namen und eine Telefonnummer oder E-Mail. Wir senden Ihnen ähnliche Immobilien.",
+  contactRequired:
+    "Hinterlassen Sie Ihre Kontaktdaten und Ihre Frage; das Team antwortet hier und per E-Mail oder Telefon.",
+  contactSave: "Meine Daten senden",
+  contactSaving: "Wird gesendet…",
+  contactLater: "Nicht jetzt",
+  contactThanks: "Danke, {name}. Das Team meldet sich; fragen Sie hier gern weiter.",
+  contactNeedOne: "Geben Sie eine Telefonnummer oder E-Mail-Adresse ein.",
+  notices: {
+    fallback: "Danke für Ihre Nachricht. Jemand aus unserem Team antwortet Ihnen hier in Kürze.",
+    handover: "Gute Frage für unser Team. Ich habe {agent} gebeten, Ihnen zu antworten.",
+    personAsked:
+      "Ich habe {agent} gebeten, Ihnen hier zu antworten. Sie können in der Zwischenzeit weiterschreiben.",
+    stepsExhausted:
+      "Für diese Frage brauche ich etwas länger. Ich habe unser Team gebeten, Ihnen zu helfen.",
+    ourTeam: "unser Team",
+  },
+};

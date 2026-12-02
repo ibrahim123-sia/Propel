@@ -7,6 +7,7 @@ import { replyInConversation } from "@/features/ai/assistant/customer";
 import type { RunEvent } from "@/features/ai/runner";
 import { parseVisitorCookie, VISITOR_COOKIE } from "@/features/attribution/visitor-cookie";
 import { visitorChat } from "@/features/chat/store";
+import { chatLocales } from "@/lib/i18n/chat";
 import { afterResponse } from "@/lib/after-response";
 
 /**
@@ -23,6 +24,8 @@ export const maxDuration = 120;
 const bodySchema = z.object({
   messageId: z.uuid(),
   page: z.string().max(500).nullable().optional(),
+  /** The widget's language, for the notices written into the chat. */
+  lang: z.enum(chatLocales).nullable().optional(),
 });
 
 type Line =
@@ -101,6 +104,7 @@ export async function POST(request: Request): Promise<Response> {
   const work = replyInConversation(db, {
     conversationId: conv.id,
     page: { path: parsed.data.page ?? null },
+    lang: parsed.data.lang ?? null,
     onEvent,
   })
     .then((outcome) => send({ type: "done", status: outcome.status }))

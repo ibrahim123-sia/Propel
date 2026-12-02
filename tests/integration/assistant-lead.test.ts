@@ -58,5 +58,45 @@ describe("the assistant turns what it learned into a lead (save_contact)", () =>
       bedsMin: 2,
       timeline: "1_3_months",
     });
+    // No language given: none saved.
+    expect(contact!.preferredLanguage).toBeNull();
+  });
+
+  it("saves the language the visitor writes in, so the team calls back in it", async () => {
+    await importWorld();
+    const db = await getDb();
+    const ctx = {
+      db,
+      actor: { type: "visitor" as const, visitorId: null },
+      feature: "customer_chat" as const,
+    };
+    const save = (language: string) =>
+      saveContactTool.run(
+        {
+          name: "Bilal Ahmed",
+          email: "",
+          phone: "+971501234567",
+          requirements: { purpose: "sale" },
+          language,
+        } as never,
+        ctx as never,
+      );
+    const languageOf = async () =>
+      (
+        await db
+          .select({ language: contacts.preferredLanguage })
+          .from(contacts)
+          .where(eq(contacts.phone, "+971501234567"))
+      )[0]?.language;
+
+    // Roman Urdu, written by the model in any case.
+    expect(await save("ur-latn")).toMatchObject({ saved: true });
+    expect(await languageOf()).toBe("ur-Latn");
+    // The visitor switched to Arabic: the latest language wins.
+    await save("AR");
+    expect(await languageOf()).toBe("ar");
+    // Not a language code: the saved language stays.
+    await save("Arabic please");
+    expect(await languageOf()).toBe("ar");
   });
 });

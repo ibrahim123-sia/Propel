@@ -1,0 +1,87 @@
+import type { ChatText } from "./en";
+
+/** Website chat wording, French. */
+export const fr: ChatText = {
+  open: "Assistant IA",
+  close: "Fermer la discussion",
+  language: "Langue",
+  intro:
+    "Laissez vos coordonnées et votre question ; l'équipe répond ici et par e-mail ou téléphone.",
+  name: "Nom",
+  email: "E-mail",
+  phone: "Téléphone",
+  message: "Votre message",
+  start: "Démarrer la discussion",
+  send: "Envoyer",
+  placeholder: "Posez une question sur un bien, un quartier ou une visite…",
+  lockedPlaceholder: "Laissez vos coordonnées ci-dessus pour continuer",
+  you: "Vous",
+  team: "Équipe",
+  assistant: "Assistant",
+  waiting: "Merci. Un membre de l'équipe vous répondra ici sous peu.",
+  typing: "En train d'écrire…",
+  working: {
+    search_listings: "Recherche de biens…",
+    get_listing: "Consultation du bien…",
+    get_project: "Consultation du projet…",
+    compare: "Comparaison des biens…",
+    available_slots: "Vérification des créneaux de visite…",
+    book_viewing: "Réservation de la visite…",
+    area_info: "Recherche d'informations sur le quartier…",
+    nearby: "Vérification des environs…",
+    mortgage_estimate: "Calcul en cours…",
+    rental_return: "Calcul en cours…",
+  },
+  workingOther: "Vérification…",
+  person: "Parler à une personne",
+  listings: "Biens",
+  homesCount: "{n} biens",
+  oneHome: "1 bien",
+  previousHomes: "Biens précédents",
+  nextHomes: "Biens suivants",
+  cardOpen: "Voir",
+  cardTour: "Réserver une visite",
+  subtitle: "Assistant IA · répond en quelques secondes",
+  subtitleTeam: "L'équipe répond ici",
+  footerAi: "Les réponses de l'IA peuvent contenir des erreurs.",
+  welcomeTitle: "Comment pouvons-nous vous aider ?",
+  welcomeText:
+    "Posez vos questions sur l'achat, la location ou la visite d'un bien. Une personne peut intervenir à tout moment.",
+  greeting:
+    "Bonjour ! Je peux vous aider à trouver un bien, répondre à vos questions et réserver une visite.",
+  footerTeam: "Nous répondons ici et par e-mail ou téléphone.",
+  suggestTitle: "Questions fréquentes",
+  suggestions: [
+    { label: "Biens à louer", prompt: "Je cherche un logement à louer." },
+    { label: "Biens à vendre", prompt: "Je cherche un logement à acheter." },
+    { label: "Projets sur plan", prompt: "Quels projets sur plan (off-plan) proposez-vous ?" },
+    { label: "Réserver une visite", prompt: "J'aimerais réserver une visite." },
+  ],
+  failed: "Échec de l'envoi. Veuillez réessayer.",
+  errors: {
+    RATE_LIMITED: "Trop de messages en peu de temps. Veuillez patienter une minute.",
+    OFF: "La discussion n'est pas disponible pour le moment.",
+    NO_CHAT: "Cette discussion est terminée. Commencez-en une nouvelle.",
+    NO_VISITOR: "Veuillez recharger la page et réessayer.",
+    VALIDATION: "Veuillez vérifier les champs indiqués.",
+  },
+  contactTitle: "Souhaitez-vous que l'équipe vous recontacte ?",
+  contactText:
+    "Laissez votre nom et un téléphone ou un e-mail. Nous vous enverrons des biens similaires.",
+  contactRequired:
+    "Laissez vos coordonnées et votre question ; l'équipe répond ici et par e-mail ou téléphone.",
+  contactSave: "Envoyer mes coordonnées",
+  contactSaving: "Envoi…",
+  contactLater: "Pas maintenant",
+  contactThanks: "Merci, {name}. L'équipe vous contactera ; continuez à poser vos questions ici.",
+  contactNeedOne: "Indiquez un numéro de téléphone ou un e-mail.",
+  notices: {
+    fallback: "Merci pour votre message. Un membre de notre équipe vous répondra ici sous peu.",
+    handover: "Bonne question pour notre équipe. J'ai demandé à {agent} de vous répondre.",
+    personAsked:
+      "J'ai demandé à {agent} de vous répondre ici. Vous pouvez continuer à écrire en attendant.",
+    stepsExhausted:
+      "Il me faut un peu plus de temps pour cette question. J'ai demandé à notre équipe de vous aider.",
+    ourTeam: "notre équipe",
+  },
+};

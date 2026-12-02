@@ -2,17 +2,13 @@ import "./_env";
 import { closeDb, getDb } from "@/db/client";
 import { createProvider, setProviderOverride } from "@/features/ai/config";
 import { suggestedModels } from "@/features/ai/provider-labels";
-import {
-  AiProviderError,
-  aiProviderNames,
-  type AiProvider,
-  type AiProviderName,
-} from "@/features/ai/types";
+import { aiProviderNames, type AiProviderName } from "@/features/ai/types";
 import { patchSettings } from "@/features/settings/mutations";
 import { loadSettings } from "@/features/settings/queries";
 import { evalAgents } from "../tests/ai/agents";
 import { seedEvalWorld } from "../tests/ai/fixtures";
 import { formatReport, loadEvalCases, runEval } from "../tests/ai/runner";
+import { patient } from "./ai-patient";
 import { startTestDatabase } from "./test-db";
 
 /**
@@ -46,52 +42,6 @@ if (provider !== "mock" && !apiKey) {
 const model =
   process.env.AI_EVAL_MODEL ?? (provider === "mock" ? undefined : suggestedModels[provider].chat);
 const minPass = Number(process.env.AI_EVAL_MIN_PASS ?? 1);
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-/**
- * Free API tiers (Groq: 8,000 tokens a minute; Gemini: a few requests a minute) answer 429
- * long before the eval is done. The eval waits as long as the provider says ("try again in
- * 4.1s"), or 20 s, and asks again, up to 12 times per call; the site itself does not wait.
- */
-function patient(inner: AiProvider): AiProvider {
-  const waitFor = (err: unknown) => {
-    if (!(err instanceof AiProviderError) || err.status !== 429) return null;
-    const s =
-      /try again in ([\d.]+)\s*s/i.exec(err.message) ?? /retry in ([\d.]+)\s*s/i.exec(err.message);
-    return Math.min(60_000, Math.ceil((s ? Number(s[1]) : 20) * 1000) + 500);
-  };
-  return {
-    name: inner.name,
-    async complete(req) {
-      for (let attempt = 0; ; attempt++) {
-        try {
-          return await inner.complete(req);
-        } catch (err) {
-          const wait = waitFor(err);
-          if (wait === null || attempt >= 12) throw err;
-          await sleep(wait);
-        }
-      }
-    },
-    async *stream(req) {
-      for (let attempt = 0; ; attempt++) {
-        let started = false;
-        try {
-          for await (const e of inner.stream(req)) {
-            started = true;
-            yield e;
-          }
-          return;
-        } catch (err) {
-          const wait = waitFor(err);
-          if (started || wait === null || attempt >= 12) throw err;
-          await sleep(wait);
-        }
-      }
-    },
-  };
-}
 
 process.env.JOBS_DRIVER = "manual";
 process.env.SECRETS_ENCRYPTION_KEY ??= "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="; // eval only

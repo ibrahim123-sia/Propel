@@ -687,6 +687,14 @@ async function findPropertyTypeIds(db: DbOrTx, words: string[]): Promise<string[
 
 const timelines = ["now", "1_3_months", "3_6_months", "6_12_months", "later", "browsing"] as const;
 
+/** "ur-latn" -> "ur-Latn", "AR" -> "ar"; anything that is not a language code is dropped. */
+export function languageCode(value: string | undefined): string | null {
+  const m = /^([a-z]{2,3})(?:[-_]([a-z]{4}))?$/i.exec(value?.trim() ?? "");
+  if (!m) return null;
+  const script = m[2] ? `-${m[2][0]!.toUpperCase()}${m[2].slice(1).toLowerCase()}` : "";
+  return `${m[1]!.toLowerCase()}${script}`;
+}
+
 export const saveContactTool = defineTool({
   kind: "read",
   name: "save_contact",
@@ -714,10 +722,19 @@ export const saveContactTool = defineTool({
       })
       .default({}),
     note: z.string().trim().max(500).optional(),
+    language: z
+      .string()
+      .trim()
+      .max(12)
+      .optional()
+      .describe(
+        "The language the visitor writes in, so the team calls back in it: en, ar, ru, hi, ur, zh, fr, de; ur-Latn for Roman Urdu, hi-Latn for Roman Hindi",
+      ),
   }),
   async run(input, ctx) {
     if (!input.email && !input.phone)
       return { saved: false, ask: "Ask for a phone number or an email first." };
+    const language = languageCode(input.language);
     const db = await dbOf(ctx);
     const market = await loadSettings("market", db);
     const r = input.requirements;
@@ -728,7 +745,12 @@ export const saveContactTool = defineTool({
     const lead = await captureLead(db, {
       source: leadSource(ctx),
       sourceDetail: ctx.feature === "whatsapp" ? "WhatsApp assistant" : "website assistant",
-      contact: { name: input.name, email: input.email || null, phone: input.phone || null },
+      contact: {
+        name: input.name,
+        email: input.email || null,
+        phone: input.phone || null,
+        language,
+      },
       propertyId: listing?.id ?? null,
       message: input.note ?? null,
       requirements: {
@@ -748,6 +770,12 @@ export const saveContactTool = defineTool({
       actor: { type: "ai" },
       eventType: "chat",
     });
+    // The language they write in now wins over one saved earlier (a form, an import).
+    if (language)
+      await db
+        .update(contacts)
+        .set({ preferredLanguage: language })
+        .where(eq(contacts.id, lead.contactId));
     await linkConversation(db, ctx, lead.leadId);
     return { saved: true, note: "Saved. The team can now follow up; keep helping the visitor." };
   },
