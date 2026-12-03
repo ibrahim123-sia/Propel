@@ -10,7 +10,7 @@
 ![Cloudflare Workers](https://img.shields.io/badge/runs%20on-Cloudflare%20Workers-f38020?logo=cloudflare&logoColor=white)
 ![License: proprietary](https://img.shields.io/badge/license-proprietary-lightgrey)
 
-**[Live demo → propel.syedibrahimali.workers.dev](https://propel.syedibrahimali.workers.dev)**
+**[Live demo → propel-realestate-demo.vercel.app](https://propel-realestate-demo.vercel.app)**
 
 </div>
 
