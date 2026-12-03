@@ -27,7 +27,8 @@ import { startTestDatabase } from "./test-db";
  */
 
 type Lang = "en" | "ar" | "ru" | "hi" | "ur" | "ur-Latn" | "zh" | "fr" | "de";
-type Turn = { say: string; expect: Lang };
+/** `listings`: the search must find homes (an area written in another script, area-aliases.ts). */
+type Turn = { say: string; expect: Lang; listings?: boolean };
 type Case = { id: string; turns: Turn[]; contact?: { phone: string; language: string } };
 
 const cases: Case[] = [
@@ -73,6 +74,18 @@ const cases: Case[] = [
       // No clear language: the last one stays.
       { say: "ok", expect: "ar" },
     ],
+  },
+  {
+    id: "area-ar",
+    turns: [{ say: "أريد شراء شقة في دبي مارينا", expect: "ar", listings: true }],
+  },
+  {
+    id: "area-ur",
+    turns: [{ say: "ڈاؤن ٹاؤن میں کرائے پر اسٹوڈیو چاہیے", expect: "ur", listings: true }],
+  },
+  {
+    id: "area-ru",
+    turns: [{ say: "Хочу купить квартиру в Дубай Марина", expect: "ru", listings: true }],
   },
   {
     id: "lead-ur-Latn",
@@ -160,11 +173,15 @@ try {
       const got = result.status === "done" ? detectLanguage(result.text) : result.status;
       // Area names and AED amounts stay as stored, in Latin letters, in every language.
       const translated = result.text.match(TRANSLATED_DATA);
-      const ok = got === turn.expect && !translated;
+      const found = result.toolCalls
+        .filter((t) => t.name === "search_listings" && t.ok)
+        .reduce((n, t) => n + ((t.output as { listings?: unknown[] }).listings?.length ?? 0), 0);
+      const missed = turn.listings === true && found === 0;
+      const ok = got === turn.expect && !translated && !missed;
       if (!ok) failures++;
       const tools = result.toolCalls.map((t) => t.name).join(",");
       console.log(
-        `${ok ? "PASS" : "FAIL"} ${c.id.padEnd(13)} expected ${turn.expect.padEnd(7)} got ${String(got).padEnd(7)} ${((Date.now() - started) / 1000).toFixed(1)}s ${tools ? `[${tools}] ` : ""}${translated ? `(translated "${translated[0]}") ` : ""}| ${turn.say.slice(0, 40)}\n       -> ${result.text.replace(/\s+/g, " ").slice(0, 220)}`,
+        `${ok ? "PASS" : "FAIL"} ${c.id.padEnd(13)} expected ${turn.expect.padEnd(7)} got ${String(got).padEnd(7)} ${((Date.now() - started) / 1000).toFixed(1)}s ${tools ? `[${tools}] ` : ""}${translated ? `(translated "${translated[0]}") ` : ""}${turn.listings ? `(${found} homes found) ` : ""}| ${turn.say.slice(0, 40)}\n       -> ${result.text.replace(/\s+/g, " ").slice(0, 220)}`,
       );
     }
     if (c.contact) {
