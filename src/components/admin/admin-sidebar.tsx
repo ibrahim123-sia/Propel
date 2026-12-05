@@ -51,12 +51,12 @@ export function AdminNavList({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 /** Desktop sidebar (02 §4 Admin: Sidebar). On phone the same list opens in a sheet. */
-export function AdminSidebar() {
+export function AdminSidebar({ productName }: { productName: string }) {
   return (
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-e border-border bg-surface lg:flex">
       <div className="flex h-14 items-center border-b border-border px-5">
         <Link href="/admin" className="text-[15px] font-bold tracking-tight text-ink">
-          {admin.brand}
+          {productName}
         </Link>
       </div>
       <div className="flex-1 overflow-y-auto">

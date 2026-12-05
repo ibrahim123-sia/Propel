@@ -8,6 +8,8 @@ import { loadSettings } from "@/features/settings/queries";
 /** Brand data every email template needs (13 §1: branded with tokens and logo). */
 export type EmailBrand = {
   agencyName: string;
+  /** White label: the product name (Settings -> General), e.g. on report exports. */
+  productName?: string;
   logoUrl: string | null;
   appUrl: string;
   colors: {
@@ -44,6 +46,7 @@ export async function loadEmailBrand(db?: DbOrTx | Db): Promise<EmailBrand> {
   const c = branding.colors;
   return {
     agencyName: general.agencyName,
+    productName: general.productName,
     logoUrl,
     appUrl,
     colors: {

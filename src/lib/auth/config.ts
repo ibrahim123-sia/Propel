@@ -44,13 +44,20 @@ export function captchaEnabled(): boolean {
  *
  * Created per request on Workers (the database client is request-scoped there).
  */
-export function createAuth(db: Db, options: { nextCookies?: boolean } = {}) {
+export function createAuth(
+  db: Db,
+  options: {
+    nextCookies?: boolean;
+    /** White label: the name authenticator apps show for the 2FA code. */
+    productName?: string;
+  } = {},
+) {
   const e = env();
   const baseURL = e.BETTER_AUTH_URL ?? e.APP_URL;
   const googleConfigured = Boolean(e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET);
 
   return betterAuth({
-    appName: "Propel",
+    appName: options.productName ?? "Propel",
     baseURL,
     secret: e.BETTER_AUTH_SECRET,
     trustedOrigins: [e.APP_URL, baseURL],
@@ -249,7 +256,7 @@ export function createAuth(db: Db, options: { nextCookies?: boolean } = {}) {
     },
     plugins: [
       twoFactor({
-        issuer: "Propel",
+        issuer: options.productName ?? "Propel",
         totpOptions: { digits: 6, period: 30 },
         backupCodeOptions: { amount: 10, length: 10 },
         accountLockout: {

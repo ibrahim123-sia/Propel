@@ -54,6 +54,7 @@ const escape = (s: string) =>
 
 export type PdfBrand = {
   agencyName: string;
+  productName?: string;
   logoUrl: string | null;
   colors: {
     bg: string;
@@ -160,7 +161,7 @@ export function reportHtml(data: ReportData, ctx: ReportContext, brand: PdfBrand
     ${tiles ? `<div class="tiles">${tiles}</div>` : ""}
     ${data.tables.map(tableHtml).join("")}
     <footer><ul>${data.notes.map((n) => `<li>${escape(n)}</li>`).join("")}</ul><div>${escape(
-      t.export.madeWith,
+      format(t.export.madeWith, { name: brand.productName ?? "Propel" }),
     )}</div></footer>
   </body></html>`;
 }

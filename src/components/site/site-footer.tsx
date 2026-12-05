@@ -25,7 +25,7 @@ const socialLabels: Record<(typeof socialKeys)[number], string> = {
 /**
  * Footer (02 §5, 06 §2, 08 §2): dark ink, logo + short text, contact details, link columns
  * (the three footer menus), social links, legal line with the licence number and the policy
- * pages, cookie settings and "Powered by Propel" (cannot be removed).
+ * pages, cookie settings and the "Powered by" line (Settings -> General, white label).
  */
 export async function SiteFooter() {
   const [general, contact, website, year, menus, legalLinks] = await Promise.all([
@@ -147,9 +147,22 @@ export async function SiteFooter() {
             ))}
             <CookieSettingsLink className="underline-offset-4 hover:text-surface hover:underline" />
           </div>
-          <span className="text-surface/70">{site.meta.poweredBy}</span>
+          {general.poweredBy.show && general.poweredBy.text && (
+            <PoweredBy text={general.poweredBy.text} url={general.poweredBy.url} />
+          )}
         </div>
       </div>
     </footer>
+  );
+}
+
+/** The white-label "Powered by" line (Settings -> General). */
+function PoweredBy({ text, url }: { text: string; url: string }) {
+  return url ? (
+    <a href={url} className="text-surface/70 hover:text-surface" rel="noopener">
+      {text}
+    </a>
+  ) : (
+    <span className="text-surface/70">{text}</span>
   );
 }

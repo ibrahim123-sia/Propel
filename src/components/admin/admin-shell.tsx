@@ -18,6 +18,7 @@ export function AdminShell({
   userMenu,
   banner,
   assistant = false,
+  productName = "Propel",
   children,
 }: {
   theme: "light" | "dark";
@@ -26,6 +27,8 @@ export function AdminShell({
   banner?: ReactNode;
   /** The admin assistant is on (Settings -> AI) and this admin may use it. */
   assistant?: boolean;
+  /** White label: the product name at the top of the menu (Settings -> General). */
+  productName?: string;
   children: ReactNode;
 }) {
   const [assistantOpen, setAssistantOpen] = useState(false);
@@ -54,10 +57,11 @@ export function AdminShell({
       )}
     >
       <PortalContainerContext value={portalContainer}>
-        <AdminSidebar />
+        <AdminSidebar productName={productName} />
         <div className="flex min-w-0 flex-1 flex-col">
           {banner}
           <AdminTopbar
+            productName={productName}
             theme={optimisticTheme}
             onToggleTheme={toggle}
             userMenu={userMenu}

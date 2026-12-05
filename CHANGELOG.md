@@ -16,6 +16,9 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
 
 ### Added
 
+- White label (Settings -> General): the product name used in the admin, on the 2FA and
+  sign-in screens, in authenticator apps and on report exports, and the website footer's
+  "Powered by" line (shown or hidden, its words and link). Defaults keep "Propel".
 - Demo data that shows Propel running well: chat and WhatsApp leads answered by the assistant in
   seconds (a third of them in the evening or early morning), the team answering the rest within
   minutes, one or two leads still waiting, Instagram ad leads, six conversations in English,

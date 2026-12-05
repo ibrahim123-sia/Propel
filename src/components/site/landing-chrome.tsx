@@ -84,7 +84,9 @@ export async function LandingChrome({ children }: { children: ReactNode }) {
             ))}
             <CookieSettingsLink className="underline-offset-4 hover:text-surface hover:underline" />
           </div>
-          <span className="text-surface/70">{site.meta.poweredBy}</span>
+          {general.poweredBy.show && general.poweredBy.text && (
+            <PoweredBy text={general.poweredBy.text} url={general.poweredBy.url} />
+          )}
         </div>
       </footer>
       <Toaster position="bottom-center" />
@@ -95,5 +97,16 @@ export async function LandingChrome({ children }: { children: ReactNode }) {
         policyHref={links.cookies?.href ?? null}
       />
     </>
+  );
+}
+
+/** The white-label "Powered by" line (Settings -> General). */
+function PoweredBy({ text, url }: { text: string; url: string }) {
+  return url ? (
+    <a href={url} className="text-surface/70 hover:text-surface" rel="noopener">
+      {text}
+    </a>
+  ) : (
+    <span className="text-surface/70">{text}</span>
   );
 }

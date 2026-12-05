@@ -1,6 +1,5 @@
 /** Admin portal strings. */
 export const admin = {
-  brand: "Propel",
   nav: {
     dashboard: "Dashboard",
     inbox: "Inbox",

@@ -81,3 +81,23 @@ describe("settings schemas", () => {
     expect(res.success).toBe(true);
   });
 });
+
+describe("white label (Settings -> General)", () => {
+  it("defaults to Propel and a visible footer line, and both can change", () => {
+    expect(defaultsFor("general")).toMatchObject({
+      productName: "Propel",
+      poweredBy: { show: true, text: "Powered by Propel", url: "" },
+    });
+    const own = parseGroupInput("general", {
+      ...defaultsFor("general"),
+      productName: "Acme Homes CRM",
+      poweredBy: { show: false, text: "", url: "" },
+    });
+    expect(own.success).toBe(true);
+    const badLink = parseGroupInput("general", {
+      ...defaultsFor("general"),
+      poweredBy: { show: true, text: "Built by us", url: "javascript:alert(1)" },
+    });
+    expect(badLink.success).toBe(false);
+  });
+});

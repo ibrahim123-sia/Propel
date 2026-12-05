@@ -6,6 +6,7 @@ import { saveAdminTheme } from "@/features/admin-users/actions";
 import { requireAdminPage } from "@/lib/auth/guards";
 import { getDb } from "@/db/client";
 import { loadAiConfig, switchOn } from "@/features/ai/config";
+import { loadSettings } from "@/features/settings/queries";
 import { can } from "@/lib/permissions";
 import { integrationStatus } from "@/features/system/queries";
 import { admin, format } from "@/lib/i18n";
@@ -19,13 +20,18 @@ export const prefetch = "partial";
 export default async function AdminPortalLayout({ children }: LayoutProps<"/admin">) {
   const { user } = await requireAdminPage();
   const db = await getDb();
-  const [ai, integrations] = await Promise.all([loadAiConfig(db), integrationStatus(db)]);
+  const [ai, integrations, general] = await Promise.all([
+    loadAiConfig(db),
+    integrationStatus(db),
+    loadSettings("general", db),
+  ]);
   // 13 §3: an integration that stopped working shows on every admin screen until it is fixed.
   const failing = integrations.filter((i) => i.state === "error");
   const assistant =
     ai.enabled && switchOn(ai, "adminAssistant") && can(user.role, "admin.assistant");
   return (
     <AdminShell
+      productName={general.productName}
       assistant={assistant}
       theme={user.adminTheme}
       saveTheme={saveAdminTheme}

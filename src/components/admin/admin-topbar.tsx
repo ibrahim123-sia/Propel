@@ -10,11 +10,13 @@ import { AdminNavList } from "./admin-sidebar";
 
 /** Top bar (02 §4): assistant input, theme switch, account menu. */
 export function AdminTopbar({
+  productName,
   theme,
   onToggleTheme,
   userMenu,
   onAsk,
 }: {
+  productName: string;
   theme: "light" | "dark";
   onToggleTheme?: () => void;
   userMenu?: ReactNode;
@@ -38,7 +40,7 @@ export function AdminTopbar({
         </SheetTrigger>
         <SheetContent side="left" className="w-64 p-0">
           <SheetHeader className="border-b border-border">
-            <SheetTitle>{admin.brand}</SheetTitle>
+            <SheetTitle>{productName}</SheetTitle>
           </SheetHeader>
           <AdminNavList onNavigate={() => setNavOpen(false)} />
         </SheetContent>

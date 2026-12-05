@@ -55,6 +55,16 @@ export const generalSchema = z.object({
     .default("d MMM yyyy"),
   firstDayOfWeek: z.union([z.literal(0), z.literal(1), z.literal(6)]).default(1),
   maintenanceMode: z.boolean().default(false),
+  /** White label: the admin's product name (sidebar, sign-in apps, exports). */
+  productName: z.string().trim().min(1).max(60).default("Propel"),
+  /** The "Powered by" line in the website footer: shown or not, its words and link. */
+  poweredBy: z
+    .object({
+      show: z.boolean(),
+      text: z.string().trim().max(80),
+      url: z.union([httpUrl(), z.literal("")]),
+    })
+    .default({ show: true, text: "Powered by Propel", url: "" }),
   /** Media library upload limit (07 §8). */
   maxUploadMb: z.number().int().min(1).max(100).default(20),
   /** Listing references look like PREFIX-1001 (05 §5). */

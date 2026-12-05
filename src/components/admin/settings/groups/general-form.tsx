@@ -144,6 +144,43 @@ export function GeneralSettingsForm({
             />
           </FormSection>
 
+          <FormSection
+            title="White label"
+            description="The product's name in the admin, on report exports and in authenticator apps, and the line at the very bottom of the website."
+          >
+            <TextInputField
+              label="Product name"
+              maxLength={60}
+              value={value.productName}
+              onChange={(productName) => set({ productName })}
+              error={errorFor("productName")}
+            />
+            <SwitchField
+              label="Show a “Powered by” line in the website footer"
+              checked={value.poweredBy.show}
+              onChange={(show) => set({ poweredBy: { ...value.poweredBy, show } })}
+            />
+            {value.poweredBy.show && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <TextInputField
+                  label="Its words"
+                  maxLength={80}
+                  value={value.poweredBy.text}
+                  onChange={(text) => set({ poweredBy: { ...value.poweredBy, text } })}
+                  error={errorFor("poweredBy.text")}
+                />
+                <TextInputField
+                  label="Link (optional)"
+                  placeholder="https://"
+                  maxLength={300}
+                  value={value.poweredBy.url}
+                  onChange={(url) => set({ poweredBy: { ...value.poweredBy, url } })}
+                  error={errorFor("poweredBy.url")}
+                />
+              </div>
+            )}
+          </FormSection>
+
           <FormSection title="Uploads">
             <NumberField
               label="Largest upload"
