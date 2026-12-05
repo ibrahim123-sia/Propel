@@ -20,6 +20,7 @@ import { localDateString } from "@/lib/local-date";
 import { exportHref, reportHref } from "./build";
 import { loadReportContext } from "./context";
 import { formatChange, formatValue } from "./format";
+import { aiImpact, aiImpactLines } from "./ai-impact";
 import { overviewKpis } from "./overview";
 import { addDays, type DateRange } from "./period";
 
@@ -150,6 +151,12 @@ export async function sendWeeklyReport(
 
   const ctx = await loadReportContext(db, { period: "custom", ...period }, now);
   const kpis = await overviewKpis(db, ctx);
+  const impact = await aiImpact(
+    db,
+    period,
+    ctx.timeZone,
+    (await loadSettings("viewings", db)).workingHours,
+  );
   const brand = await loadEmailBrand(db);
   const query = { period: "custom", from: period.from, to: period.to };
   const from = dayLabel(period.from);
@@ -181,6 +188,9 @@ export async function sendWeeklyReport(
       pdfUrl: `${brand.appUrl}${exportHref("overview", "pdf", query)}`,
       pdfLabel: t.weekly.downloadPdf,
       note: t.weekly.signInNote,
+      aiImpact: impact.setUp
+        ? { title: t.aiImpact.title, lines: aiImpactLines(impact) }
+        : undefined,
     }),
   );
 

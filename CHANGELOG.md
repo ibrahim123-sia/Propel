@@ -16,6 +16,10 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
 
 ### Added
 
+- "What the AI did for you" on the dashboard and in the weekly report email: leads outside office
+  hours and how many the AI answered, the median first reply of the AI and of the team, viewings
+  the AI booked, hand-overs, the languages it replied in, and (once follow-ups exist) leads
+  re-engaged. Real data only; a number that cannot be worked out says "Not enough data yet".
 - White label (Settings -> General): the product name used in the admin, on the 2FA and
   sign-in screens, in authenticator apps and on report exports, and the website footer's
   "Powered by" line (shown or hidden, its words and link). Defaults keep "Propel".

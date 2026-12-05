@@ -1,16 +1,19 @@
 import Link from "next/link";
 import { ChevronRightIcon } from "lucide-react";
+import { AiImpactCard } from "@/components/admin/dashboard/ai-impact";
 import { DashboardSuggestions } from "@/components/admin/dashboard/suggestions";
 import { KpiTiles } from "@/components/admin/reports/kpi-tiles";
 import { PeriodForm } from "@/components/admin/reports/period-form";
 import { ReportChart } from "@/components/admin/reports/report-chart";
 import { getDb } from "@/db/client";
+import { aiImpact, aiImpactLines } from "@/features/reports/ai-impact";
 import { reportHref } from "@/features/reports/build";
 import { loadReportContext } from "@/features/reports/context";
 import { bucketTrend, dailyTrend, overviewKpis } from "@/features/reports/overview";
 import { parsePeriodParams, periodQuery, type PeriodPreset } from "@/features/reports/period";
 import { loadDashboardSuggestions } from "@/features/reports/suggestions";
 import { reportKeys } from "@/features/reports/types";
+import { loadSettings } from "@/features/settings/queries";
 import { requireAdminPage } from "@/lib/auth/guards";
 import { admin, format } from "@/lib/i18n";
 import { reports as t } from "@/lib/i18n/dictionaries/reports";
@@ -23,8 +26,8 @@ const dashboardPresets: PeriodPreset[] = ["7d", "30d", "90d", "month", "lastMont
 /**
  * The admin dashboard (02 §4 KPI tiles, 09 §7): this period's leads, viewings, deals, deal
  * value, first response, conversion and unanswered leads against the period before, in the
- * agency's time zone, each linking into its report; the new-leads trend; and the column for
- * AI suggestion cards.
+ * agency's time zone, each linking into its report; what the AI did in the period; the
+ * new-leads trend; and the column for AI suggestion cards.
  */
 export default async function AdminDashboardPage(props: PageProps<"/admin">) {
   // The session (and the search params) already make this page request-time; a direct
@@ -36,6 +39,12 @@ export default async function AdminDashboardPage(props: PageProps<"/admin">) {
   const kpis = await overviewKpis(db, ctx);
   const trend = bucketTrend(await dailyTrend(db, ctx.period, ctx.timeZone));
   const suggestions = await loadDashboardSuggestions(db, ctx);
+  const impact = await aiImpact(
+    db,
+    ctx.period,
+    ctx.timeZone,
+    (await loadSettings("viewings", db)).workingHours,
+  );
   const query = periodQuery(ctx.period);
   const p = ctx.period;
   const withPeriod = (href: string | undefined) => {
@@ -74,6 +83,9 @@ export default async function AdminDashboardPage(props: PageProps<"/admin">) {
             linkLabel={t.dashboard.openReport}
             hrefFor={(k) => withPeriod(k.href)}
           />
+          {impact.setUp && (
+            <AiImpactCard lines={aiImpactLines(impact)} reportHref={reportHref("ai", query)} />
+          )}
           <ReportChart
             chart={{
               id: "leads",
