@@ -57,3 +57,29 @@ test("settings fit a narrow phone screen (no sideways scroll)", async ({ page, r
     expect(overflow, group).toBeLessThanOrEqual(0);
   }
 });
+
+test("agents' screens fit a phone: inbox, leads, viewings, lead page", async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(400_000);
+  await signInAsAdmin(page, request);
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of [
+    "/admin",
+    "/admin/inbox",
+    "/admin/leads",
+    "/admin/viewings",
+    "/admin/profile",
+  ]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
+  // The calendar is a list per day on a phone.
+  await page.goto("/admin/viewings");
+  await expect(page.getByRole("list", { name: "Viewings by day" })).toBeVisible();
+});

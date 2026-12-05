@@ -158,3 +158,22 @@ export const emailLog = pgTable(
     index("email_log_to_idx").on(t.to),
   ],
 );
+
+/** Web push (admin notifications on phones): one row per browser an admin turned it on in. */
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id: idColumn(),
+    agencyId: agencyColumn(),
+    userId: uuid().notNull(),
+    endpoint: text().notNull(),
+    p256dh: text().notNull(),
+    auth: text().notNull(),
+    userAgent: text(),
+    ...timestamps(),
+  },
+  (t) => [
+    uniqueIndex("push_subscriptions_endpoint_unique").on(t.endpoint),
+    index("push_subscriptions_user_idx").on(t.userId),
+  ],
+);

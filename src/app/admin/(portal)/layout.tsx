@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DemoTour } from "@/components/admin/demo-tour";
+import { ServiceWorker } from "@/components/admin/service-worker";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { AdminUserMenu } from "@/components/admin/admin-user-menu";
 import { saveAdminTheme } from "@/features/admin-users/actions";
@@ -43,6 +44,7 @@ export default async function AdminPortalLayout({ children }: LayoutProps<"/admi
       userMenu={<AdminUserMenu name={user.name} email={user.email} />}
       banner={
         <>
+          <ServiceWorker />
           {user.readOnly && (
             <>
               <div role="status" className="bg-ink px-4 py-2 text-center text-[13px] text-surface">

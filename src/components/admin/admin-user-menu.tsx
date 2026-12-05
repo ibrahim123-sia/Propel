@@ -34,6 +34,9 @@ export function AdminUserMenu({ name, email }: { name: string; email: string }) 
           <span className="truncate text-xs font-normal text-text-muted">{email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => router.push("/admin/profile")}>
+          Notifications on this device
+        </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={async () => {
             await authClient.signOut();

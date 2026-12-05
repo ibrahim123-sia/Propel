@@ -16,6 +16,7 @@ import {
   whatsappNotices,
 } from "@/features/leads/process";
 import type { TemplateKey } from "@/features/messages/defaults";
+import { notifyAdminsByPush } from "@/features/notifications/push";
 import { loadSettings } from "@/features/settings/queries";
 import { siteUrl } from "@/features/site/url";
 import { enqueue } from "@/jobs/enqueue";
@@ -201,6 +202,15 @@ export async function notifyViewing(db: DbOrTx, viewingId: string, event: Viewin
     if (notifications.agents[toggle].whatsapp && agent?.isActive && agent.whatsapp)
       numbers.push(agent.whatsapp);
     await whatsappNotices(db, key, numbers, teamVars, `wa:${related.id}`);
+    await notifyAdminsByPush(db, event === "booked" ? "viewingBooked" : "viewingCancelled", {
+      title:
+        event === "booked"
+          ? `Viewing booked: ${contact.name}`
+          : `Viewing ${event === "cancelled" ? "cancelled" : "moved"}: ${contact.name}`,
+      body: `${what} · ${teamWhen}`,
+      url: v.leadId ? `/admin/leads/${v.leadId}` : "/admin/viewings",
+      tag: `viewing-${v.id}`,
+    }).catch(() => 0);
     sent.push(...(await sendTemplate(db, key, to, teamVars, leadUrl, related, contact.email)));
   }
   return { sent: sent.length };

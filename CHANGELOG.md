@@ -17,6 +17,12 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
 
 ### Added
 
+- Agents on their phones: the inbox shows the list or the open conversation with a way back,
+  the lead page puts the reply box and timeline first, and the viewings calendar is a list per
+  day under 1024 px. The admin installs as an app (manifest with the agency's name, icon and
+  colours; offline page). Web push (with `WEB_PUSH_PUBLIC_KEY`/`WEB_PUSH_PRIVATE_KEY`): each admin
+  turns it on per device on their profile and chooses new lead, a lead replied, viewing booked,
+  viewing cancelled or moved. Email and WhatsApp alerts are unchanged.
 - Automatic follow-ups (Settings -> Leads): up to five steps after a lead goes quiet (1, 3 and 7
   days by default), on WhatsApp (an approved template outside the 24-hour window) or email, with
   three new message templates (checking in, homes that match, last message). The sequence stops

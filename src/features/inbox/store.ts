@@ -1,4 +1,5 @@
 import "server-only";
+import { notifyAdminsByPush } from "@/features/notifications/push";
 import { and, desc, eq, ne, or, sql, type SQL } from "drizzle-orm";
 import { createElement } from "react";
 import type { DbOrTx } from "@/db/client";
@@ -150,6 +151,14 @@ export async function addIncoming(
       createdAt: input.at,
     });
     await db.update(leads).set({ lastActivityAt: input.at }).where(eq(leads.id, conv.leadId));
+    // A person is handling this one (the assistant answers its own): their phones hear of it.
+    if (conv.status !== "ai")
+      await notifyAdminsByPush(db, "leadReplied", {
+        title: "A lead replied",
+        body: (input.body || "New message").slice(0, 140),
+        url: `/admin/inbox?c=${conv.id}`,
+        tag: `conv-${conv.id}`,
+      }).catch(() => 0);
   }
   return msg!.id;
 }

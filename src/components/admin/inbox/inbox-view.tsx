@@ -103,9 +103,13 @@ export function InboxView({
 
   return (
     <div className="grid min-h-[70dvh] overflow-hidden rounded-lg border border-border bg-card lg:grid-cols-[22rem_1fr]">
+      {/* On a phone the list and the open conversation take turns (with a way back). */}
       <aside
         aria-label={t.title}
-        className="flex min-h-0 flex-col border-b border-border lg:border-e lg:border-b-0"
+        className={cn(
+          "min-h-0 flex-col border-b border-border lg:flex lg:border-e lg:border-b-0",
+          selected && view !== "approvals" ? "hidden" : "flex",
+        )}
       >
         <nav aria-label="Inbox views" className="flex gap-1 border-b border-border p-2">
           <Link
@@ -278,9 +282,20 @@ export function InboxView({
       </aside>
 
       <section
-        className="flex min-h-0 flex-col"
+        className={cn(
+          "min-h-0 flex-col lg:flex",
+          selected || view === "approvals" ? "flex" : "hidden",
+        )}
         aria-label={view === "approvals" ? t.approvals.tab : "Conversation"}
       >
+        {selected && view !== "approvals" && (
+          <Link
+            href={hrefWith(filter, { c: null })}
+            className="border-b border-border px-4 py-2.5 text-[13.5px] font-medium text-ink lg:hidden"
+          >
+            ← All conversations
+          </Link>
+        )}
         {view === "approvals" ? (
           <Approvals items={approvals} readOnly={readOnly} />
         ) : selected ? (

@@ -155,6 +155,13 @@
       "when": 1796493370375,
       "tag": "0021_followups",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796494818734,
+      "tag": "0022_push_subscriptions",
+      "breakpoints": true
     }
   ]
 }

@@ -30,6 +30,11 @@ const serverEnvSchema = z.object({
   SMTP_PASSWORD: z.string().optional(),
   /** "off" pauses sending without removing the mail server: emails stay in the log. */
   EMAIL_DELIVERY: z.enum(["on", "off"]).default("on"),
+  /** Web push to admins' phones (VAPID keys: `npx web-push generate-vapid-keys`). Unset: off. */
+  WEB_PUSH_PUBLIC_KEY: z.string().trim().optional(),
+  WEB_PUSH_PRIVATE_KEY: z.string().trim().optional(),
+  /** Who sends the pushes, e.g. mailto:it@agency.com. */
+  WEB_PUSH_SUBJECT: z.string().trim().optional(),
 
   SECRETS_ENCRYPTION_KEY: z.string().optional(),
   INTERNAL_JOB_SECRET: z.string().optional(),

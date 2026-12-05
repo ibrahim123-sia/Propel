@@ -14,6 +14,7 @@ import { queueWhatsappNotice } from "@/features/integrations/whatsapp/jobs";
 import { fillTemplate, type TemplateKey } from "@/features/messages/defaults";
 import { loadTemplate, renderTemplateEmail } from "@/features/messages/render";
 import { queueEmail } from "@/features/notifications/email";
+import { notifyAdminsByPush } from "@/features/notifications/push";
 import { loadSettings } from "@/features/settings/queries";
 import { siteUrl } from "@/features/site/url";
 import { enqueue } from "@/jobs/enqueue";
@@ -193,6 +194,13 @@ async function notifyTeam(
   if (notifications.agents.newLead.whatsapp && ctx.agent?.isActive && ctx.agent.whatsapp)
     numbers.push(ctx.agent.whatsapp);
   await whatsappNotices(db, key, numbers, vars, `wa:${eventId}`);
+  if (isNew)
+    await notifyAdminsByPush(db, "newLead", {
+      title: `New lead: ${ctx.contact.name}`,
+      body: [vars.source, vars.reference].filter(Boolean).join(" · "),
+      url: `/admin/leads/${ctx.lead.id}`,
+      tag: `lead-${ctx.lead.id}`,
+    }).catch(() => 0);
   return sendTemplate(
     db,
     key,

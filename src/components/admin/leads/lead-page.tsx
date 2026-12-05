@@ -553,7 +553,8 @@ export function LeadPage({
         </div>
 
         {/* Centre: the timeline and the composer */}
-        <div className="flex flex-col gap-3" id="lead-composer">
+        {/* On a phone the composer and timeline come first: agents reply from the lead page. */}
+        <div className="order-first flex flex-col gap-3 lg:order-none" id="lead-composer">
           {!lead.firstResponseAt && lead.status === "open" && (
             <p
               role="status"

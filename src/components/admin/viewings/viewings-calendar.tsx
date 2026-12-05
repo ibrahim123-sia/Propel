@@ -193,7 +193,49 @@ export function ViewingsCalendar({
 
   return (
     <>
-      <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+      {/* On a phone: the same viewings as a list per day (the time grid needs 720 px). */}
+      <ol aria-label="Viewings by day" className="flex flex-col gap-4 lg:hidden">
+        {columns.map((c) => {
+          const items = inColumn(c).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+          return (
+            <li key={c.key} className="flex flex-col gap-2">
+              <h3 className="text-[13px] font-semibold text-ink">{c.label}</h3>
+              {items.length === 0 ? (
+                <p className="text-[13px] text-text-muted">No viewings.</p>
+              ) : (
+                <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
+                  {items.map((v) => (
+                    <li key={v.id}>
+                      <button
+                        type="button"
+                        onClick={() => setOpenId(v.id)}
+                        className="flex w-full items-start gap-3 px-3 py-2.5 text-start hover:bg-muted"
+                      >
+                        <span className="w-12 shrink-0 text-[13px] font-semibold text-ink tabular-nums">
+                          {hhmm(agencyParts(v.startsAt, timeZone).minutes)}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-[13.5px] font-medium text-ink">
+                            {v.contactName}
+                          </span>
+                          <span className="block truncate text-[12.5px] text-text-muted">
+                            {v.what}
+                            {v.agentName ? ` · ${v.agentName}` : ""}
+                            {v.source === "chat" || v.source === "whatsapp"
+                              ? " · booked by AI"
+                              : ""}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <div className="hidden overflow-x-auto rounded-lg border border-border bg-surface lg:block">
         <DndContext sensors={sensors} onDragEnd={onDragEnd}>
           <div
             className="grid min-w-[720px]"
