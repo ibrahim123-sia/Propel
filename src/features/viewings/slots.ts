@@ -38,18 +38,31 @@ const minutesOf = (hhmm: string) => {
   return (h ?? 0) * 60 + (m ?? 0);
 };
 
+/** Formatters per time zone: building one is far slower than using it. */
+const clockFormats = new Map<string, Intl.DateTimeFormat>();
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+
+function clockFormat(timeZone: string) {
+  let f = clockFormats.get(timeZone);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+    clockFormats.set(timeZone, f);
+  }
+  return f;
+}
+
 /** The time zone's offset from UTC (minutes) at an instant. */
 function offsetMinutes(at: number, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).formatToParts(new Date(at));
+  const parts = clockFormat(timeZone).formatToParts(new Date(at));
   const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
   const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"));
   return Math.round((asUtc - Math.floor(at / 60_000) * 60_000) / 60_000);
@@ -70,12 +83,17 @@ export function zonedTime(date: string, minutes: number, timeZone: string): Date
 
 /** The calendar date (YYYY-MM-DD) of an instant in a time zone. */
 export function zonedDate(at: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(at);
+  let f = dateFormats.get(timeZone);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    dateFormats.set(timeZone, f);
+  }
+  return f.format(at);
 }
 
 function addDays(date: string, days: number): string {
@@ -142,8 +160,18 @@ export function describeDays(
   from: string,
   to: string,
 ): Array<{ date: string; weekday: string; status: DayStatus; free: Interval[] }> {
-  const all = freeSlots(rules, [], now);
-  const free = freeSlots(rules, busy, now);
+  // One date per slot (Intl formatting is the slow part), grouped by agency date.
+  const byDate = (slots: Interval[]) => {
+    const map = new Map<string, Interval[]>();
+    for (const s of slots) {
+      const date = zonedDate(s.start, rules.timeZone);
+      if (date < from || date > to) continue;
+      map.set(date, [...(map.get(date) ?? []), s]);
+    }
+    return map;
+  };
+  const all = byDate(freeSlots(rules, [], now));
+  const free = byDate(freeSlots(rules, busy, now));
   const holidays = new Set(rules.holidays);
   const overrides = new Map(rules.overrides.map((o) => [o.date, o]));
   const lastDay = addDays(zonedDate(now, rules.timeZone), rules.bookingWindowDays);
@@ -151,8 +179,7 @@ export function describeDays(
   for (let date = from; date <= to; date = addDays(date, 1)) {
     const [y, m, d] = date.split("-").map(Number);
     const weekday = weekdays[new Date(Date.UTC(y!, m! - 1, d!)).getUTCDay()]!;
-    const onDay = (s: Interval) => zonedDate(s.start, rules.timeZone) === date;
-    const dayFree = free.filter(onDay);
+    const dayFree = free.get(date) ?? [];
     const override = overrides.get(date);
     const hasHours = override?.hours
       ? override.hours.length > 0
@@ -167,7 +194,7 @@ export function describeDays(
             ? "day_off"
             : !hasHours
               ? "closed"
-              : all.some(onDay)
+              : all.has(date)
                 ? "booked"
                 : "too_soon";
     days.push({ date, weekday, status, free: dayFree });
