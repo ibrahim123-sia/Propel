@@ -66,6 +66,17 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
 
 ### Fixed
 
+- Viewing booking by the assistant: free times come day by day with the reason a day has none
+  (closed, holiday, too soon, fully booked, past the booking window), nearest to the visitor's
+  preferred time, and the same weekday a week later when the day asked is over. The assistant
+  sees the real viewing hours, asks which Saturday when "Saturday" is today, and says a viewing
+  is booked only after it is. A reply claiming a booking that was not made goes to the team.
+- Viewing confirmations, changes and reminders also go to the visitor on WhatsApp when it is on,
+  and the team's WhatsApp viewing alerts and the reminder email/WhatsApp switches now work.
+- A deal value above three times the agency's most expensive listing asks to be checked before
+  it is saved (a typed 100,000,000,000 had reached the agents report).
+- The admin assistant reads report money as shown on the page, not in cents.
+- The demo presets set viewing hours that match their opening hours.
 - No CSP violation report from the form checks on sign-in and other pages.
 - The home page search card no longer squeezes the area field in narrow columns.
 - A listing's address line names each place once ("Dubai Marina, Dubai", not "Dubai Marina, Dubai Marina, ...").

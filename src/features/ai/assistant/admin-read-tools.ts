@@ -16,6 +16,7 @@ import { MIN_COMPARABLES } from "@/features/reports/suggestions";
 import type { ReportKey } from "@/features/reports/types";
 import { buildSeoReport } from "@/features/seo/report";
 import { loadSettings } from "@/features/settings/queries";
+import { formatValue } from "@/features/reports/format";
 import { parseTableParams } from "@/lib/table-params";
 import { latestChatTopics, scrubQuestion } from "../topics";
 import { defineTool, type AiToolContext, type AnyAiTool } from "../tools/registry";
@@ -403,20 +404,26 @@ export const reportTool = defineTool({
       by: input.groupBy,
     });
     if (data.emptyState) return { report: data.title, empty: data.emptyState.title };
+    // Values as the report page shows them: money is stored in minor units (cents), which a
+    // model would read as 100 times the amount.
+    const currency = (await loadSettings("market", conn)).baseCurrency;
+    const shown = (v: Parameters<typeof formatValue>[0], f: Parameters<typeof formatValue>[1]) =>
+      v === null || v === undefined ? null : formatValue(v, f, currency);
     return {
       report: data.title,
       period: { from: data.period.from, to: data.period.to },
       kpis: data.kpis.map((k) => ({
         name: k.label,
-        value: k.value,
-        previous: k.previous,
+        value: shown(k.value, k.format),
+        previous: shown(k.previous, k.format),
         change: k.change,
-        format: k.format,
       })),
       tables: data.tables.map((t) => ({
         title: t.title,
         columns: t.columns.map((c) => c.label),
-        rows: t.rows.slice(0, 25).map((r) => t.columns.map((c) => r.cells[c.key] ?? null)),
+        rows: t.rows
+          .slice(0, 25)
+          .map((r) => t.columns.map((c) => shown(r.cells[c.key] ?? null, c.format))),
         moreRows: Math.max(0, t.rows.length - 25),
       })),
       notes: data.notes,
