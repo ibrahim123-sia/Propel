@@ -41,7 +41,7 @@ test("admin users: invite by email, set a password from the link, sign in", asyn
   await expect(invitee.getByText("Password changed.")).toBeVisible();
   // The link in the card (the site header has a customer "Sign in" link too).
   await invitee.getByRole("main").getByRole("link", { name: "Sign in" }).click();
-  await expect(invitee).toHaveURL(/\/admin\/sign-in/);
+  await expect(invitee).toHaveURL(/\/sign-in/);
   await signIn(invitee, "/sign-in", email, password);
   await expect(invitee).toHaveURL(/\/admin(\?|$)/);
   await expect(invitee.getByText("Welcome, Mira Invited")).toBeVisible();

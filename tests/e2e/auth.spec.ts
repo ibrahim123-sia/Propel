@@ -15,7 +15,7 @@ test.describe("Phase 1: access control", () => {
   test("/admin and /account are blocked for guests", async ({ page }) => {
     await page.goto("/admin");
     await expectPath(page, "/sign-in");
-    await expect(page.getByRole("heading", { name: "Admin sign in" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sign in", level: 1 })).toBeVisible();
 
     await page.goto("/admin/website/pages");
     await expectPath(page, "/sign-in");

@@ -14,15 +14,23 @@ test("modules: a module switched off leaves the admin menu, its pages 404, back 
     const menu = page.getByRole("navigation", { name: "Admin" });
     await expect(menu.getByRole("link", { name: "Pages" })).toBeVisible();
     await expect(menu.getByRole("link", { name: "Blog" })).toHaveCount(0);
-    expect((await page.goto("/admin/website/blog"))!.status()).toBe(404);
-    expect((await page.goto("/insights"))!.status()).toBe(404);
+    // A streamed page keeps status 200 once it has started; the not-found page is what counts.
+    await page.goto("/admin/website/blog");
+    await expect(page.getByRole("heading", { name: "Not found", level: 1 })).toBeVisible();
+    await page.goto("/insights");
+    await expect(
+      page.getByRole("heading", { name: "We couldn't find that page", level: 1 }),
+    ).toBeVisible();
 
     // The switch itself, on Settings -> Modules.
     await page.goto("/admin/settings/modules");
     await page.getByRole("switch", { name: "Blog / insights" }).click();
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText("Settings saved")).toBeVisible();
-    expect((await page.goto("/insights"))!.status()).toBe(200);
+    await page.goto("/insights");
+    await expect(
+      page.getByRole("heading", { name: "We couldn't find that page", level: 1 }),
+    ).toHaveCount(0);
   } finally {
     await setSettings(request, "modules", { blog: true });
   }
