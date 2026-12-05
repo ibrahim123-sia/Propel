@@ -9,6 +9,7 @@ import { IntegrationsSettingsForm } from "@/components/admin/settings/groups/int
 import { LeadsSettingsForm } from "@/components/admin/settings/groups/leads-form";
 import { LegalSettingsForm } from "@/components/admin/settings/groups/legal-form";
 import { LeadStagesEditor } from "@/components/admin/settings/lead-stages-editor";
+import { MarketPresetPicker } from "@/components/admin/settings/market-preset-picker";
 import { MarketSettingsForm } from "@/components/admin/settings/groups/market-form";
 import { NotificationsSettingsForm } from "@/components/admin/settings/groups/notifications-form";
 import { SecuritySettingsForm } from "@/components/admin/settings/groups/security-form";
@@ -105,11 +106,16 @@ export default async function SettingsGroupPage(props: PageProps<"/admin/setting
           loadSettings("integrations", db),
         ]);
         return (
-          <MarketSettingsForm
-            initial={value}
-            readOnly={readOnly}
-            mapStyleUrl={resolveMapStyle(integrations.googleMaps).styleUrl}
-          />
+          <>
+            <MarketPresetPicker readOnly={readOnly} />
+            {/* A new key after a preset is applied, so the form starts from the saved values. */}
+            <MarketSettingsForm
+              key={JSON.stringify(value)}
+              initial={value}
+              readOnly={readOnly}
+              mapStyleUrl={resolveMapStyle(integrations.googleMaps).styleUrl}
+            />
+          </>
         );
       }
       case "contact": {

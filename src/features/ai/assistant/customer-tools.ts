@@ -105,7 +105,7 @@ export const searchListingsTool = defineTool({
       .array(z.string().max(80))
       .max(5)
       .optional()
-      .describe("Area or building names in English, as the agency writes them (Dubai Marina)"),
+      .describe("Area or building names in English, as the agency writes them"),
     types: z
       .array(z.string().max(40))
       .max(4)

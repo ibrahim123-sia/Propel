@@ -397,7 +397,7 @@ export function PropertiesManager({
                 title="New listing from text"
                 description="Paste a portal ad or the owner's message. A draft is created from what the text says; check it before publishing."
                 fieldLabel="Listing text"
-                placeholder="e.g. Bright 3-bed villa for sale in Dubai Hills, 3,200 sq ft, private garden, asking 4.5M"
+                placeholder="e.g. Bright 3-bed villa for sale in Hillside, 300 m², private garden, asking 4.5M"
                 run={(text) => aiListingFromText({ text })}
                 editorPath={(id) => `/admin/properties/${id}`}
               />

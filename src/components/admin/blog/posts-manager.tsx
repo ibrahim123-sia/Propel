@@ -170,7 +170,7 @@ export function PostsManager({
               title="Draft a post with AI"
               description="Say what the post is about and any facts to use. You get a draft to edit; figures it does not know are marked [add source]."
               fieldLabel="Brief"
-              placeholder="e.g. Moving to Dubai Hills with children: schools, parks and commutes"
+              placeholder="e.g. Moving to the city with children: schools, parks and commutes"
               run={(brief) => aiDraftBlogPost({ brief })}
               editorPath={(id) => `/admin/website/blog/${id}`}
             />

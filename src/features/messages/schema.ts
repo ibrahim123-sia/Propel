@@ -121,12 +121,12 @@ export const sampleValues: Record<string, string> = {
   drop: "100,000",
   status: "reserved",
   summary:
-    "Gross yield 7% · Net yield 4.7% · Net cash flow AED 98,000 a year · IRR 4.4% over 10 years",
+    "Gross yield 7% · Net yield 4.7% · Net cash flow $98,000 a year · IRR 4.4% over 10 years",
   days: "30",
-  area: "Dubai Marina",
-  home: "2-bed apartment, 1,280 sq ft, Marina Gate, Dubai Marina",
+  area: "City Centre",
+  home: "2-bed apartment, 119 m², Park View, City Centre",
   estimate:
-    "Our first estimate is AED 2,350,000 – AED 2,600,000, based on 6 similar homes in Dubai Marina. It comes from homes we have listed and is not a formal valuation.",
+    "Our first estimate is $2,350,000 – $2,600,000, based on 6 similar homes in City Centre. It comes from homes we have listed and is not a formal valuation.",
   purpose: "sell",
   integration: "WhatsApp Cloud API",
   error: "Meta answered 401: the access token is invalid",
@@ -136,22 +136,27 @@ export const sampleValues: Record<string, string> = {
 
 /**
  * The preview's example values in the agency's own market: its name, reference prefix,
- * currency and phone format (04 §3), so a US agency sees "$" and a Dubai one "AED".
+ * currency, area unit and phone format (04 §3), so a US agency sees "$" and a Dubai one "AED".
  */
 export function sampleValuesFor(ctx: {
   agency: string;
   referencePrefix: string;
   currency: CurrencyFormat;
   phoneExample: string | null;
+  areaUnit?: "sqft" | "sqm";
 }): Record<string, string> {
   const ref = `${ctx.referencePrefix}-2041`;
+  const money = (major: number) => formatMoney(toMinor(major, ctx.currency.decimals), ctx.currency);
   const swap = (v: string) => v.replaceAll("REF-2041", ref);
   return {
     ...Object.fromEntries(Object.entries(sampleValues).map(([k, v]) => [k, swap(v)])),
     agency: ctx.agency || sampleValues.agency!,
     reference: ref,
     ...(ctx.phoneExample ? { phone: ctx.phoneExample } : {}),
-    price: formatMoney(toMinor(2_350_000, ctx.currency.decimals), ctx.currency),
-    drop: formatMoney(toMinor(100_000, ctx.currency.decimals), ctx.currency),
+    price: money(2_350_000),
+    drop: money(100_000),
+    summary: `Gross yield 7% · Net yield 4.7% · Net cash flow ${money(98_000)} a year · IRR 4.4% over 10 years`,
+    home: `2-bed apartment, ${ctx.areaUnit === "sqft" ? "1,280 sq ft" : "119 m²"}, Park View, City Centre`,
+    estimate: `Our first estimate is ${money(2_350_000)} – ${money(2_600_000)}, based on 6 similar homes in City Centre. It comes from homes we have listed and is not a formal valuation.`,
   };
 }

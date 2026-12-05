@@ -16,6 +16,10 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
 
 ### Added
 
+- Market presets (Settings -> Market -> "Start from a market"): UAE, Saudi Arabia, UK, US,
+  Pakistan and Generic fill currency, units, rent habits, the permit field, phone format, map,
+  mortgage defaults, date format, first day of the week, time zone and viewing days in one go;
+  everything stays editable. Template previews and admin examples no longer assume Dubai.
 - "What the AI did for you" on the dashboard and in the weekly report email: leads outside office
   hours and how many the AI answered, the median first reply of the AI and of the team, viewings
   the AI booked, hand-overs, the languages it replied in, and (once follow-ups exist) leads

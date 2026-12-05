@@ -24,6 +24,7 @@ export default async function MessageTemplatesPage() {
     referencePrefix: general.referencePrefix,
     currency: market.baseCurrency,
     phoneExample: market.phoneFormat || null,
+    areaUnit: market.areaUnit,
   });
   return (
     <>
