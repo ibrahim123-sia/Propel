@@ -28,6 +28,8 @@ const serverEnvSchema = z.object({
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(465),
   SMTP_USER: z.string().trim().optional(),
   SMTP_PASSWORD: z.string().optional(),
+  /** "off" pauses sending without removing the mail server: emails stay in the log. */
+  EMAIL_DELIVERY: z.enum(["on", "off"]).default("on"),
 
   SECRETS_ENCRYPTION_KEY: z.string().optional(),
   INTERNAL_JOB_SECRET: z.string().optional(),
