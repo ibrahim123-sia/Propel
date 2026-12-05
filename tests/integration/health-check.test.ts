@@ -31,7 +31,7 @@ describe("health check (delivery kit)", () => {
     // A scheduled run a day and a half ago means the trigger stopped; an hour ago is fine.
     await db.insert(jobRuns).values({
       name: "cron:alerts.daily-digest",
-      status: "done",
+      status: "succeeded",
       attempts: 1,
       createdAt: new Date("2026-12-04T00:00:00Z"),
     });
@@ -40,7 +40,7 @@ describe("health check (delivery kit)", () => {
     );
     await db.insert(jobRuns).values({
       name: "cron:jobs.retention",
-      status: "done",
+      status: "succeeded",
       attempts: 1,
       createdAt: new Date("2026-12-05T11:00:00Z"),
     });
