@@ -33,6 +33,8 @@ export function authErrorKey(
   if (code.startsWith("USER_ALREADY_EXISTS")) return "emailTaken";
   if (code.includes("INVALID_CODE") || code.includes("OTP") || code.includes("BACKUP_CODE"))
     return "invalidCode";
-  if (code.includes("CAPTCHA")) return "captcha";
+  // Better Auth's captcha plugin: MISSING_RESPONSE, VERIFICATION_FAILED.
+  if (code.includes("CAPTCHA") || code === "MISSING_RESPONSE" || code === "VERIFICATION_FAILED")
+    return "captcha";
   return "generic";
 }
