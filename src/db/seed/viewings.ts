@@ -6,6 +6,7 @@ import { properties } from "../schema/properties";
 import { manageTokenFor, manageTokenHash } from "@/features/viewings/book";
 import { zonedDate, zonedTime } from "@/features/viewings/slots";
 import { newId } from "@/lib/ids";
+import type { WorkingHours } from "../schema/people";
 import { rng } from "./rng";
 
 const feedback = [
@@ -21,7 +22,7 @@ const feedback = [
  */
 export async function seedViewings(
   db: Db,
-  options: { now: Date; timeZone: string },
+  options: { now: Date; timeZone: string; workingHours?: WorkingHours },
 ): Promise<number> {
   const r = rng(20261115);
   const agency = currentAgencyId();
@@ -54,8 +55,15 @@ export async function seedViewings(
     );
   const agentOf = new Map(homes.map((h) => [h.id, h.agentId]));
   const today = zonedDate(options.now, options.timeZone);
+  const weekdays = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
+  // The day `offset` days from today, moved on past days the office is closed.
   const day = (offset: number) => {
     const [y, m, d] = today.split("-").map(Number);
+    for (let k = 0; k < 7; k++) {
+      const date = new Date(Date.UTC(y!, m! - 1, d! + offset + k));
+      const open = options.workingHours?.[weekdays[date.getUTCDay()]!]?.length ?? 1;
+      if (open) return date.toISOString().slice(0, 10);
+    }
     return new Date(Date.UTC(y!, m! - 1, d! + offset)).toISOString().slice(0, 10);
   };
 

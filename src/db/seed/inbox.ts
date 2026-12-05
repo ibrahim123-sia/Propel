@@ -1,5 +1,6 @@
 import { and, asc, eq, isNull, or } from "drizzle-orm";
 import type { Db } from "../client";
+import { newId } from "@/lib/ids";
 import type { SeedInbox, SeedInboxLine } from "./types";
 import {
   approvalQueue,
@@ -85,16 +86,23 @@ async function conversation(
       createdAt: at(Math.max(...input.lines.map((l) => l.ago))),
     })
     .returning({ id: conversations.id });
-  for (const l of input.lines)
+  // An AI reply answers the visitor's last message (the AI report counts answers this way).
+  let lastInId: string | null = null;
+  for (const l of input.lines) {
+    const id = newId();
     await db.insert(messages).values({
+      id,
       conversationId: conv!.id,
       direction: l.dir,
       sender: l.sender,
       body: l.body,
       toolCalls: l.tools ?? [],
       status: l.status ?? (l.dir === "in" ? "delivered" : "sent"),
+      inReplyTo: l.sender === "ai" ? lastInId : null,
       createdAt: at(l.ago),
     });
+    if (l.dir === "in") lastInId = id;
+  }
   return conv!.id;
 }
 

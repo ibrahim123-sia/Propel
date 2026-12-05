@@ -62,17 +62,18 @@ describe("demo seed: Haven & Dune", () => {
       developers: 3,
       projects: 4,
       properties: 40,
-      conversations: 4,
+      conversations: 10,
     });
-    // The demo inbox: WhatsApp, web chat and email, quick replies and one draft to approve.
+    // The demo inbox (WhatsApp, web chat and email, quick replies and one draft to approve),
+    // and the six conversations the assistant handled.
     expect(
       await rows<{ channel: string; n: number }>(
         "select channel, count(*)::int as n from conversations group by 1 order by 1",
       ),
     ).toEqual([
       { channel: "email", n: 1 },
-      { channel: "web_chat", n: 1 },
-      { channel: "whatsapp", n: 2 },
+      { channel: "web_chat", n: 5 },
+      { channel: "whatsapp", n: 4 },
     ]);
     expect(
       await rows<{ n: number }>(
@@ -242,8 +243,8 @@ describe("demo seed: Haven & Dune", () => {
 
   it("adds demo leads from every kind of source, with touches, stages, timelines and scores", async () => {
     // 40 with leads, and the inbox's own few people.
-    // 45 from the CRM seed, and the demo customers' 3 tours.
-    expect(result.counts).toMatchObject({ leads: 48 });
+    // 45 from the CRM seed, 6 the assistant handled, and the demo customers' 3 tours.
+    expect(result.counts).toMatchObject({ leads: 54 });
     expect(result.counts.contacts).toBeGreaterThanOrEqual(40);
     const sources = await rows<{ source: string; n: number }>(
       "select source, count(*)::int as n from leads group by source order by source",
@@ -280,11 +281,53 @@ describe("demo seed: Haven & Dune", () => {
       (select count(*)::int from lead_events) as events,
       (select count(*)::int from lead_tasks) as tasks,
       (select count(*)::int from lead_stages) as stages`);
-    expect(facts).toMatchObject({ scored: 45, owners: 5, stages: 6, won: 4, lost: 4 });
-    expect(facts!.unanswered).toBeGreaterThan(3);
+    // 45 leads from the mix and 6 the assistant handled in six languages.
+    expect(facts).toMatchObject({ scored: 51, owners: 5, stages: 6, won: 4, lost: 4 });
+    // A healthy agency: one or two leads still wait for a person.
+    expect(facts!.unanswered).toBeGreaterThanOrEqual(1);
+    expect(facts!.unanswered).toBeLessThanOrEqual(2);
     expect(facts!.touched).toBeGreaterThan(30);
     expect(facts!.events).toBeGreaterThan(100);
     expect(facts!.tasks).toBeGreaterThan(10);
+  });
+
+  it("shows the assistant at work: fast answers, six languages, booked viewings, hand-overs", async () => {
+    const [ai] = await rows<{
+      fast: number;
+      chats: number;
+      viewings: number;
+      languages: number;
+      answers: number;
+      grounded: number;
+      handed: number;
+      usageDays: number;
+    }>(`select
+      (select count(*)::int from leads where source in ('chat', 'whatsapp')
+        and response_seconds < 60) as fast,
+      (select count(*)::int from leads where source in ('chat', 'whatsapp')) as chats,
+      (select count(*)::int from viewings where source in ('chat', 'whatsapp')
+        and status = 'confirmed' and starts_at > '2026-10-20T08:00:00Z') as viewings,
+      (select count(distinct preferred_language)::int from contacts
+        where preferred_language is not null) as languages,
+      (select count(*)::int from messages where sender = 'ai' and in_reply_to is not null) as answers,
+      (select count(*)::int from messages where sender = 'ai' and in_reply_to is not null
+        and jsonb_array_length(tool_calls) > 0) as grounded,
+      (select count(*)::int from conversations c where c.status = 'human' and c.lead_id is not null
+        and exists (select 1 from messages m where m.conversation_id = c.id and m.sender = 'ai')) as handed,
+      (select count(distinct date)::int from ai_usage) as "usageDays"`);
+    expect(ai!.fast).toBe(ai!.chats);
+    expect(ai!.viewings).toBe(4);
+    expect(ai!.languages).toBe(6);
+    expect(ai!.answers).toBeGreaterThan(15);
+    expect(ai!.grounded).toBe(ai!.answers);
+    expect(ai!.handed).toBe(2);
+    expect(ai!.usageDays).toBe(30);
+    // No viewing on a day the office is closed (Sundays for this preset).
+    const [sunday] = await rows<{ n: number }>(
+      `select count(*)::int as n from viewings
+       where extract(isodow from starts_at at time zone 'Asia/Dubai') = 7`,
+    );
+    expect(sunday!.n).toBe(0);
   });
 
   it("turns the footer newsletter on, with subscribers in each state", async () => {

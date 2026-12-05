@@ -16,6 +16,12 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
 
 ### Added
 
+- Demo data that shows Propel running well: chat and WhatsApp leads answered by the assistant in
+  seconds (a third of them in the evening or early morning), the team answering the rest within
+  minutes, one or two leads still waiting, Instagram ad leads, six conversations in English,
+  Arabic, Russian, Hindi, Urdu and Chinese ending in four AI-booked viewings this week and next or
+  a hand-over the team answered, AI answers linked to questions with their tools, and 30 days of
+  AI usage. Seeded viewings and past tours fall on the agency's working days.
 - `/demo` (DEMO_MODE only): what Propel is in three lines, "Open the admin demo" (one click,
   read-only, no password), "Try the AI assistant", and what an agency gets. The demo viewer
   gets a five-step tour of the admin (dashboard, inbox, leads, viewings calendar, AI report)

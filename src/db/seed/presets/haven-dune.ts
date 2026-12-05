@@ -1,5 +1,6 @@
 import type { SeedPreset } from "../types";
 import { havenDuneContent } from "./haven-dune-content";
+import { havenDuneAiConversations } from "./haven-dune-ai";
 import { havenDuneCustomers, havenDuneInbox } from "./haven-dune-crm";
 import { havenDunePages } from "./haven-dune-pages";
 
@@ -1171,6 +1172,7 @@ export const havenDune: SeedPreset = {
   crm: { phone: (i) => `+971500000${String(100 + i).padStart(3, "0")}` },
   customers: havenDuneCustomers,
   inbox: havenDuneInbox,
+  aiConversations: havenDuneAiConversations,
   pages: havenDunePages,
   content: havenDuneContent,
   home: {

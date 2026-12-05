@@ -15,6 +15,7 @@ import { defaultLeadStages } from "@/features/lead-stages/schema";
 import { refreshLeadScore } from "@/features/leads/process";
 import { enrichRequirements } from "@/features/leads/requirements";
 import { newId } from "@/lib/ids";
+import { zonedDate, zonedTime } from "@/features/viewings/slots";
 import { rng } from "./rng";
 
 /**
@@ -136,23 +137,28 @@ const campaigns: Campaign[] = [
 
 /** Where each lead came from, and how many (45 in all). */
 const plan: Array<{ source: LeadSource; detail?: string; n: number; web: boolean }> = [
-  { source: "form", detail: "listing", n: 12, web: true },
-  { source: "whatsapp", n: 7, web: true },
-  { source: "tour", detail: "listing", n: 5, web: true },
+  { source: "form", detail: "listing", n: 7, web: true },
+  { source: "whatsapp", n: 9, web: true },
+  { source: "tour", detail: "listing", n: 4, web: true },
   { source: "callback", detail: "listing", n: 4, web: true },
-  { source: "portal", detail: "Listings portal", n: 5, web: false },
-  { source: "chat", n: 3, web: true },
-  { source: "social_form", detail: "Meta lead form", n: 3, web: false },
+  { source: "portal", detail: "Listings portal", n: 4, web: false },
+  { source: "chat", n: 7, web: true },
+  { source: "social_form", detail: "Instagram ad", n: 4, web: false },
   { source: "manual", detail: "walk-in", n: 2, web: false },
   { source: "manual", detail: "referral", n: 1, web: false },
   { source: "valuation", n: 2, web: true },
   { source: "listing_request", n: 1, web: true },
 ];
 
+/** Leads the assistant answers itself, within seconds and at any hour (chat and WhatsApp). */
+const aiAnswered = new Set<LeadSource>(["chat", "whatsapp"]);
+
 export async function seedCrm(
   db: Db,
   options: {
     now: Date;
+    /** The agency's time zone, for leads that came in outside office hours. */
+    timeZone?: string;
     agentIds: string[];
     /** A demo phone number for person `i`, in the preset's market format. */
     phone: (i: number) => string;
@@ -231,6 +237,8 @@ export async function seedCrm(
         : open[Math.min(["new", "contacted", "viewing", "offer"].indexOf(key), open.length - 1)];
 
   const leadIds: string[] = [];
+  // A healthy agency: one or two leads still waiting for a person, never half of them.
+  let waiting = 0;
   // The full mix in order; a smaller preset takes one lead from each source in turn.
   const slots = options.leads
     ? plan
@@ -257,7 +265,18 @@ export async function seedCrm(
     // Newest leads are the unanswered "New" ones.
     const stageKey = stageMix[(index * 11) % stageMix.length]!;
     const ageDays = stageKey === "new" ? r.int(0, 4) : r.int(3, 59);
-    const createdAt = new Date(now.getTime() - ageDays * DAY - r.int(1, 600) * MIN);
+    const byAi = aiAnswered.has(group.source);
+    let createdAt = new Date(now.getTime() - ageDays * DAY - r.int(1, 600) * MIN);
+    // About a third of the chat and WhatsApp leads write in the evening or early morning,
+    // when the office is closed; the assistant answers them anyway.
+    if (byAi && options.timeZone && index % 3 === 0) {
+      const late = zonedTime(
+        zonedDate(createdAt, options.timeZone),
+        r.next() < 0.7 ? r.int(21 * 60, 23 * 60 + 30) : r.int(6 * 60, 7 * 60 + 30),
+        options.timeZone,
+      );
+      if (late.getTime() < now.getTime() - 10 * MIN) createdAt = late;
+    }
     const campaign = r.pick(campaigns);
     const first: Touch | null = group.web
       ? {
@@ -285,8 +304,14 @@ export async function seedCrm(
       requirements = { ...requirements, finance: r.pick(["cash", "mortgage"]) };
     requirements = enrichRequirements(requirements, listing);
     const stage = stageOf(stageKey);
-    const answered = stageKey !== "new" || r.next() < 0.4;
-    const firstResponseAt = answered ? new Date(createdAt.getTime() + r.int(2, 95) * MIN) : null;
+    const answered = byAi || stageKey !== "new" || waiting++ >= 2;
+    // The assistant replies in seconds; the team calls back within minutes to an hour or two.
+    const firstResponseAt = !answered
+      ? null
+      : new Date(
+          createdAt.getTime() +
+            (byAi ? r.int(4, 40) * 1000 : r.int(group.source === "form" ? 4 : 8, 95) * MIN),
+        );
     const agentId = listing?.agentId ?? (options.agentIds.length ? r.pick(options.agentIds) : null);
     const id = newId();
     leadIds.push(id);
@@ -312,7 +337,16 @@ export async function seedCrm(
         actorType: "system",
         createdAt,
       });
-    if (firstResponseAt)
+    if (firstResponseAt && byAi)
+      events.push({
+        leadId: id,
+        type: group.source === "whatsapp" ? "whatsapp_out" : "chat",
+        body: "Answered by the AI assistant with matching homes.",
+        meta: { auto: true },
+        actorType: "ai",
+        createdAt: firstResponseAt,
+      });
+    else if (firstResponseAt)
       events.push({
         leadId: id,
         type: r.next() < 0.6 ? "call" : "note",

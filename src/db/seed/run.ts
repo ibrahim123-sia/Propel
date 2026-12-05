@@ -55,6 +55,7 @@ import { loadRealPhotos } from "./real-photos";
 import { seedContent } from "./content";
 import { seedCrm } from "./crm";
 import { seedViewings } from "./viewings";
+import { seedAiActivity } from "./ai-activity";
 import { seedCustomers } from "./customers";
 import { seedMenus } from "./menus";
 import { seedNewsletter } from "./newsletter";
@@ -77,6 +78,7 @@ const resetOrder = [
   "post_categories",
   "testimonials",
   // CRM (children first; contacts are referenced by leads, viewings and conversations).
+  "ai_usage",
   "messages",
   "approval_queue",
   "conversations",
@@ -663,7 +665,7 @@ export async function seedPreset(
     );
     const verifiedDaysAgo = extras.stale
       ? 60 + ((index * 13) % 70)
-      : index % 6 === 5
+      : index % 12 === 11
         ? null
         : 1 + ((index * 5) % 18);
     const shape = shapeOf.get(typeKey) ?? "apartment";
@@ -927,6 +929,7 @@ export async function seedPreset(
   progress("Leads");
   await seedCrm(db, {
     now,
+    timeZone: preset.settings.general.timeZone ?? "UTC",
     agentIds: agentIds.map((a) => a.id),
     phone: preset.crm.phone,
     leads: preset.crm.leads,
@@ -937,7 +940,20 @@ export async function seedPreset(
   progress("Newsletter");
   await seedNewsletter(db, { now });
   progress("Viewings");
-  await seedViewings(db, { now, timeZone: preset.settings.general.timeZone ?? "UTC" });
+  await seedViewings(db, {
+    now,
+    timeZone: preset.settings.general.timeZone ?? "UTC",
+    workingHours: preset.settings.viewings?.workingHours,
+  });
+  if (preset.aiConversations?.length) {
+    progress("The assistant at work");
+    await seedAiActivity(db, {
+      now,
+      timeZone: preset.settings.general.timeZone ?? "UTC",
+      conversations: preset.aiConversations,
+      workingHours: preset.settings.viewings?.workingHours,
+    });
+  }
   progress("Valuations and price trends");
   await seedOwnerRequests(db);
   await seedPriceStats(db, { now });
@@ -945,6 +961,8 @@ export async function seedPreset(
   progress("Customers");
   const customers = await seedCustomers(db, {
     now,
+    timeZone: preset.settings.general.timeZone ?? "UTC",
+    workingHours: preset.settings.viewings?.workingHours,
     customers: preset.customers,
     passwords: options.passwords,
     generatePassword,

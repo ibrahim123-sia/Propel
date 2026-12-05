@@ -154,6 +154,11 @@ export type SeedPreset = {
   }>;
   /** Demo inbox: quick replies and conversations (written straight to the tables). */
   inbox: SeedInbox;
+  /**
+   * The assistant at work (16 §1): visitors who wrote in their own language and ended with a
+   * viewing booked by the AI or a hand-over to the team, each with its lead.
+   */
+  aiConversations?: SeedAiConversation[];
   /** Page builder pages and the extra home page sections. */
   pages?: SeedPagesCopy;
   /** Blog posts, area guides, FAQs and testimonials (16 §1 "Content"). */
@@ -209,4 +214,24 @@ export type SeedInbox = {
     /** A draft reply waiting in the approval queue (10 §1). */
     approval?: { draftReply: string; reason: string; ago: number };
   }>;
+};
+
+/** One conversation the assistant handled. `{ref}` and `{agent}` are filled in by the seed. */
+export type SeedAiConversation = {
+  language: string;
+  channel: "web_chat" | "whatsapp";
+  who: { name: string; phone?: string; email?: string };
+  /** The kind of home asked about: the seed picks a listing of this purpose. */
+  purpose: "sale" | "rent";
+  /** Lead source: website chat, WhatsApp, an Instagram ad, a portal. */
+  source: "chat" | "whatsapp" | "social_form" | "portal";
+  sourceDetail?: string;
+  /** Days before today the visitor first wrote, and the agency-time hour they wrote at. */
+  daysAgo: number;
+  at: string;
+  /** The visitor's and the assistant's turns, in order (a turn a minute or two apart). */
+  lines: Array<{ who: "visitor" | "ai"; body: string; tools?: string[] }>;
+  /** A viewing booked by the assistant (days from today, agency time), or a hand-over. */
+  ending:
+    { viewing: { inDays: number; at: string } } | { handover: { reason: string; reply: string } };
 };

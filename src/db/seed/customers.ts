@@ -10,6 +10,8 @@ import { saveHome } from "@/features/account/store";
 import { filtersToStored, polygonOf } from "@/features/account/searches";
 import { parseSearch } from "@/features/search/params";
 import { newId } from "@/lib/ids";
+import type { WorkingHours } from "../schema/people";
+import { zonedDate, zonedTime } from "@/features/viewings/slots";
 import type { SeedPreset } from "./types";
 
 /**
@@ -20,6 +22,9 @@ export async function seedCustomers(
   db: Db,
   input: {
     now: Date;
+    /** The agency's time zone and hours: past tours were at 11:00 on a working day. */
+    timeZone?: string;
+    workingHours?: WorkingHours;
     customers: SeedPreset["customers"];
     passwords?: Record<string, string>;
     generatePassword: () => string;
@@ -89,7 +94,7 @@ export async function seedCustomers(
       .returning({ id: contacts.id });
     const toured = picks[0];
     if (toured) {
-      const at = new Date(input.now.getTime() - (i + 2) * 86_400_000);
+      const at = pastTourTime(input.now, i + 2, input.timeZone, input.workingHours);
       at.setUTCHours(10, 0, 0, 0);
       // Like a booking on the site: the tour belongs to a lead and has its private link.
       const [lead] = await db
@@ -125,4 +130,16 @@ export async function seedCustomers(
     out.push({ email: p.email, password });
   }
   return out;
+}
+
+/** 11:00 agency time `daysAgo` days back, moved earlier past days the office is closed. */
+function pastTourTime(now: Date, daysAgo: number, timeZone = "UTC", hours?: WorkingHours): Date {
+  const days = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
+  const [y, m, d] = zonedDate(now, timeZone).split("-").map(Number);
+  for (let back = daysAgo; back < daysAgo + 7; back++) {
+    const date = new Date(Date.UTC(y!, m! - 1, d! - back));
+    if (!hours || hours[days[date.getUTCDay()]!]?.length)
+      return zonedTime(date.toISOString().slice(0, 10), 11 * 60, timeZone);
+  }
+  return new Date(now.getTime() - daysAgo * 86_400_000);
 }
