@@ -329,3 +329,31 @@ export async function loadPageEditorData(db: DbOrTx, id: string): Promise<PageEd
     allowScripts: security.allowCustomHtmlScripts,
   };
 }
+
+/**
+ * Pages a setting can link to (Settings -> Legal: privacy, terms, cookies, how we verify):
+ * published ones, plus any page already chosen so the saved value still shows (marked).
+ */
+export async function linkablePages(
+  db: DbOrTx,
+  chosen: Array<string | null | undefined> = [],
+): Promise<Array<{ id: string; title: string }>> {
+  const ids = chosen.filter((id): id is string => Boolean(id));
+  const rows = await db
+    .select({ id: pages.id, title: pages.title, status: pages.status })
+    .from(pages)
+    .where(
+      and(
+        eq(pages.agencyId, currentAgencyId()),
+        isNull(pages.deletedAt),
+        ids.length
+          ? or(eq(pages.status, "published"), inArray(pages.id, ids))
+          : eq(pages.status, "published"),
+      ),
+    )
+    .orderBy(asc(pages.title));
+  return rows.map((p) => ({
+    id: p.id,
+    title: p.status === "published" ? p.title : `${p.title} (not published)`,
+  }));
+}

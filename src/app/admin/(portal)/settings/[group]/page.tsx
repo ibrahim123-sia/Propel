@@ -18,6 +18,7 @@ import { resolveMapStyle } from "@/components/maps/map-style";
 import { getDb } from "@/db/client";
 import { microsToCents } from "@/features/ai/pricing";
 import { spendSummary, usageByDay } from "@/features/ai/usage";
+import { linkablePages } from "@/features/cms/page-admin";
 import { listLeadStages } from "@/features/lead-stages/queries";
 import { loadSettings } from "@/features/settings/queries";
 import { listSecretStatus } from "@/features/settings/secrets";
@@ -202,15 +203,22 @@ export default async function SettingsGroupPage(props: PageProps<"/admin/setting
             readOnly={readOnly}
           />
         );
-      case "legal":
-        // Pages arrive with the CMS (Website -> Pages); until then there is nothing to link.
+      case "legal": {
+        // Published pages from Website -> Pages, and the ones already chosen.
+        const legal = await loadSettings("legal", db);
         return (
           <LegalSettingsForm
-            initial={await loadSettings("legal", db)}
+            initial={legal}
             readOnly={readOnly}
-            pages={[]}
+            pages={await linkablePages(db, [
+              legal.privacyPageId,
+              legal.termsPageId,
+              legal.cookiePageId,
+              legal.howWeVerifyPageId,
+            ])}
           />
         );
+      }
       case "security":
         return (
           <SecuritySettingsForm

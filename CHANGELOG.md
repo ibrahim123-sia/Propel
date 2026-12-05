@@ -77,6 +77,8 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
   it is saved (a typed 100,000,000,000 had reached the agents report).
 - The admin assistant reads report money as shown on the page, not in cents.
 - The demo presets set viewing hours that match their opening hours.
+- Settings -> Legal and privacy lists the published pages again (privacy, terms, cookies, how we
+  verify) and shows the pages already chosen.
 - No CSP violation report from the form checks on sign-in and other pages.
 - The home page search card no longer squeezes the area field in narrow columns.
 - A listing's address line names each place once ("Dubai Marina, Dubai", not "Dubai Marina, Dubai Marina, ...").
