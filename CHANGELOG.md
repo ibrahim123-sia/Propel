@@ -16,6 +16,10 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
 
 ### Added
 
+- Delivery kit: `pnpm setup:fresh [--admin-email …]` installs an agency with no demo data
+  (migrations, pipeline stages, first admin), `pnpm demo:remove --yes` strips the demo data and
+  `@demo.propel` logins from a copy, and a health check (Settings -> System, or `pnpm health`)
+  checks the environment, database, file storage, scheduler, integrations, AI provider and email.
 - Market presets (Settings -> Market -> "Start from a market"): UAE, Saudi Arabia, UK, US,
   Pakistan and Generic fill currency, units, rent habits, the permit field, phone format, map,
   mortgage defaults, date format, first day of the week, time zone and viewing days in one go;

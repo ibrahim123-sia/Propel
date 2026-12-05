@@ -67,7 +67,7 @@ const system = { type: "system", id: null } as const;
 const DAY = 86_400_000;
 
 /** Tables the demo data fills, children first (a reset empties them in this order). */
-const resetOrder = [
+export const resetOrder = [
   "quick_replies",
   "faqs",
   "area_guide_media",

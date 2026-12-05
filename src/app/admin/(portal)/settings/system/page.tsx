@@ -1,5 +1,6 @@
 import { PageHeader } from "@/components/admin/page-header";
 import { DemoPanel } from "@/components/admin/system/demo-panel";
+import { HealthCheck } from "@/components/admin/system/health-check";
 import { canResetInPlace } from "@/features/demo/reset";
 import { env } from "@/lib/env";
 import { SystemOverview } from "@/components/admin/settings/system-overview";
@@ -46,6 +47,7 @@ export default async function SystemPage(props: PageProps<"/admin/settings/syste
         description="Background jobs, scheduled tasks, integrations and AI spend."
         breadcrumb={[{ label: "Settings" }, { label: "System" }]}
       />
+      <HealthCheck readOnly={user.readOnly} />
       <SystemOverview
         runtime={runtimeInfo()}
         summary={summary}

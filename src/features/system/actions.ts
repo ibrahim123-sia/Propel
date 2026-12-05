@@ -6,6 +6,7 @@ import { redispatch } from "@/jobs/enqueue";
 import { retryJobs } from "@/jobs/runner";
 import { adminAction } from "@/lib/actions";
 import { writeAudit } from "@/lib/audit";
+import { runHealthCheck } from "./health";
 
 /** Jobs page "Retry" (13 §2): failed and dead runs go back in the queue straight away. */
 export const retryJobRuns = adminAction(
@@ -24,4 +25,9 @@ export const retryJobRuns = adminAction(
     });
     return { count };
   },
+);
+
+/** Settings -> System -> "Run the health check" (delivery kit 8.4). */
+export const runHealthCheckAction = adminAction(z.object({}).strict(), { write: true }, async () =>
+  runHealthCheck(await getDb()),
 );
