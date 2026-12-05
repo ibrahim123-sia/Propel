@@ -16,8 +16,14 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function GET(request: Request): Promise<Response> {
   let actor;
   try {
-    actor = (await requireAdmin()).actor;
+    // Personal data: the read-only demo viewer can look but not take a copy.
+    actor = (await requireAdmin({ write: true })).actor;
   } catch (err) {
+    if (err instanceof AuthError && err.code === "READ_ONLY")
+      return new Response("The read-only demo cannot export personal data.", {
+        status: 403,
+        headers: { "Cache-Control": "no-store" },
+      });
     if (err instanceof AuthError)
       return new Response("Please sign in again, then export.", {
         status: 401,

@@ -71,7 +71,7 @@ export const admin = {
   integrationErrorBanner: "Not working right now: {names}.",
   integrationErrorLink: "Check Integrations",
   readOnly: {
-    banner: "Demo viewer: you can open every screen, but changes are not saved.",
+    banner: "You are viewing a read-only demo. Open any screen; changes are not saved.",
     blocked: "This demo account is read-only, so the change was not saved.",
   },
   twoFactorSetup: {

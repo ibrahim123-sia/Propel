@@ -31,8 +31,12 @@ const actionLabels: Record<string, string> = {
   send_listings_to_lead: "send listings to a lead",
 };
 
-/** Read tools, and the write tools whose Settings -> AI checkbox is ticked. */
-export async function adminTools(db: DbOrTx): Promise<AnyAiTool[]> {
+/**
+ * Read tools, and the write tools whose Settings -> AI checkbox is ticked. The read-only demo
+ * viewer gets read tools only: it answers questions and proposes nothing.
+ */
+export async function adminTools(db: DbOrTx, readOnly = false): Promise<AnyAiTool[]> {
+  if (readOnly) return [...adminReadTools];
   const { allowedActions } = await loadSettings("ai", db);
   return [
     ...adminReadTools,
@@ -94,7 +98,7 @@ export async function runAdminTurn(options: {
     type: "text",
     text: `<context>\nToday: ${today} (${general.timeZone})\nThe admin is looking at: ${adminPageContext(options.page)}\n</context>`,
   });
-  const tools = await adminTools(options.db);
+  const tools = await adminTools(options.db, options.admin.user.readOnly);
   return runAgent({
     feature: "admin_chat",
     tier: "chat",

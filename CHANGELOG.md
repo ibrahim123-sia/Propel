@@ -16,6 +16,13 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
 
 ### Added
 
+- Read-only demo, closed for real: the demo viewer is refused unless `DEMO_MODE=true`, needs no
+  two-step verification, cannot export leads or newsletter subscribers, cannot change the
+  shared account (password, email, name, 2FA, sessions) or the customer area, and the admin
+  assistant only answers questions for it. `POST /api/auth/demo/sign-in` (DEMO_MODE only, 10 a
+  minute) signs a visitor in as `viewer@demo.propel` with no password; the viewer is created on
+  first use without one.
+
 - Project scaffold: Next.js 16 (App Router, Cache Components), TypeScript strict, Tailwind CSS v4, ESLint + Prettier.
 - Database: Drizzle schema and migrations; local PostgreSQL 18 (PGlite) with PostGIS, pgvector, pg_trgm, unaccent.
 - Settings for all 12 groups with a cached loader; encrypted integration secrets; append-only audit log.

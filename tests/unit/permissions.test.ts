@@ -79,6 +79,24 @@ describe("checkAdmin", () => {
     expect(checkAdmin(viewer, minutesAgo(1), policy, { write: true }, now)).toBe("READ_ONLY");
   });
 
+  it("lets the demo viewer in without 2FA, only while DEMO_MODE is on", () => {
+    const viewer = user({ readOnly: true, twoFactorEnabled: false });
+    expect(checkAdmin(viewer, minutesAgo(1), { ...policy, demoMode: true }, {}, now)).toBeNull();
+    expect(checkAdmin(viewer, minutesAgo(1), { ...policy, demoMode: false }, {}, now)).toBe(
+      "FORBIDDEN",
+    );
+    // A normal admin still needs 2FA, demo or not.
+    expect(
+      checkAdmin(
+        user({ twoFactorEnabled: false }),
+        minutesAgo(1),
+        { ...policy, demoMode: true },
+        {},
+        now,
+      ),
+    ).toBe("TWO_FACTOR_REQUIRED");
+  });
+
   it("asks for a fresh sign-in before sensitive actions", () => {
     expect(checkAdmin(user(), minutesAgo(5), policy, { sensitive: true }, now)).toBeNull();
     expect(checkAdmin(user(), minutesAgo(20), policy, { sensitive: true }, now)).toBe(

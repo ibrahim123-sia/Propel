@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { parseVisitorCookie } from "@/features/attribution/visitor-cookie";
 import { nextCookies } from "better-auth/next-js";
 import { captcha, twoFactor } from "better-auth/plugins";
@@ -26,6 +26,7 @@ import {
   rateLimitsDisabled,
 } from "@/lib/rate-limit";
 import { LOGIN_LOCKOUT_MINUTES, PASSWORD_MIN_LENGTH } from "./constants";
+import { demoViewer } from "./demo-viewer";
 import { sendPasswordResetEmail, sendVerificationEmail } from "./emails";
 
 export { LOGIN_LOCKOUT_MINUTES, PASSWORD_MIN_LENGTH };
@@ -197,6 +198,15 @@ export function createAuth(db: Db, options: { nextCookies?: boolean } = {}) {
     hooks: {
       // Login lockout (14 §2): 5 failed passwords for one email -> locked for 15 minutes.
       before: createAuthMiddleware(async (ctx) => {
+        // The shared demo viewer cannot change the account others use (16 §3).
+        if (VIEWER_LOCKED.some((p) => ctx.path === p || ctx.path.startsWith(`${p}/`))) {
+          const session = await getSessionFromCtx(ctx);
+          if ((session?.user as { readOnly?: boolean } | undefined)?.readOnly)
+            throw new APIError("FORBIDDEN", {
+              message: "The read-only demo cannot change this account.",
+              code: "READ_ONLY",
+            });
+        }
         if (ctx.path === "/sign-in/social" && googleConfigured) {
           const security = await loadSettings("security", db);
           if (!security.googleSignIn) {
@@ -251,11 +261,27 @@ export function createAuth(db: Db, options: { nextCookies?: boolean } = {}) {
       ...(captchaEnabled()
         ? [captcha({ provider: "cloudflare-turnstile", secretKey: e.TURNSTILE_SECRET_KEY })]
         : []),
+      demoViewer(db, e.DEMO_MODE),
       // Must be last: lets Server Actions set auth cookies. Off for scripts and tests.
       ...(options.nextCookies === false ? [] : [nextCookies()]),
     ],
   });
 }
+
+/** Account changes the read-only demo viewer may not make. */
+const VIEWER_LOCKED = [
+  "/change-password",
+  "/set-password",
+  "/change-email",
+  "/update-user",
+  "/delete-user",
+  "/two-factor",
+  "/revoke-session",
+  "/revoke-sessions",
+  "/revoke-other-sessions",
+  "/link-social",
+  "/unlink-account",
+];
 
 function normaliseEmail(body: unknown): string | null {
   const email = (body as { email?: unknown } | undefined)?.email;

@@ -80,6 +80,8 @@ export type SecurityPolicy = {
   require2fa: boolean;
   adminSessionHours: number;
   reauthMinutes: number;
+  /** DEMO_MODE: false shuts the read-only demo viewer out (agency installs never have one). */
+  demoMode?: boolean;
 };
 
 /** Pure decision used by requireAdmin(); unit-tested without a request. */
@@ -92,9 +94,11 @@ export function checkAdmin(
 ): AuthErrorCode | null {
   if (!user || !signedInAt) return "UNAUTHENTICATED";
   if (user.role !== "admin" || !user.isActive) return "FORBIDDEN";
+  if (user.readOnly && policy.demoMode === false) return "FORBIDDEN";
   const age = now.getTime() - signedInAt.getTime();
   if (age > policy.adminSessionHours * 3_600_000) return "SESSION_EXPIRED";
-  if (policy.require2fa && !user.twoFactorEnabled && !check.allowWithoutTwoFactor)
+  // The shared demo viewer cannot set up two-step verification (it would lock others out).
+  if (policy.require2fa && !user.twoFactorEnabled && !check.allowWithoutTwoFactor && !user.readOnly)
     return "TWO_FACTOR_REQUIRED";
   if (check.write && user.readOnly) return "READ_ONLY";
   if (check.sensitive && age > policy.reauthMinutes * 60_000) return "REAUTH_REQUIRED";

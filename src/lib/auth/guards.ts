@@ -10,6 +10,7 @@ import {
   type AdminContext,
   type SessionUser,
 } from "@/lib/permissions";
+import { env } from "@/lib/env";
 import { getSession } from "./server";
 
 /** Signed-in user (any role) or null. */
@@ -24,7 +25,7 @@ export async function requireAdmin(check: AdminCheck = {}): Promise<AdminContext
   const user = session ? toSessionUser(session.user as Record<string, unknown>) : null;
   const signedInAt = session ? new Date(session.session.createdAt) : null;
   const security = await getSettings("security");
-  const error = checkAdmin(user, signedInAt, security, check);
+  const error = checkAdmin(user, signedInAt, { ...security, demoMode: env().DEMO_MODE }, check);
   if (error) throw new AuthError(error);
   return {
     user: user!,
@@ -74,5 +75,7 @@ export async function requireCustomer(): Promise<SessionUser> {
   const user = await getCurrentUser();
   if (!user) throw new AuthError("UNAUTHENTICATED");
   if (!user.isActive) throw new AuthError("FORBIDDEN");
+  // The demo viewer signs in as an admin; its account area is look-only too.
+  if (user.readOnly) throw new AuthError("READ_ONLY");
   return user;
 }

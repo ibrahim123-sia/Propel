@@ -9,7 +9,8 @@ export const instant = false;
 
 export default async function SetupTwoFactorPage() {
   const ctx = await requireAdminPage({ allowWithoutTwoFactor: true });
-  if (ctx.user.twoFactorEnabled) redirect("/admin");
+  // The shared demo viewer never turns on two-step verification (others could not sign in).
+  if (ctx.user.twoFactorEnabled || ctx.user.readOnly) redirect("/admin");
   return (
     <AuthCard title={admin.twoFactorSetup.title} subtitle={admin.twoFactorSetup.intro}>
       <SetupTwoFactor />
