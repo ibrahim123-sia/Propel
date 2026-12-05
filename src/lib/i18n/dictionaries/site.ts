@@ -3,8 +3,7 @@
  * (pages, menus, listings) comes from the database, not from here.
  */
 export const site = {
-  meta: {
-  },
+  meta: {},
   a11y: {
     skipToContent: "Skip to content",
     openMenu: "Open menu",
