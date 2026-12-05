@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRightIcon } from "lucide-react";
 import { AiImpactCard } from "@/components/admin/dashboard/ai-impact";
+import { SetupChecklist } from "@/components/admin/dashboard/setup-checklist";
 import { DashboardSuggestions } from "@/components/admin/dashboard/suggestions";
 import { KpiTiles } from "@/components/admin/reports/kpi-tiles";
 import { PeriodForm } from "@/components/admin/reports/period-form";
@@ -14,6 +15,7 @@ import { parsePeriodParams, periodQuery, type PeriodPreset } from "@/features/re
 import { loadDashboardSuggestions } from "@/features/reports/suggestions";
 import { reportKeys } from "@/features/reports/types";
 import { loadSettings } from "@/features/settings/queries";
+import { setupSteps } from "@/features/setup/checklist";
 import { requireAdminPage } from "@/lib/auth/guards";
 import { admin, format } from "@/lib/i18n";
 import { reports as t } from "@/lib/i18n/dictionaries/reports";
@@ -39,6 +41,10 @@ export default async function AdminDashboardPage(props: PageProps<"/admin">) {
   const kpis = await overviewKpis(db, ctx);
   const trend = bucketTrend(await dailyTrend(db, ctx.period, ctx.timeZone));
   const suggestions = await loadDashboardSuggestions(db, ctx);
+  // The first-run checklist, until every step is done or skipped, or it is closed.
+  const setup = await loadSettings("setup", db);
+  const steps = user.readOnly ? [] : await setupSteps(db, user);
+  const showSetup = !setup.closed && steps.some((s) => !s.done && !setup.skipped.includes(s.key));
   const impact = await aiImpact(
     db,
     ctx.period,
@@ -74,6 +80,8 @@ export default async function AdminDashboardPage(props: PageProps<"/admin">) {
         {format(t.period.comparedWith, { from: p.previous.from, to: p.previous.to })} ·{" "}
         {ctx.timeZone}
       </p>
+
+      {showSetup && <SetupChecklist steps={steps} skipped={setup.skipped} />}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-6">

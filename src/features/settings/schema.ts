@@ -844,6 +844,12 @@ export const modulesSchema = z.object(
   >,
 );
 
+/* First-run setup checklist ------------------------------------------------ */
+export const setupSchema = z.object({
+  skipped: z.array(z.string().max(40)).max(20).default([]),
+  closed: z.boolean().default(false),
+});
+
 export const settingsSchemas = {
   general: generalSchema,
   branding: brandingSchema,
@@ -860,6 +866,7 @@ export const settingsSchemas = {
   website: websiteSchema,
   demo: demoSchema,
   modules: modulesSchema,
+  setup: setupSchema,
 } satisfies Record<SettingGroup, z.ZodObject>;
 
 export type SettingsSchemas = typeof settingsSchemas;

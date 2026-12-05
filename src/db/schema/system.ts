@@ -30,6 +30,8 @@ export const settingGroups = [
   "demo",
   /** Whole features switched on or off (Settings -> Modules). */
   "modules",
+  /** The first-run setup checklist on the dashboard: steps skipped, or the list closed. */
+  "setup",
 ] as const;
 export type SettingGroup = (typeof settingGroups)[number];
 

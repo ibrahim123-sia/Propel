@@ -17,6 +17,14 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
 
 ### Added
 
+- First-run setup checklist on the dashboard: agency details, market, languages, branding,
+  contact and hours, modules, agents, listings, integrations, assistant and follow-ups, legal
+  pages and two-step verification, ticked from the data, each linking to its screen; steps can be
+  skipped and come back, and the list can be closed.
+- Handover guides in `docs/`: INSTALL (own accounts, every env var, WhatsApp, email domain, Google,
+  AI, cron), ADMIN_GUIDE, ARCHITECTURE, OPERATIONS (backups, updates, logs, failing integrations,
+  AI spend), HANDOVER_CHECKLIST and CUSTOMIZING (settings, modules, tokens, client code, staying
+  upgradable).
 - Agents on their phones: the inbox shows the list or the open conversation with a way back,
   the lead page puts the reply box and timeline first, and the viewings calendar is a list per
   day under 1024 px. The admin installs as an app (manifest with the agency's name, icon and
