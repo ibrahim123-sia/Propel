@@ -1,6 +1,7 @@
 import "server-only";
 import type { DbOrTx } from "@/db/client";
 import { loadSettings } from "@/features/settings/queries";
+import { offTools } from "@/features/modules/registry";
 import type { AdminContext } from "@/lib/permissions";
 import { prompt } from "../prompts";
 import { runAgent, type RunAgentResult } from "../runner";
@@ -36,12 +37,14 @@ const actionLabels: Record<string, string> = {
  * viewer gets read tools only: it answers questions and proposes nothing.
  */
 export async function adminTools(db: DbOrTx, readOnly = false): Promise<AnyAiTool[]> {
-  if (readOnly) return [...adminReadTools];
+  // Tools of modules that are off (Settings -> Modules) are left out.
+  const off = offTools(await loadSettings("modules", db), "adminTools");
+  if (readOnly) return adminReadTools.filter((t) => !off.has(t.name));
   const { allowedActions } = await loadSettings("ai", db);
   return [
     ...adminReadTools,
     ...adminWriteTools.filter((t) => t.kind === "write" && (!t.action || allowedActions[t.action])),
-  ];
+  ].filter((t) => !off.has(t.name));
 }
 
 export async function adminSystemPrompt(db: DbOrTx, admin: AdminContext, tools: AnyAiTool[]) {

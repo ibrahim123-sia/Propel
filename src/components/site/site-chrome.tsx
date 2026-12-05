@@ -9,6 +9,7 @@ import { SiteHeader } from "./site-header";
 import { SiteToaster } from "./site-toaster";
 import { VisitorTracker } from "./visitor-tracker";
 import { CompareTray } from "./account/compare-tray";
+import { SiteModulesProvider } from "./site-modules";
 import { SiteStructuredData } from "./site-structured-data";
 
 /**
@@ -25,8 +26,9 @@ export async function SiteChrome({
 }) {
   const legal = await getSettings("legal");
   const ai = await getSettings("ai");
+  const modules = await getSettings("modules");
   return (
-    <>
+    <SiteModulesProvider value={modules}>
       <a
         href="#main"
         className="sr-only z-50 rounded-md bg-ink px-4 py-2 text-surface focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
@@ -56,6 +58,6 @@ export async function SiteChrome({
         analyticsLabel={legal.cookieBanner.analyticsLabel}
         marketingLabel={legal.cookieBanner.marketingLabel}
       />
-    </>
+    </SiteModulesProvider>
   );
 }

@@ -4,6 +4,7 @@ import { getDb } from "@/db/client";
 import { currentAgencyId } from "@/db/schema/_common";
 import { utmLinks } from "@/db/schema/crm";
 import { isBot } from "@/features/attribution/bots";
+import { getModules } from "@/features/modules/guard";
 import { campaignUrl, SHORT_CODE } from "@/features/utm/links";
 
 /**
@@ -16,7 +17,8 @@ export async function GET(request: Request, ctx: RouteContext<"/go/[code]">) {
   const { code } = await ctx.params;
   const origin = new URL(request.url).origin;
   const home = Response.redirect(new URL("/", origin), 302);
-  if (!SHORT_CODE.test(code)) return home;
+  // Campaigns switched off (Settings -> Modules): printed codes still land on the site.
+  if (!SHORT_CODE.test(code) || !(await getModules()).campaigns) return home;
 
   const db = await getDb();
   const where = and(eq(utmLinks.agencyId, currentAgencyId()), eq(utmLinks.shortCode, code));

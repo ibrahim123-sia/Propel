@@ -1,5 +1,6 @@
 "use client";
 
+import { useModuleOn } from "@/components/site/site-modules";
 import { ColumnsIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { saveCurrentSearch, setHomeSaved } from "@/features/account/actions";
@@ -13,7 +14,7 @@ import { takePending } from "./pending";
  * The compare tray (a small bar while homes are picked to compare), and the finishing of a
  * save a guest started before signing in (12 §1). On every site page.
  */
-export function CompareTray() {
+function CompareTrayInner() {
   const me = useMe();
   const ran = useRef(false);
 
@@ -56,4 +57,9 @@ export function CompareTray() {
       </a>
     </div>
   );
+}
+
+/** Hidden while its module is off (Settings -> Modules). */
+export function CompareTray() {
+  return useModuleOn("compare") ? <CompareTrayInner /> : null;
 }

@@ -19,10 +19,11 @@ import { StickyHeader } from "./sticky-header";
  * links); the primary button and the currencies come from settings. Nothing is hard-coded.
  */
 export async function SiteHeader({ actions }: { actions?: ReactNode }) {
-  const [general, market, menus] = await Promise.all([
+  const [general, market, menus, modules] = await Promise.all([
     getSettings("general"),
     getSettings("market"),
     getSiteMenus(),
+    getSettings("modules"),
   ]);
   const nav = menus.header.links;
   const phoneNav = menus.mobile.links.length > 0 ? menus.mobile.links : nav;
@@ -62,9 +63,12 @@ export async function SiteHeader({ actions }: { actions?: ReactNode }) {
               </Suspense>
             </div>
           )}
-          <Suspense fallback={<span className="block h-10 w-20" aria-hidden />}>
-            <AccountMenu />
-          </Suspense>
+          {/* Registered accounts switched off (Settings -> Modules): no account menu. */}
+          {modules.accounts && (
+            <Suspense fallback={<span className="block h-10 w-20" aria-hidden />}>
+              <AccountMenu />
+            </Suspense>
+          )}
           {button && (
             <Button asChild size="md" className="hidden lg:inline-flex">
               <a href={button.href}>{button.label}</a>

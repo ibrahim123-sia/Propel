@@ -9,6 +9,7 @@ export const settingsTabs = [
   { href: "/admin/settings/general", label: "General" },
   { href: "/admin/settings/branding", label: "Branding" },
   { href: "/admin/settings/market", label: "Market" },
+  { href: "/admin/settings/modules", label: "Modules" },
   { href: "/admin/settings/contact", label: "Contact" },
   { href: "/admin/settings/leads", label: "Leads and CRM" },
   { href: "/admin/settings/viewings", label: "Viewings" },

@@ -1,5 +1,6 @@
 "use client";
 
+import { useModuleOn } from "@/components/site/site-modules";
 import { HeartIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
@@ -15,7 +16,7 @@ const AuthPrompt = dynamic(() => import("./auth-prompt").then((m) => m.AuthPromp
 });
 
 /** The heart (12 §2 Saved homes): save or unsave a listing or project. */
-export function SaveHomeButton({
+function SaveHomeButtonInner({
   propertyId,
   projectId,
   label,
@@ -81,4 +82,9 @@ export function SaveHomeButton({
       )}
     </>
   );
+}
+
+/** Hidden while its module is off (Settings -> Modules). */
+export function SaveHomeButton(props: Parameters<typeof SaveHomeButtonInner>[0]) {
+  return useModuleOn("accounts") ? <SaveHomeButtonInner {...props} /> : null;
 }

@@ -25,6 +25,7 @@ import { prompt } from "../prompts";
 import { runAgent, type RunAgentResult, type RunEvent, type ToolCallLog } from "../runner";
 import type { AiActor } from "../tools/registry";
 import type { AiMessage, AiProvider } from "../types";
+import { offTools } from "@/features/modules/registry";
 import { customerTools } from "./customer-tools";
 import { replyLanguageHint } from "./language";
 import { handOver } from "./handover";
@@ -336,12 +337,14 @@ export async function runCustomerTurn(options: {
     ),
   });
 
+  // Tools of modules that are off (Settings -> Modules) are left out.
+  const off = offTools(await loadSettings("modules", options.db), "assistantTools");
   const run = await runAgent({
     feature: options.feature ?? "customer_chat",
     tier: "chat",
     system: await customerSystemPrompt(options.db),
     messages: history,
-    tools: customerTools,
+    tools: customerTools.filter((t) => !off.has(t.name)),
     context: {
       actor: options.actor ?? { type: "visitor", visitorId: null },
       conversationRef: options.conversationId ?? null,

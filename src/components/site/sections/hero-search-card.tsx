@@ -1,5 +1,6 @@
 "use client";
 
+import { useModuleOn } from "@/components/site/site-modules";
 import { SearchIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { cn } from "cn";
@@ -17,7 +18,7 @@ const routes: Record<Tab, string> = { buy: "/buy", rent: "/rent", off_plan: "/of
  * GET form, so it works before JavaScript loads; with it, the URL is the canonical search URL.
  */
 export function HeroSearchCard({
-  tabs,
+  tabs: allTabs,
   defaultTab,
   types,
   budgets,
@@ -31,6 +32,10 @@ export function HeroSearchCard({
   currency: { code: string; decimals: number };
 }) {
   const id = useId();
+  // Rentals and off-plan can be switched off (Settings -> Modules).
+  const rentals = useModuleOn("rentals");
+  const offPlan = useModuleOn("offPlan");
+  const tabs = allTabs.filter((k) => (k !== "rent" || rentals) && (k !== "off_plan" || offPlan));
   const [tab, setTab] = useState<Tab>(tabs.includes(defaultTab) ? defaultTab : tabs[0]!);
   const [places, setPlaces] = useState<Array<{ value: string; label: string }>>([]);
   const steps = tab === "rent" ? budgets.rent : budgets.sale;

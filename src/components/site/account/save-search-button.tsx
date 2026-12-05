@@ -1,5 +1,6 @@
 "use client";
 
+import { useModuleOn } from "@/components/site/site-modules";
 import { BellIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useId, useState } from "react";
@@ -24,7 +25,7 @@ const AuthPrompt = dynamic(() => import("./auth-prompt").then((m) => m.AuthPromp
 type Frequency = "instant" | "daily" | "weekly" | "off";
 
 /** "Save search" on a search page (12 §2): a name and how often to hear about new homes. */
-export function SaveSearchButton({ query, defaultName }: { query: string; defaultName: string }) {
+function SaveSearchButtonInner({ query, defaultName }: { query: string; defaultName: string }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [prompt, setPrompt] = useState(false);
@@ -109,4 +110,9 @@ export function SaveSearchButton({ query, defaultName }: { query: string; defaul
       </Dialog>
     </>
   );
+}
+
+/** Hidden while its module is off (Settings -> Modules). */
+export function SaveSearchButton(props: Parameters<typeof SaveSearchButtonInner>[0]) {
+  return useModuleOn("accounts") ? <SaveSearchButtonInner {...props} /> : null;
 }

@@ -16,6 +16,11 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
 
 ### Added
 
+- Settings -> Modules: switch off-plan and projects, rentals, blog, area guides and price trends,
+  campaigns, compare, the mortgage calculator, the ROI simulator and registered accounts on or
+  off. A module that is off leaves the admin menu (its pages 404), its public pages 404, menu
+  links, the sitemap, search choices, property page blocks, buttons and the assistants' tools
+  drop it, and its scheduled tasks pause. Data is kept; switching it back on restores it.
 - Delivery kit: `pnpm setup:fresh [--admin-email …]` installs an agency with no demo data
   (migrations, pipeline stages, first admin), `pnpm demo:remove --yes` strips the demo data and
   `@demo.propel` logins from a copy, and a health check (Settings -> System, or `pnpm health`)

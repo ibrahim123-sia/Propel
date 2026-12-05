@@ -29,7 +29,7 @@ const sectionTags: Record<SitemapSection, string[]> = {
 export async function getSitemapUrls(section: SitemapSection): Promise<SitemapUrl[]> {
   "use cache";
   cacheLife("hours");
-  cacheTag(tags.sitemap, tags.settings("seo"), ...sectionTags[section]);
+  cacheTag(tags.sitemap, tags.settings("seo"), tags.settings("modules"), ...sectionTags[section]);
   const db = await getDb();
   const seo = await loadSettings("seo", db);
   return sitemapUrls(db, section, seo, siteOrigin());

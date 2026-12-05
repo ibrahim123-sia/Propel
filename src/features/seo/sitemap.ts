@@ -9,6 +9,8 @@ import { agents } from "@/db/schema/people";
 import { projects } from "@/db/schema/projects";
 import { properties } from "@/db/schema/properties";
 import { liveStatuses, searchableStatuses } from "@/features/properties/status";
+import { offModuleFor } from "@/features/modules/registry";
+import { loadSettings } from "@/features/settings/queries";
 import type { SeoSettings } from "@/features/settings/schema";
 import { landingIndexable } from "./landing";
 
@@ -303,13 +305,25 @@ async function postUrls(db: DbOrTx, origin: string): Promise<SitemapUrl[]> {
   ];
 }
 
-/** Every address in one section, for its sitemap file. */
+/** Every address in one section, for its sitemap file, without modules that are off. */
 export async function sitemapUrls(
   db: DbOrTx,
   section: SitemapSection,
   rules: SitemapRules,
   origin: string,
   now = new Date(),
+): Promise<SitemapUrl[]> {
+  const on = await loadSettings("modules", db);
+  const urls = await sectionUrls(db, section, rules, origin, now);
+  return urls.filter((u) => !offModuleFor(u.path, on));
+}
+
+async function sectionUrls(
+  db: DbOrTx,
+  section: SitemapSection,
+  rules: SitemapRules,
+  origin: string,
+  now: Date,
 ): Promise<SitemapUrl[]> {
   const agency = currentAgencyId();
   switch (section) {

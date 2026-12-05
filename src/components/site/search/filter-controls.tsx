@@ -1,5 +1,6 @@
 "use client";
 
+import { useModuleOn } from "@/components/site/site-modules";
 import { ChevronDownIcon, SlidersHorizontalIcon } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { cn } from "cn";
@@ -361,6 +362,9 @@ export function AllFilters({
   const unit = areaUnitLabels[ctx.areaUnit];
   const keywordId = useId();
   const offPlan = f.completion === "off_plan";
+  // Rentals and off-plan can be switched off (Settings -> Modules).
+  const rentals = useModuleOn("rentals");
+  const offPlanOn = useModuleOn("offPlan");
   const groups = [...new Set(ctx.options.facilities.map((x) => x.group))];
   return (
     <div className="flex flex-col gap-6">
@@ -385,23 +389,29 @@ export function AllFilters({
                 patch: { purpose: "sale", completion: "off_plan", cheques: null },
               },
             ] as const
-          ).map((o) => (
-            <button
-              key={o.label}
-              type="button"
-              aria-pressed={o.on}
-              onClick={() => set(o.patch as Partial<SearchFilters>)}
-              className={cn(
-                "rounded-full px-4 py-1.5 text-[14px] font-medium",
-                o.on ? "bg-ink text-surface" : "text-ink hover:bg-surface-muted",
-              )}
-            >
-              {o.label}
-            </button>
-          ))}
+          )
+            .filter(
+              (o) =>
+                (rentals || o.label !== t.purpose.rent) &&
+                (offPlanOn || o.label !== t.purpose.offPlan),
+            )
+            .map((o) => (
+              <button
+                key={o.label}
+                type="button"
+                aria-pressed={o.on}
+                onClick={() => set(o.patch as Partial<SearchFilters>)}
+                className={cn(
+                  "rounded-full px-4 py-1.5 text-[14px] font-medium",
+                  o.on ? "bg-ink text-surface" : "text-ink hover:bg-surface-muted",
+                )}
+              >
+                {o.label}
+              </button>
+            ))}
         </div>
       </fieldset>
-      {f.purpose === "sale" && (
+      {f.purpose === "sale" && offPlanOn && (
         <Choice
           label={t.completion.label}
           value={f.completion}

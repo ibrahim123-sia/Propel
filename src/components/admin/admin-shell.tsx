@@ -19,6 +19,7 @@ export function AdminShell({
   banner,
   assistant = false,
   productName = "Propel",
+  hiddenNav = [],
   children,
 }: {
   theme: "light" | "dark";
@@ -29,6 +30,8 @@ export function AdminShell({
   assistant?: boolean;
   /** White label: the product name at the top of the menu (Settings -> General). */
   productName?: string;
+  /** Admin paths of modules that are off (Settings -> Modules): left out of the menu. */
+  hiddenNav?: readonly string[];
   children: ReactNode;
 }) {
   const [assistantOpen, setAssistantOpen] = useState(false);
@@ -57,11 +60,12 @@ export function AdminShell({
       )}
     >
       <PortalContainerContext value={portalContainer}>
-        <AdminSidebar productName={productName} />
+        <AdminSidebar productName={productName} hidden={hiddenNav} />
         <div className="flex min-w-0 flex-1 flex-col">
           {banner}
           <AdminTopbar
             productName={productName}
+            hiddenNav={hiddenNav}
             theme={optimisticTheme}
             onToggleTheme={toggle}
             userMenu={userMenu}

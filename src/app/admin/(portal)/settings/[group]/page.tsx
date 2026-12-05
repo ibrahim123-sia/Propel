@@ -11,6 +11,7 @@ import { LegalSettingsForm } from "@/components/admin/settings/groups/legal-form
 import { LeadStagesEditor } from "@/components/admin/settings/lead-stages-editor";
 import { MarketPresetPicker } from "@/components/admin/settings/market-preset-picker";
 import { MarketSettingsForm } from "@/components/admin/settings/groups/market-form";
+import { ModulesSettingsForm } from "@/components/admin/settings/groups/modules-form";
 import { NotificationsSettingsForm } from "@/components/admin/settings/groups/notifications-form";
 import { SecuritySettingsForm } from "@/components/admin/settings/groups/security-form";
 import { SeoSettingsForm } from "@/components/admin/settings/groups/seo-form";
@@ -39,6 +40,7 @@ const titles = {
   general: ["General", "Agency details, logos, region and maintenance mode."],
   branding: ["Branding", "Colours, fonts and corners of the public site, with a live preview."],
   market: ["Market", "Currency, units, rentals and calculator defaults for your market."],
+  modules: ["Modules", "Switch whole features on or off for this agency."],
   contact: ["Contact", "How visitors reach you, and where new lead alerts go."],
   leads: ["Leads and CRM", "The pipeline, assignment, response alerts and lead rules."],
   viewings: ["Viewings", "When viewings can be booked, video tools and reminders."],
@@ -208,6 +210,10 @@ export default async function SettingsGroupPage(props: PageProps<"/admin/setting
             initial={await loadSettings("notifications", db)}
             readOnly={readOnly}
           />
+        );
+      case "modules":
+        return (
+          <ModulesSettingsForm initial={await loadSettings("modules", db)} readOnly={readOnly} />
         );
       case "legal": {
         // Published pages from Website -> Pages, and the ones already chosen.

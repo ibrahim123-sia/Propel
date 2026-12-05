@@ -1,6 +1,8 @@
 import "server-only";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import type { DbOrTx } from "@/db/client";
+import { offModuleFor, type Modules } from "@/features/modules/registry";
+import { loadSettings } from "@/features/settings/queries";
 import { currentAgencyId } from "@/db/schema/_common";
 import { pages } from "@/db/schema/cms";
 import { areaGuides, menus, postCategories } from "@/db/schema/content";
@@ -207,15 +209,26 @@ export function toSiteLinks(
   return links;
 }
 
+/** Links into modules that are off (Settings -> Modules) are left out, children included. */
+export function withoutOffModules(links: SiteLink[], on: Modules): SiteLink[] {
+  return links
+    .filter((l) => !l.href.startsWith("/") || !offModuleFor(l.href.split(/[?#]/)[0]!, on))
+    .map((l) => ({ ...l, children: withoutOffModules(l.children, on) }));
+}
+
 /** All menus as the site shows them (uncached; the site reads `getSiteMenus`). */
 export async function buildSiteMenus(db: DbOrTx): Promise<SiteMenus> {
   const all = await loadMenus(db);
+  const on = await loadSettings("modules", db);
   const targets = Object.values(all).flatMap((m) => m.items.flatMap((i) => [i, ...i.children]));
   const resolved = await resolveTargets(db, targets);
   return Object.fromEntries(
     menuLocations.map((location) => [
       location,
-      { title: all[location].title, links: toSiteLinks(all[location].items, resolved) },
+      {
+        title: all[location].title,
+        links: withoutOffModules(toSiteLinks(all[location].items, resolved), on),
+      },
     ]),
   ) as SiteMenus;
 }

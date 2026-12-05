@@ -109,8 +109,10 @@ export const adminNav: AdminNavGroup[] = [
   },
 ];
 
-export function enabledNav(): AdminNavGroup[] {
+/** The menu without the pages of modules that are off (Settings -> Modules). */
+export function enabledNav(hidden: readonly string[] = []): AdminNavGroup[] {
+  const isHidden = (href: string) => hidden.some((h) => href === h || href.startsWith(`${h}/`));
   return adminNav
-    .map((g) => ({ ...g, items: g.items.filter((i) => i.enabled) }))
+    .map((g) => ({ ...g, items: g.items.filter((i) => i.enabled && !isHidden(i.href)) }))
     .filter((g) => g.items.length > 0);
 }

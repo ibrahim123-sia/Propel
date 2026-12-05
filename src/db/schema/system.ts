@@ -28,6 +28,8 @@ export const settingGroups = [
   "website",
   /** Which demo preset is loaded and which one the next reset loads (16 §2-3). */
   "demo",
+  /** Whole features switched on or off (Settings -> Modules). */
+  "modules",
 ] as const;
 export type SettingGroup = (typeof settingGroups)[number];
 

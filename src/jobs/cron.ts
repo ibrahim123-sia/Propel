@@ -21,6 +21,7 @@ import { remindExchangeRates } from "@/features/system/alerts";
 import { runRetention } from "@/features/system/retention";
 import { enqueue } from "./enqueue";
 import { loadSettings } from "@/features/settings/queries";
+import type { ModuleKey } from "@/features/modules/registry";
 import { queueViewingReminders } from "@/features/viewings/notify";
 import { refreshCalendarBusy } from "@/features/integrations/google-calendar/calendar";
 import { newId } from "@/lib/ids";
@@ -52,6 +53,16 @@ export const at =
     t.hour === hour && t.minute === minute;
 export const every = (minutes: number) => (t: LocalTime) =>
   (t.hour * 60 + t.minute) % minutes === 0;
+
+/** Runs a module's task only while the module is on (Settings -> Modules). */
+async function whenModuleOn<T>(
+  key: ModuleKey,
+  run: (db: Awaited<ReturnType<typeof getDb>>) => Promise<T>,
+): Promise<T | { skipped: string }> {
+  const db = await getDb();
+  if (!(await loadSettings("modules", db))[key]) return { skipped: `module ${key} is off` };
+  return run(db);
+}
 
 export const cronTasks: CronTask[] = [
   // Every minute: queued jobs whose time has come (retries, delayed jobs, lost messages).
@@ -126,13 +137,13 @@ export const cronTasks: CronTask[] = [
     name: "alerts.daily-digest",
     schedule: "daily at 06:00",
     due: at(6),
-    run: async () => runAlertDigest(await getDb(), "daily"),
+    run: async () => whenModuleOn("accounts", (db) => runAlertDigest(db, "daily")),
   },
   {
     name: "alerts.weekly-digest",
     schedule: "Mondays at 06:00",
     due: (t) => t.weekday === 1 && at(6)(t),
-    run: async () => runAlertDigest(await getDb(), "weekly"),
+    run: async () => whenModuleOn("accounts", (db) => runAlertDigest(db, "weekly")),
   },
   // Just after midnight: featured dates end, automatic badges start and end (05 §3).
   {
@@ -218,7 +229,7 @@ export const cronTasks: CronTask[] = [
     name: "price-stats.monthly",
     schedule: "monthly on the 1st at 03:00",
     due: (t) => t.day === 1 && at(3)(t),
-    run: async () => computeLastMonthPriceStats(await getDb()),
+    run: async () => whenModuleOn("areaGuides", (db) => computeLastMonthPriceStats(db)),
   },
   // Monthly (13 §2): a reminder when the visitor currencies' display rates are a month old.
   {

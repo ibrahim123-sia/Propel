@@ -107,16 +107,22 @@ export default async function PropertyPage(props: PageProps<"/property/[slug]">)
     notFound();
   }
   const l = listing;
-  const [{ code, rates }, market, contact, general, integrations, leadSettings] = await Promise.all(
-    [
+  const [{ code, rates }, market, contact, general, integrations, leadSettings, modules] =
+    await Promise.all([
       visitorCurrency(),
       getSettings("market"),
       getSettings("contact"),
       getSettings("general"),
       getSettings("integrations"),
       getSettings("leads"),
-    ],
-  );
+      getSettings("modules"),
+    ]);
+  // A home to rent, or an off-plan one, is gone while its module is off (Settings -> Modules).
+  if (
+    (l.purpose === "rent" && !modules.rentals) ||
+    (l.completion === "off_plan" && !modules.offPlan)
+  )
+    notFound();
   const ctx: PageContext = {
     visitorCurrency: code,
     rates,
@@ -278,7 +284,7 @@ export default async function PropertyPage(props: PageProps<"/property/[slug]">)
                 />
               </Section>
             )}
-            {l.purpose === "sale" && l.price != null && !gone && (
+            {modules.mortgage && l.purpose === "sale" && l.price != null && !gone && (
               <Section id="mortgage" title={t.mortgage.title}>
                 <MortgageMini
                   price={l.price}
@@ -290,7 +296,7 @@ export default async function PropertyPage(props: PageProps<"/property/[slug]">)
                 />
               </Section>
             )}
-            {l.purpose === "rent" && l.price != null && !gone && (
+            {modules.mortgage && l.purpose === "rent" && l.price != null && !gone && (
               <p className="flex flex-wrap items-center gap-2 rounded-[16px] bg-accent-soft px-5 py-4 text-[14.5px] text-ink">
                 {format(t.mortgage.rentHint, {
                   amount: displayPrice(
@@ -310,9 +316,14 @@ export default async function PropertyPage(props: PageProps<"/property/[slug]">)
                 </Link>
               </p>
             )}
-            <Investment listing={l} ctx={ctx} roi={market.roi} simulatorHref={roiHref} />
+            <Investment
+              listing={l}
+              ctx={ctx}
+              roi={market.roi}
+              simulatorHref={modules.roi ? roiHref : null}
+            />
             <PriceHistory listing={l} ctx={ctx} />
-            {l.locationId && (
+            {modules.areaGuides && l.locationId && (
               // No Suspense of its own: its data is cached, and a boundary nested in this
               // per-request page left the cached page hanging on Workers (as on /buy).
               <PriceTrendsSection

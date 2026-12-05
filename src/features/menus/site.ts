@@ -13,6 +13,14 @@ import type { SiteMenus } from "./schema";
 export async function getSiteMenus(): Promise<SiteMenus> {
   "use cache";
   cacheLife("hours");
-  cacheTag(tags.menus, tags.pages, tags.projects, tags.locations, tags.areaGuides, tags.posts);
+  cacheTag(
+    tags.menus,
+    tags.pages,
+    tags.projects,
+    tags.locations,
+    tags.areaGuides,
+    tags.posts,
+    tags.settings("modules"),
+  );
   return buildSiteMenus(await getDb());
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useModuleOn } from "@/components/site/site-modules";
 import { ColumnsIcon } from "lucide-react";
 import { useState } from "react";
 import { cn } from "cn";
@@ -9,7 +10,7 @@ import { notify } from "../site-toaster";
 import { loadMe, patchMe, useMe } from "./me";
 
 /** "Add to compare" (up to 4); works for guests too (kept by the visitor id). */
-export function CompareButton({ propertyId, label }: { propertyId: string; label: string }) {
+function CompareButtonInner({ propertyId, label }: { propertyId: string; label: string }) {
   const me = useMe();
   const [busy, setBusy] = useState(false);
   const inSet = Boolean(me?.compare.includes(propertyId));
@@ -38,4 +39,9 @@ export function CompareButton({ propertyId, label }: { propertyId: string; label
       {inSet ? account.compare.added : account.compare.add}
     </button>
   );
+}
+
+/** Hidden while its module is off (Settings -> Modules). */
+export function CompareButton(props: Parameters<typeof CompareButtonInner>[0]) {
+  return useModuleOn("compare") ? <CompareButtonInner {...props} /> : null;
 }

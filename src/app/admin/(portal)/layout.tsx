@@ -6,6 +6,7 @@ import { saveAdminTheme } from "@/features/admin-users/actions";
 import { requireAdminPage } from "@/lib/auth/guards";
 import { getDb } from "@/db/client";
 import { loadAiConfig, switchOn } from "@/features/ai/config";
+import { moduleKeys, modules } from "@/features/modules/registry";
 import { loadSettings } from "@/features/settings/queries";
 import { can } from "@/lib/permissions";
 import { integrationStatus } from "@/features/system/queries";
@@ -20,11 +21,14 @@ export const prefetch = "partial";
 export default async function AdminPortalLayout({ children }: LayoutProps<"/admin">) {
   const { user } = await requireAdminPage();
   const db = await getDb();
-  const [ai, integrations, general] = await Promise.all([
+  const [ai, integrations, general, on] = await Promise.all([
     loadAiConfig(db),
     integrationStatus(db),
     loadSettings("general", db),
+    loadSettings("modules", db),
   ]);
+  // Modules that are off (Settings -> Modules) leave the menu; their pages answer 404.
+  const hiddenNav = moduleKeys.filter((k) => !on[k]).flatMap((k) => modules[k].adminPaths);
   // 13 §3: an integration that stopped working shows on every admin screen until it is fixed.
   const failing = integrations.filter((i) => i.state === "error");
   const assistant =
@@ -32,6 +36,7 @@ export default async function AdminPortalLayout({ children }: LayoutProps<"/admi
   return (
     <AdminShell
       productName={general.productName}
+      hiddenNav={hiddenNav}
       assistant={assistant}
       theme={user.adminTheme}
       saveTheme={saveAdminTheme}

@@ -11,9 +11,16 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function AdminNavList({ onNavigate }: { onNavigate?: () => void }) {
+export function AdminNavList({
+  onNavigate,
+  hidden = [],
+}: {
+  onNavigate?: () => void;
+  /** Admin paths of modules that are off. */
+  hidden?: readonly string[];
+}) {
   const pathname = usePathname();
-  const groups: AdminNavGroup[] = enabledNav();
+  const groups: AdminNavGroup[] = enabledNav(hidden);
   return (
     <nav aria-label="Admin" className="flex flex-col gap-5 px-3 py-4">
       {groups.map((group, gi) => (
@@ -51,7 +58,13 @@ export function AdminNavList({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 /** Desktop sidebar (02 §4 Admin: Sidebar). On phone the same list opens in a sheet. */
-export function AdminSidebar({ productName }: { productName: string }) {
+export function AdminSidebar({
+  productName,
+  hidden,
+}: {
+  productName: string;
+  hidden?: readonly string[];
+}) {
   return (
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-e border-border bg-surface lg:flex">
       <div className="flex h-14 items-center border-b border-border px-5">
@@ -60,7 +73,7 @@ export function AdminSidebar({ productName }: { productName: string }) {
         </Link>
       </div>
       <div className="flex-1 overflow-y-auto">
-        <AdminNavList />
+        <AdminNavList hidden={hidden} />
       </div>
     </aside>
   );

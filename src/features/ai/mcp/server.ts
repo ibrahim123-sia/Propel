@@ -5,6 +5,7 @@ import { currentAgencyId } from "@/db/schema/_common";
 import { aiActions } from "@/db/schema/ai";
 import { apiTokens, users } from "@/db/schema/auth";
 import { loadSettings } from "@/features/settings/queries";
+import { offTools } from "@/features/modules/registry";
 import { sha256Hex } from "@/lib/crypto";
 import { hit } from "@/lib/rate-limit";
 import { can, toSessionUser, type AdminContext } from "@/lib/permissions";
@@ -99,7 +100,8 @@ async function visibleTools(db: DbOrTx, caller: McpCaller): Promise<AnyAiTool[]>
       ),
     );
   }
-  return tools;
+  const off = offTools(await loadSettings("modules", db), "adminTools");
+  return tools.filter((t) => !off.has(t.name));
 }
 
 const text = (data: unknown, isError = false) => ({

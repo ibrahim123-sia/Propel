@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { SettingGroup } from "@/db/schema/system";
 import { isGoogleBookingUrl } from "@/features/viewings/google-booking";
+import { moduleKeys, type ModuleKey } from "@/features/modules/registry";
 import { httpUrl, phoneSchema, workingHoursSchema } from "@/lib/schemas";
 
 /**
@@ -804,6 +805,14 @@ export const demoSchema = z.object({
   lastResetAt: z.iso.datetime().nullable().default(null),
 });
 
+/* Modules ------------------------------------------------------------------ */
+export const modulesSchema = z.object(
+  Object.fromEntries(moduleKeys.map((k) => [k, z.boolean().default(true)])) as Record<
+    ModuleKey,
+    z.ZodDefault<z.ZodBoolean>
+  >,
+);
+
 export const settingsSchemas = {
   general: generalSchema,
   branding: brandingSchema,
@@ -819,6 +828,7 @@ export const settingsSchemas = {
   security: securitySchema,
   website: websiteSchema,
   demo: demoSchema,
+  modules: modulesSchema,
 } satisfies Record<SettingGroup, z.ZodObject>;
 
 export type SettingsSchemas = typeof settingsSchemas;
