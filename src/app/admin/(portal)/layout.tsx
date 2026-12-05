@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DemoTour } from "@/components/admin/demo-tour";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { AdminUserMenu } from "@/components/admin/admin-user-menu";
 import { saveAdminTheme } from "@/features/admin-users/actions";
@@ -32,9 +33,12 @@ export default async function AdminPortalLayout({ children }: LayoutProps<"/admi
       banner={
         <>
           {user.readOnly && (
-            <div role="status" className="bg-ink px-4 py-2 text-center text-[13px] text-surface">
-              {admin.readOnly.banner}
-            </div>
+            <>
+              <div role="status" className="bg-ink px-4 py-2 text-center text-[13px] text-surface">
+                {admin.readOnly.banner}
+              </div>
+              <DemoTour />
+            </>
           )}
           {failing.length > 0 && (
             <div

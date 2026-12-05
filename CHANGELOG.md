@@ -16,6 +16,10 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
 
 ### Added
 
+- `/demo` (DEMO_MODE only): what Propel is in three lines, "Open the admin demo" (one click,
+  read-only, no password), "Try the AI assistant", and what an agency gets. The demo viewer
+  gets a five-step tour of the admin (dashboard, inbox, leads, viewings calendar, AI report)
+  that can be closed.
 - Read-only demo, closed for real: the demo viewer is refused unless `DEMO_MODE=true`, needs no
   two-step verification, cannot export leads or newsletter subscribers, cannot change the
   shared account (password, email, name, 2FA, sessions) or the customer area, and the admin

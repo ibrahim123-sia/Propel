@@ -38,6 +38,8 @@ const env: NodeJS.ProcessEnv = {
   // Many sign-ins from one IP in a short run; the limits themselves are covered by integration tests.
   RATE_LIMITS: "off",
   TURNSTILE_SECRET_KEY: "off",
+  // The /demo page, one-click demo viewer and its tour (demo.spec.ts).
+  DEMO_MODE: "true",
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: "off",
   // Embeddings use the test provider: never Workers AI, even when .env.local has its token.
   CLOUDFLARE_AI_TOKEN: "",
