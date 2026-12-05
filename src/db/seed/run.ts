@@ -31,6 +31,7 @@ import { refreshAutoBadges } from "@/features/properties/badges";
 import { nextPropertyReference } from "@/features/properties/reference";
 import { searchTextFor } from "@/features/properties/save";
 import { patchSettings } from "@/features/settings/mutations";
+import { defaultsFor } from "@/features/settings/schema";
 import { newId } from "@/lib/ids";
 import { renderRichText, type RichDoc } from "@/lib/rich-text";
 import { slugify } from "@/lib/slug";
@@ -55,7 +56,7 @@ import { loadRealPhotos } from "./real-photos";
 import { seedContent } from "./content";
 import { seedCrm } from "./crm";
 import { seedViewings } from "./viewings";
-import { seedAiActivity } from "./ai-activity";
+import { seedAiActivity, seedFollowups } from "./ai-activity";
 import { seedCustomers } from "./customers";
 import { seedMenus } from "./menus";
 import { seedNewsletter } from "./newsletter";
@@ -953,6 +954,14 @@ export async function seedPreset(
       conversations: preset.aiConversations,
       workingHours: preset.settings.viewings?.workingHours,
     });
+    // The demo shows follow-ups at work: on, with leads mid-sequence.
+    await patchSettings(
+      db,
+      "leads",
+      { followUps: { ...defaultsFor("leads").followUps, enabled: true } },
+      system,
+    );
+    await seedFollowups(db, { now });
   }
   progress("Valuations and price trends");
   await seedOwnerRequests(db);

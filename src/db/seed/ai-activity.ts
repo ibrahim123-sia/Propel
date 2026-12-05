@@ -324,3 +324,52 @@ export async function seedAiActivity(
 
   return { conversations: options.conversations.length, viewings: booked };
 }
+
+/**
+ * Follow-ups at work (Settings -> Leads, on in the demo): a few quiet leads mid-sequence, one
+ * that replied after a follow-up and one that booked a viewing after it.
+ */
+export async function seedFollowups(db: Db, options: { now: Date }): Promise<number> {
+  const { now } = options;
+  const rows = await db
+    .select({ id: leads.id, createdAt: leads.createdAt, stage: leadStages.name })
+    .from(leads)
+    .leftJoin(leadStages, eq(leadStages.id, leads.stageId))
+    .where(and(eq(leads.status, "open"), inArray(leads.source, ["form", "portal", "tour"])))
+    .orderBy(asc(leads.createdAt));
+  const quiet = rows.filter((r) => !/viewing|offer/i.test(r.stage ?? "")).slice(0, 5);
+  for (const [i, lead] of quiet.entries()) {
+    const started = new Date(now.getTime() - (6 - i) * DAY);
+    const sent = i < 2 ? 2 : 1;
+    const replied = i === 3;
+    const events: Array<typeof leadEvents.$inferInsert> = Array.from({ length: sent }, (_, k) => ({
+      leadId: lead.id,
+      type: "followup" as const,
+      body: `Follow-up ${k + 1} sent by ${k === 0 ? "whatsapp" : "email"}.`,
+      meta: { status: "sent", step: k + 1, channel: k === 0 ? "whatsapp" : "email" },
+      actorType: "system" as const,
+      createdAt: new Date(started.getTime() + k * 2 * DAY),
+    }));
+    if (replied)
+      events.push({
+        leadId: lead.id,
+        type: "followup",
+        body: "Follow-ups stopped: replied.",
+        meta: { status: "stopped", reason: "replied" },
+        actorType: "system",
+        createdAt: new Date(started.getTime() + DAY),
+      });
+    await db.insert(leadEvents).values(events);
+    await db
+      .update(leads)
+      .set({
+        followupStep: sent,
+        followupStartedAt: started,
+        followupNextAt: replied ? null : new Date(now.getTime() + (i + 1) * DAY),
+        followupStoppedAt: replied ? new Date(started.getTime() + DAY) : null,
+        followupStopReason: replied ? "replied" : null,
+      })
+      .where(eq(leads.id, lead.id));
+  }
+  return quiet.length;
+}

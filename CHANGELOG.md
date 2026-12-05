@@ -6,6 +6,7 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
 
 ### Changed
 
+- The once-a-day Vercel trigger runs at 06:00 UTC instead of 17:00, outside follow-up quiet hours.
 - The product is renamed to **Propel** (it was first "Lintel", then "Keyline"). Names in the
   app, emails, PDFs, docs, the package, Cloudflare resources (`propel`, `propel-cache`,
   `propel-media`, `propel-jobs`, `propel-jobs-dlq`, and `-staging`), demo logins
@@ -16,6 +17,14 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
 
 ### Added
 
+- Automatic follow-ups (Settings -> Leads): up to five steps after a lead goes quiet (1, 3 and 7
+  days by default), on WhatsApp (an approved template outside the 24-hour window) or email, with
+  three new message templates (checking in, homes that match, last message). The sequence stops
+  when the lead replies, a person writes, the stage moves to Viewing, Offer, Won or Lost, a viewing
+  is booked, the lead opts out (WhatsApp STOP or the email link) or consent is required and
+  missing. Nothing is sent between 21:00 and 09:00. Each step is sent once and shows on the lead's
+  timeline; the leads list has an "In a follow-up sequence" filter and the AI impact card counts
+  leads followed up, replies and viewings after a follow-up. On in the demo.
 - Settings -> Modules: switch off-plan and projects, rentals, blog, area guides and price trends,
   campaigns, compare, the mortgage calculator, the ROI simulator and registered accounts on or
   off. A module that is off leaves the admin menu (its pages 404), its public pages 404, menu

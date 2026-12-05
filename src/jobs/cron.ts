@@ -20,6 +20,7 @@ import { queueWeeklyReport } from "@/features/reports/weekly";
 import { remindExchangeRates } from "@/features/system/alerts";
 import { runRetention } from "@/features/system/retention";
 import { enqueue } from "./enqueue";
+import { runFollowups } from "@/features/leads/followups";
 import { loadSettings } from "@/features/settings/queries";
 import type { ModuleKey } from "@/features/modules/registry";
 import { queueViewingReminders } from "@/features/viewings/notify";
@@ -104,6 +105,13 @@ export const cronTasks: CronTask[] = [
     due: every(15),
     run: async () => refreshCalendarBusy(await getDb()),
     quiet: true,
+  },
+  // Settings -> Leads: follow-up messages to leads that went quiet (quiet hours respected).
+  {
+    name: "leads.followups",
+    schedule: "every 15 minutes",
+    due: every(15),
+    run: async () => runFollowups(await getDb()),
   },
   // 13 §2: viewing reminders that are due.
   {

@@ -158,6 +158,16 @@ function eventText(
       return { title: "Viewing done", detail: item.body };
     case "ai_summary":
       return { title: "AI summary", detail: item.body };
+    case "followup":
+      return {
+        title:
+          m.status === "stopped"
+            ? `Follow-ups stopped: ${String(m.reason ?? "")}`
+            : m.status === "skipped"
+              ? `Follow-up ${String(m.step ?? "")} skipped`
+              : `Follow-up ${String(m.step ?? "")} sent by ${String(m.channel ?? "")}`,
+        detail: m.status === "skipped" ? String(m.reason ?? "") : null,
+      };
     default:
       return { title: item.type.replace(/_/g, " "), detail: item.body };
   }

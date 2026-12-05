@@ -34,6 +34,8 @@ export type LeadFilters = {
   from: string | null;
   to: string | null;
   unanswered: boolean;
+  /** In a follow-up sequence that is still running. */
+  followup: boolean;
   /** "any": has a viewing; "week": a viewing this week. */
   viewing: "any" | "week" | null;
   /** Major units of the base currency. */
@@ -81,6 +83,7 @@ export function leadFiltersFrom(
     from: DATE.test(get("from") ?? "") ? get("from")! : null,
     to: DATE.test(get("to") ?? "") ? get("to")! : null,
     unanswered: get("unanswered") === "1",
+    followup: get("followup") === "1",
     viewing: viewing === "any" || viewing === "week" ? viewing : null,
     budgetMin: num(get("bmin"), 0, 1e13),
     budgetMax: num(get("bmax"), 0, 1e13),
@@ -95,6 +98,7 @@ export const builtInLeadViews: Array<{ label: string; params: Record<string, str
   { label: "Unanswered", params: { unanswered: "1" } },
   { label: "Hot (score 70+)", params: { smin: "70" } },
   { label: "Viewings this week", params: { viewing: "week" } },
+  { label: "In a follow-up sequence", params: { followup: "1" } },
   { label: "Sellers and landlords", params: { type: "seller,landlord" } },
 ];
 

@@ -289,6 +289,8 @@ export const contactSchema = z.object({
   leadNotifyWhatsapp: z.union([phoneSchema, z.literal("")]).default(""),
 });
 
+export const followupTemplates = ["followup.check_in", "followup.homes", "followup.last"] as const;
+
 /* 5. Leads and CRM (stages live in the lead_stages table) --------------------- */
 export const leadsSchema = z.object({
   leadTypes: z
@@ -311,6 +313,35 @@ export const leadsSchema = z.object({
     .default("listing_agent"),
   duplicateMatching: z.enum(["email", "phone", "both"]).default("both"),
   followUpAfterDays: z.number().int().min(0).max(90).default(3),
+  /**
+   * Automatic follow-up sequence: up to 5 steps after a lead goes quiet (days counted from the
+   * lead's last message), each on WhatsApp (else email) with a message template. It stops when
+   * the lead replies, a person writes, the stage moves on, a viewing is booked or they opt out.
+   */
+  followUps: z
+    .object({
+      enabled: z.boolean(),
+      steps: z
+        .array(
+          z.object({
+            afterDays: z.number().int().min(1).max(60),
+            channel: z.enum(["whatsapp", "email"]),
+            template: z.enum(followupTemplates),
+          }),
+        )
+        .max(5),
+      /** Only leads who agreed to marketing get follow-ups. */
+      requireConsent: z.boolean(),
+    })
+    .default({
+      enabled: false,
+      steps: [
+        { afterDays: 1, channel: "whatsapp", template: "followup.check_in" },
+        { afterDays: 3, channel: "whatsapp", template: "followup.homes" },
+        { afterDays: 7, channel: "whatsapp", template: "followup.last" },
+      ],
+      requireConsent: false,
+    }),
   portalInboxes: z
     .array(z.object({ portal: z.string().trim().min(1).max(40), address: z.email() }))
     .max(10)

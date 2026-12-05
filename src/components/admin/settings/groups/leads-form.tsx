@@ -84,7 +84,7 @@ export function LeadsSettingsForm({ initial, readOnly }: { initial: Leads; readO
               ]}
             />
             <NumberField
-              label="Follow-up task after"
+              label="Suggest a follow-up after"
               suffix="days without activity (0 = never)"
               min={0}
               max={90}
@@ -93,6 +93,119 @@ export function LeadsSettingsForm({ initial, readOnly }: { initial: Leads; readO
               onChange={(v) => set({ followUpAfterDays: v ?? 0 })}
               error={errorFor("followUpAfterDays")}
             />
+          </FormSection>
+
+          <FormSection
+            title="Automatic follow-ups"
+            description="When a lead goes quiet, Propel writes to them for you: on WhatsApp (an approved template outside the 24-hour window), else by email. It stops when they reply, someone on the team writes, the stage moves to Viewing, Offer, Won or Lost, a viewing is booked, or they opt out (STOP or the link in the email). Nothing is sent between 21:00 and 09:00."
+          >
+            <SwitchField
+              label="Send follow-ups"
+              checked={value.followUps.enabled}
+              onChange={(enabled) => set({ followUps: { ...value.followUps, enabled } })}
+            />
+            <SwitchField
+              label="Only to leads who agreed to marketing"
+              checked={value.followUps.requireConsent}
+              onChange={(requireConsent) =>
+                set({ followUps: { ...value.followUps, requireConsent } })
+              }
+            />
+            <ol className="flex flex-col gap-3">
+              {value.followUps.steps.map((step, i) => {
+                const setStep = (patch: Partial<typeof step>) =>
+                  set({
+                    followUps: {
+                      ...value.followUps,
+                      steps: value.followUps.steps.map((s, j) =>
+                        j === i ? { ...s, ...patch } : s,
+                      ),
+                    },
+                  });
+                return (
+                  <li
+                    key={i}
+                    className="grid items-end gap-3 rounded-lg border border-border p-3 sm:grid-cols-[1fr_1fr_1.4fr_auto]"
+                  >
+                    <NumberField
+                      label={`Step ${i + 1}: after`}
+                      suffix="days"
+                      min={1}
+                      max={60}
+                      step={1}
+                      value={step.afterDays}
+                      onChange={(v) => setStep({ afterDays: v ?? 1 })}
+                      error={errorFor(`followUps.steps.${i}.afterDays`)}
+                    />
+                    <SelectField
+                      label="Channel"
+                      value={step.channel}
+                      onChange={(channel) => setStep({ channel: channel as typeof step.channel })}
+                      options={[
+                        { value: "whatsapp", label: "WhatsApp, else email" },
+                        { value: "email", label: "Email, else WhatsApp" },
+                      ]}
+                    />
+                    <SelectField
+                      label="Message"
+                      value={step.template}
+                      onChange={(template) =>
+                        setStep({ template: template as typeof step.template })
+                      }
+                      options={[
+                        { value: "followup.check_in", label: "Checking in" },
+                        { value: "followup.homes", label: "Homes that match" },
+                        { value: "followup.last", label: "Last message" },
+                      ]}
+                    />
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Remove step ${i + 1}`}
+                      onClick={() =>
+                        set({
+                          followUps: {
+                            ...value.followUps,
+                            steps: value.followUps.steps.filter((_, j) => j !== i),
+                          },
+                        })
+                      }
+                    >
+                      <XIcon />
+                    </Button>
+                  </li>
+                );
+              })}
+            </ol>
+            {value.followUps.steps.length < 5 && (
+              <div>
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    set({
+                      followUps: {
+                        ...value.followUps,
+                        steps: [
+                          ...value.followUps.steps,
+                          {
+                            afterDays: (value.followUps.steps.at(-1)?.afterDays ?? 0) + 7,
+                            channel: "whatsapp",
+                            template: "followup.check_in",
+                          },
+                        ],
+                      },
+                    })
+                  }
+                >
+                  <PlusIcon /> Add a step
+                </Button>
+              </div>
+            )}
+            <p className="text-[13px] text-text-muted">
+              Days count from the lead&apos;s last message. Edit the wording in Settings → Message
+              templates; on WhatsApp each step needs an approved template mapped in Settings →
+              Integrations.
+            </p>
           </FormSection>
 
           <FormSection

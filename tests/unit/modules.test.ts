@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { withoutOffModules } from "@/features/menus/queries";
+import type { SiteLink } from "@/features/menus/schema";
 import { moduleKeys, offModuleFor, offTools, type Modules } from "@/features/modules/registry";
 import { defaultsFor } from "@/features/settings/schema";
 
@@ -26,7 +27,7 @@ describe("modules (Settings -> Modules)", () => {
     const off = { ...allOn, mortgage: false, campaigns: false };
     expect([...offTools(off, "assistantTools")]).toEqual(["mortgage_estimate"]);
     expect([...offTools(off, "adminTools")]).toEqual(["create_utm_link"]);
-    const link = (href: string, children: ReturnType<typeof link>[] = []) => ({
+    const link = (href: string, children: SiteLink[] = []): SiteLink => ({
       label: href,
       href,
       newTab: false,

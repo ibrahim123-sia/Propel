@@ -6,6 +6,7 @@ import { currentAgencyId } from "@/db/schema/_common";
 import { conversations, messages, visitorEvents, visitors } from "@/db/schema/crm";
 import { queueCustomerReply } from "@/features/ai/assistant/customer";
 import { checkAiAvailable } from "@/features/ai/limits";
+import { isStopWord, optOutOfFollowups } from "@/features/leads/followups";
 import { enqueue } from "@/jobs/enqueue";
 import { WHATSAPP_TRANSCRIBE_JOB } from "./transcribe-job";
 import { findRefCode } from "@/features/attribution/whatsapp-ref";
@@ -260,6 +261,11 @@ async function handleMessage(db: Db, msg: WaMessage, profileName: string | null,
     at,
     leadEvent: !leadEventWritten,
   });
+  // "STOP": no more follow-up messages to this person (Settings -> Leads follow-ups).
+  if (msg.text && isStopWord(msg.text.body) && conv.contactId) {
+    await optOutOfFollowups(db, conv.contactId, at, "WhatsApp STOP");
+    return;
+  }
   // The assistant answers words. A voice note is written down first (a job, so the webhook
   // stays fast); a photo or file without words ("[photo]") goes to the team.
   if (conv.status === "ai") {

@@ -148,6 +148,13 @@
       "when": 1793527860325,
       "tag": "0020_property_went_live_at",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796493370375,
+      "tag": "0021_followups",
+      "breakpoints": true
     }
   ]
 }

@@ -109,6 +109,10 @@ export async function leadConditions(
   if (f.from) where.push(sql`(${leads.createdAt} at time zone ${tz})::date >= ${f.from}::date`);
   if (f.to) where.push(sql`(${leads.createdAt} at time zone ${tz})::date <= ${f.to}::date`);
   if (f.unanswered) where.push(sql`${leads.status} = 'open' and ${leads.firstResponseAt} is null`);
+  if (f.followup)
+    where.push(
+      sql`${leads.followupStartedAt} is not null and ${leads.followupStoppedAt} is null and ${leads.followupNextAt} is not null`,
+    );
   if (f.viewing === "any")
     where.push(
       sql`exists (select 1 from viewings v where v.lead_id = ${leads.id} and v.status <> 'cancelled')`,

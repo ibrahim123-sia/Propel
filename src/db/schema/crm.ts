@@ -155,6 +155,8 @@ export const contacts = pgTable(
     userId: uuid().references(() => users.id, { onDelete: "set null" }),
     marketingConsent: boolean().notNull().default(false),
     marketingConsentAt: timestamp({ withTimezone: true }),
+    /** Said "stop" or used the unsubscribe link: no follow-up messages any more. */
+    followupsOptOutAt: timestamp({ withTimezone: true }),
     tags: text().array().notNull().default([]),
     notes: text(),
     mergedIntoId: uuid().references((): AnyPgColumn => contacts.id, { onDelete: "set null" }),
@@ -250,6 +252,15 @@ export const leads = pgTable(
     lostAt: timestamp({ withTimezone: true }),
     tags: text().array().notNull().default([]),
     mergedIntoId: uuid().references((): AnyPgColumn => leads.id, { onDelete: "set null" }),
+    /**
+     * Follow-up sequence (Settings -> Leads): the next step to send (0 = none sent yet), when
+     * it is due, when the sequence started, and when and why it stopped.
+     */
+    followupStep: integer().notNull().default(0),
+    followupNextAt: timestamp({ withTimezone: true }),
+    followupStartedAt: timestamp({ withTimezone: true }),
+    followupStoppedAt: timestamp({ withTimezone: true }),
+    followupStopReason: text(),
   },
   (t) => [
     index("leads_status_stage_idx").on(t.agencyId, t.status, t.stageId),
@@ -286,6 +297,8 @@ export const leadEventTypes = [
   "brochure_sent",
   "form",
   "possible_call",
+  /** A follow-up step sent, skipped, or the sequence stopped (meta.status, meta.reason). */
+  "followup",
 ] as const;
 
 /** The lead's timeline (09 §4 Lead page). */

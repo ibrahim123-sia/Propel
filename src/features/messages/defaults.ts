@@ -30,6 +30,45 @@ export const templateDefaults = {
       body: "Thanks, {{name}}. {{agent}} from {{agency}} will reach out shortly. Want to book a viewing?",
     },
   },
+  "followup.check_in": {
+    audience: "customer",
+    label: "Follow-up 1: checking in",
+    variables: ["name", "agent", "agency", "url", "unsubscribeUrl"],
+    email: {
+      subject: "Still looking, {{name}}?",
+      body: "Hello {{name}},\n\n{{agent}} from {{agency}} here. Are you still looking for a home? Tell me what matters most and I will send a few that fit.\n\nNo longer looking? You can stop these messages: {{unsubscribeUrl}}",
+      button: "See homes",
+    },
+    whatsapp: {
+      body: "Hi {{name}}, {{agent}} from {{agency}} here. Are you still looking? Tell me what matters most and I will send a few homes that fit. Reply STOP to stop these messages.",
+    },
+  },
+  "followup.homes": {
+    audience: "customer",
+    label: "Follow-up 2: homes that match",
+    variables: ["name", "agent", "agency", "homes", "url", "unsubscribeUrl"],
+    email: {
+      subject: "{{name}}, a few homes that match",
+      body: "Hello {{name}},\n\nThese homes match what you asked for:\n\n{{homes}}\n\nWould you like to see one of them? Reply with a day and time.\n\nNo longer looking? You can stop these messages: {{unsubscribeUrl}}",
+      button: "See more homes",
+    },
+    whatsapp: {
+      body: "Hi {{name}}, these homes match what you asked for:\n{{homes}}\nWould you like to see one? Reply STOP to stop these messages.",
+    },
+  },
+  "followup.last": {
+    audience: "customer",
+    label: "Follow-up 3: last message",
+    variables: ["name", "agent", "agency", "url", "unsubscribeUrl"],
+    email: {
+      subject: "Shall I keep sending you homes, {{name}}?",
+      body: "Hello {{name}},\n\nShould I keep sending you homes like these? Just reply yes and {{agent}} will keep you posted, or ignore this message and we will not write again.\n\nYou can also stop these messages: {{unsubscribeUrl}}",
+      button: "See homes",
+    },
+    whatsapp: {
+      body: "Hi {{name}}, should I keep sending you homes like these? Reply YES to keep them coming, or STOP and we will not write again.",
+    },
+  },
   "lead.new": {
     audience: "internal",
     label: "New lead (to the agent and the lead inbox)",

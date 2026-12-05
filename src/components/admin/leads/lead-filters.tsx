@@ -210,6 +210,7 @@ export function LeadFilters({
         ]}
       />
       <UrlToggle param="unanswered" label="Unanswered" />
+      <UrlToggle param="followup" label="In a follow-up sequence" />
       <UrlToggle param="viewing" value="any" label="Has a viewing" />
       <MoreFilters areas={areas} currencyCode={currencyCode} />
     </>

@@ -94,7 +94,9 @@ describe("What the AI did for you", () => {
       viewingsBooked: 1,
       handedOver: 0,
       languages: ["ar", "en"],
+      followedUp: null,
       reengaged: null,
+      viewingsAfterFollowup: null,
     });
     expect(aiImpactLines(impact).map((l) => l.value)).toEqual([
       "1 of 2 answered by the AI",
@@ -103,6 +105,8 @@ describe("What the AI did for you", () => {
       "1",
       "0",
       "Arabic, English",
+      "Not enough data yet",
+      "Not enough data yet",
       "Not enough data yet",
     ]);
   });

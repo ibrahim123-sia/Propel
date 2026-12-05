@@ -27,8 +27,10 @@ export type AiImpact = {
   handedOver: number;
   /** Languages of the visitors the assistant answered (codes, most used first). */
   languages: string[];
-  /** Leads that replied after a follow-up sequence: not tracked yet. */
+  /** Follow-up sequences (Settings -> Leads): null while none has ever started. */
+  followedUp: number | null;
   reengaged: number | null;
+  viewingsAfterFollowup: number | null;
 };
 
 const days = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
@@ -105,13 +107,41 @@ export async function aiImpact(
     viewingsBooked: num(numbers.viewingsBooked),
     handedOver: num(numbers.handedOver),
     languages: [...languages.entries()].sort((a, b) => b[1] - a[1]).map(([code]) => code),
-    reengaged: null,
+    ...(await followupNumbers(db, range, timeZone)),
+  };
+}
+
+/** Leads followed up in the period, how many replied, and viewings booked after a follow-up. */
+async function followupNumbers(db: DbOrTx, range: DateRange, timeZone: string) {
+  const res = await db.execute<{
+    ever: boolean;
+    started: number;
+    replied: number;
+    viewings: number;
+  }>(sql`
+    select
+      exists (select 1 from leads where agency_id = ${agency()} and followup_started_at is not null) as ever,
+      (select count(*)::int from leads where agency_id = ${agency()}
+        and followup_started_at is not null and ${within(sql`followup_started_at`, range, timeZone)}) as started,
+      (select count(*)::int from leads where agency_id = ${agency()}
+        and followup_stop_reason = 'replied' and ${within(sql`followup_stopped_at`, range, timeZone)}) as replied,
+      (select count(distinct l.id)::int from leads l join viewings v on v.lead_id = l.id
+        where l.agency_id = ${agency()} and l.followup_started_at is not null
+          and v.created_at > l.followup_started_at
+          and ${within(sql`v.created_at`, range, timeZone)}) as viewings`);
+  const r = res.rows[0];
+  if (!r?.ever) return { followedUp: null, reengaged: null, viewingsAfterFollowup: null };
+  return {
+    followedUp: num(r.started),
+    reengaged: num(r.replied),
+    viewingsAfterFollowup: num(r.viewings),
   };
 }
 
 /** The card's lines (dashboard and weekly email), "Not enough data yet" where a number is missing. */
 export function aiImpactLines(impact: AiImpact): Array<{ label: string; value: string }> {
   const a = t.aiImpact;
+  const count = (n: number | null) => (n === null ? a.notEnough : String(n));
   // The assistant answers in seconds: show them rather than rounding up to a minute.
   const time = (s: number | null) =>
     s === null ? a.notEnough : s < 60 ? `${Math.max(1, Math.round(s))} sec` : formatDuration(s);
@@ -135,9 +165,8 @@ export function aiImpactLines(impact: AiImpact): Array<{ label: string; value: s
         ? impact.languages.map((c) => languageName(c) ?? c).join(", ")
         : a.notEnough,
     },
-    {
-      label: a.reengaged,
-      value: impact.reengaged === null ? a.notEnough : String(impact.reengaged),
-    },
+    { label: a.followedUp, value: count(impact.followedUp) },
+    { label: a.reengaged, value: count(impact.reengaged) },
+    { label: a.viewingsAfterFollowup, value: count(impact.viewingsAfterFollowup) },
   ];
 }
