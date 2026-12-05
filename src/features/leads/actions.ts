@@ -10,19 +10,35 @@ import { ActionError, adminAction } from "@/lib/actions";
 import { writeAudit } from "@/lib/audit";
 import { toMinor } from "@/lib/money";
 import { mergeLeads } from "@/features/contacts/merge";
-import { applyLeadAgent, applyLeadStage, applyLeadTag } from "./stage";
+import { applyLeadAgent, applyLeadStage, applyLeadTag, dealValueCeiling } from "./stage";
 
 const stageMove = {
   stageId: z.uuid(),
   lostReason: z.string().trim().max(120).nullable().default(null),
   /** Major units of the base currency. */
   dealValue: z.number().min(0).max(1e13).nullable().default(null),
+  /** The person checked a value far above the agency's listings and keeps it. */
+  confirmLargeValue: z.boolean().default(false),
 };
 
-/** Base-currency minor units for a deal value typed in major units. */
-async function dealMinor(db: Awaited<ReturnType<typeof getDb>>, major: number | null) {
+/**
+ * Base-currency minor units for a deal value typed in major units. A value over three times
+ * the agency's most expensive listing is usually a typo (an extra few zeros), so it needs a
+ * second confirmation; works in any currency.
+ */
+async function dealMinor(
+  db: Awaited<ReturnType<typeof getDb>>,
+  major: number | null,
+  confirmed = false,
+) {
   if (major === null) return { dealValue: null, dealCurrency: null };
   const market = await loadSettings("market", db);
+  const ceiling = await dealValueCeiling(db);
+  if (!confirmed && ceiling !== null && toMinor(major, market.baseCurrency.decimals) > ceiling)
+    throw new ActionError(
+      `That is more than three times your most expensive listing. Check the number; save again to keep it.`,
+      "CHECK_DEAL_VALUE",
+    );
   return {
     dealValue: toMinor(major, market.baseCurrency.decimals),
     dealCurrency: market.baseCurrency.code,
@@ -33,9 +49,9 @@ async function dealMinor(db: Awaited<ReturnType<typeof getDb>>, major: number | 
 export const changeLeadStage = adminAction(
   z.object({ id: z.uuid(), ...stageMove }).strict(),
   { write: true },
-  async ({ id, stageId, lostReason, dealValue }, ctx) => {
+  async ({ id, stageId, lostReason, dealValue, confirmLargeValue }, ctx) => {
     const db = await getDb();
-    const deal = await dealMinor(db, dealValue);
+    const deal = await dealMinor(db, dealValue, confirmLargeValue);
     const changed = await db.transaction((tx) =>
       applyLeadStage(tx, {
         leadId: id,
@@ -120,7 +136,10 @@ export const bulkUpdateLeads = adminAction(
   async ({ ids, action }, ctx) => {
     const db = await getDb();
     const now = new Date();
-    const deal = action.type === "stage" ? await dealMinor(db, action.dealValue) : null;
+    const deal =
+      action.type === "stage"
+        ? await dealMinor(db, action.dealValue, action.confirmLargeValue)
+        : null;
     const result: LeadBulkResult = { updated: 0, skipped: [] };
     await db.transaction(async (tx) => {
       const found = await tx

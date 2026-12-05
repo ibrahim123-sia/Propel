@@ -183,8 +183,9 @@ export function LeadsManager({
     action: Parameters<typeof bulkUpdateLeads>[0]["action"],
     verb: string,
     clear: () => void,
-  ): Promise<boolean> {
+  ): Promise<boolean | "check"> {
     const res = await bulkUpdateLeads({ ids, action });
+    if (!res.ok && res.code === "CHECK_DEAL_VALUE") return "check";
     if (!res.ok) {
       toast.error(res.error);
       return false;

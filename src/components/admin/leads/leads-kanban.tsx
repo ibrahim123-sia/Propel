@@ -162,11 +162,11 @@ export function LeadsKanban({
   async function save(
     lead: LeadRow,
     stage: LeadStageOption,
-    extra: { lostReason: string | null; dealValue: number | null } = {
+    extra: { lostReason: string | null; dealValue: number | null; confirmLargeValue?: boolean } = {
       lostReason: null,
       dealValue: null,
     },
-  ): Promise<boolean> {
+  ): Promise<boolean | "check"> {
     const before = items;
     setItems((list) =>
       list.map((l) =>
@@ -182,6 +182,10 @@ export function LeadsKanban({
       ),
     );
     const res = await changeLeadStage({ id: lead.id, stageId: stage.id, ...extra });
+    if (!res.ok && res.code === "CHECK_DEAL_VALUE") {
+      setItems(before);
+      return "check";
+    }
     if (!res.ok) {
       setItems(before);
       toast.error(res.error);

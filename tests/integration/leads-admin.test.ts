@@ -286,6 +286,31 @@ describe("Admin -> Leads list (09 §4)", () => {
     });
     expect(lead!.wonAt).not.toBeNull();
 
+    // A value far above every listing (a few zeros too many) needs a second confirmation.
+    await db.insert(properties).values({
+      reference: "HD-9001",
+      title: "Top listing",
+      slug: "top-listing",
+      purpose: "sale",
+      status: "available",
+      price: 500_000_000,
+      currency: "AED",
+    });
+    expect(
+      await changeLeadStage({ id: sara.leadId, stageId: ids.won, dealValue: 100_000_000_000 }),
+    ).toMatchObject({ ok: false, code: "CHECK_DEAL_VALUE" });
+    [lead] = await db.select().from(leads).where(eq(leads.id, sara.leadId));
+    expect(lead!.dealValue).toBe(195_000_000);
+    await changeLeadStage({ id: sara.leadId, stageId: ids.contacted });
+    await changeLeadStage({
+      id: sara.leadId,
+      stageId: ids.won,
+      dealValue: 16_000_000,
+      confirmLargeValue: true,
+    });
+    [lead] = await db.select().from(leads).where(eq(leads.id, sara.leadId));
+    expect(lead!.dealValue).toBe(1_600_000_000);
+
     // Reopened: open again, the deal value stays for the record.
     await changeLeadStage({ id: sara.leadId, stageId: ids.contacted });
     [lead] = await db.select().from(leads).where(eq(leads.id, sara.leadId));
@@ -304,6 +329,8 @@ describe("Admin -> Leads list (09 §4)", () => {
       "Lost",
       "Won",
       "Contacted",
+      "Won",
+      "Contacted",
     ]);
     expect(events[0]!.meta).toMatchObject({
       from: { name: "New" },
@@ -313,7 +340,7 @@ describe("Admin -> Leads list (09 §4)", () => {
       .select({ action: auditLog.action })
       .from(auditLog)
       .where(eq(auditLog.entityId, sara.leadId));
-    expect(audits.map((a) => a.action)).toEqual(["lead.stage", "lead.stage", "lead.stage"]);
+    expect(audits.map((a) => a.action)).toEqual(Array(5).fill("lead.stage"));
   });
 
   it("assignment moves the open tasks; bulk assign, stage and tag; read-only is blocked", async () => {

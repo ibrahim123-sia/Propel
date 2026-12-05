@@ -5,6 +5,7 @@ import { currentAgencyId } from "@/db/schema/_common";
 import { leadEvents, leads, leadTasks } from "@/db/schema/crm";
 import { leadStages } from "@/db/schema/master-data";
 import { agents } from "@/db/schema/people";
+import { properties } from "@/db/schema/properties";
 import { ActionError } from "@/lib/actions";
 import { writeAudit, type AuditActor } from "@/lib/audit";
 
@@ -203,4 +204,23 @@ export async function refreshNextTask(tx: DbOrTx, leadId: string): Promise<void>
     update leads set next_task_at = (
       select min(due_at) from lead_tasks where lead_id = ${leadId} and done_at is null
     ) where id = ${leadId}`);
+}
+
+/**
+ * Three times the agency's most expensive listing for sale (base-currency minor units): a
+ * deal worth more is almost always a typo. Null when there is nothing to compare with.
+ */
+export async function dealValueCeiling(db: DbOrTx): Promise<number | null> {
+  const [row] = await db
+    .select({ max: sql<string | null>`max(${properties.price})` })
+    .from(properties)
+    .where(
+      and(
+        eq(properties.agencyId, currentAgencyId()),
+        eq(properties.purpose, "sale"),
+        isNull(properties.deletedAt),
+      ),
+    );
+  const max = row?.max ? Number(row.max) : 0;
+  return max > 0 ? max * 3 : null;
 }

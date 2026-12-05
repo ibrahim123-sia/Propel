@@ -689,6 +689,7 @@ export function LeadPage({
         onConfirm={async (extra) => {
           if (!closing) return false;
           const res = await changeLeadStage({ id: lead.id, stageId: closing.id, ...extra });
+          if (!res.ok && res.code === "CHECK_DEAL_VALUE") return "check";
           if (!res.ok) {
             toast.error(res.error);
             return false;
