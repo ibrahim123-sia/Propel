@@ -43,3 +43,17 @@ test("settings: save a tab, see it on the site, field errors on nested fields", 
   await page.getByRole("button", { name: "Discard" }).click();
   await expect(page.getByRole("textbox", { name: "Symbol" }).first()).toHaveValue("€");
 });
+
+test("settings fit a narrow phone screen (no sideways scroll)", async ({ page, request }) => {
+  test.setTimeout(300_000);
+  await signInAsAdmin(page, request);
+  await page.setViewportSize({ width: 450, height: 900 });
+  for (const group of ["general", "market", "contact", "viewings", "legal"]) {
+    await page.goto(`/admin/settings/${group}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, group).toBeLessThanOrEqual(0);
+  }
+});

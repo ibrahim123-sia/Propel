@@ -171,7 +171,7 @@ export function MediaLibrary(props: {
       };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
       <FolderNav
         folders={folders}
         current={folder}

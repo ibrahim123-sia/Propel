@@ -408,7 +408,7 @@ export function LeadPage({
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[300px_minmax(0,1fr)_320px]">
         {/* Left: who they are */}
         <div className="flex flex-col gap-4">
           <Box

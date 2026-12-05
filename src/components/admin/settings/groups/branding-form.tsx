@@ -77,7 +77,7 @@ export function BrandingSettingsForm({
         const setColor = (key: ColorToken, hex: string) =>
           set({ colors: { ...value.colors, [key]: hex } });
         return (
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="flex min-w-0 flex-col gap-6">
               {colorGroups.map((group) => (
                 <FormSection key={group.title} title={group.title}>

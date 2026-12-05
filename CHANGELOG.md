@@ -77,6 +77,8 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
   it is saved (a typed 100,000,000,000 had reached the agents report).
 - The admin assistant reads report money as shown on the page, not in cents.
 - The demo presets set viewing hours that match their opening hours.
+- Admin settings, the dashboard, lead, contact and media pages no longer run off the side of a
+  narrow phone screen (the settings tabs widened the page by about 1,000 px at 450 px).
 - Settings -> Legal and privacy lists the published pages again (privacy, terms, cookies, how we
   verify) and shows the pages already chosen.
 - No CSP violation report from the form checks on sign-in and other pages.

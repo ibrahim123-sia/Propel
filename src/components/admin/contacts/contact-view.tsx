@@ -125,7 +125,7 @@ export function ContactView({ data, readOnly }: { data: ContactPageData; readOnl
   const [other, setOther] = useState<Person | null>(null);
   const c = data.contact;
   return (
-    <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
       <section
         aria-labelledby="contact-details"
         className="rounded-lg border border-border bg-surface p-4 text-[13px]"
