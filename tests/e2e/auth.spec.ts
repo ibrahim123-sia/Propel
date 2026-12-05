@@ -14,11 +14,11 @@ import {
 test.describe("Phase 1: access control", () => {
   test("/admin and /account are blocked for guests", async ({ page }) => {
     await page.goto("/admin");
-    await expectPath(page, "/admin/sign-in");
+    await expectPath(page, "/sign-in");
     await expect(page.getByRole("heading", { name: "Admin sign in" })).toBeVisible();
 
     await page.goto("/admin/website/pages");
-    await expectPath(page, "/admin/sign-in");
+    await expectPath(page, "/sign-in");
 
     await page.goto("/account");
     await expectPath(page, "/sign-in");
@@ -42,7 +42,7 @@ test.describe("Phase 1: access control", () => {
 
     // Signed-in customers still cannot use the admin portal.
     await page.goto("/admin");
-    await expectPath(page, "/admin/sign-in");
+    await expectPath(page, "/sign-in");
     await expect(page.getByText("This area is only for agency staff.")).toBeVisible();
   });
 
@@ -53,7 +53,7 @@ test.describe("Phase 1: access control", () => {
     createAdmin(email, password, "Nadia Owner");
 
     // First sign-in: 2FA is required by default, so the admin is sent to enrol.
-    await signIn(page, "/admin/sign-in", email, password);
+    await signIn(page, "/sign-in", email, password);
     await expectPath(page, "/admin/setup-2fa");
     await field(page, "Password").fill(password);
     await page.getByRole("button", { name: "Create" }).click();
@@ -71,9 +71,9 @@ test.describe("Phase 1: access control", () => {
     // Sign out, then sign in again: the code is asked for.
     await page.getByRole("button", { name: "Your account" }).click();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
-    await expectPath(page, "/admin/sign-in");
+    await expectPath(page, "/sign-in");
 
-    await signIn(page, "/admin/sign-in", email, password);
+    await signIn(page, "/sign-in", email, password);
     await expectPath(page, "/admin/two-factor");
     await field(page, "Authentication code").fill("000000");
     await page.getByRole("button", { name: "Verify" }).click();

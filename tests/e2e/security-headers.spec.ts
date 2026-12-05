@@ -31,7 +31,7 @@ test("site, admin, preview and API responses carry the security headers", async 
   expect(site["permissions-policy"]).toContain("camera=()");
   expect(site["x-request-id"]).toBeTruthy();
 
-  const admin = await header("/admin/sign-in", request);
+  const admin = await header("/admin/two-factor", request);
   expect(admin["content-security-policy"]).toContain("'wasm-unsafe-eval'");
   expect(admin["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(admin["x-frame-options"]).toBe("DENY");
@@ -69,9 +69,9 @@ test("the sign-in pages load with no CSP violations", async ({ page }, testInfo)
   test.skip(testInfo.project.name === "phone", "desktop run is enough");
   test.setTimeout(240_000);
   const violations = await watchCsp(page);
+  // Admins and customers share one sign-in page; the old admin address leads there.
   await page.goto("/admin/sign-in");
-  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
-  await page.goto("/sign-in");
+  await expect(page).toHaveURL(/\/sign-in$/);
   await expect(page.getByRole("button", { name: "Sign in" }).first()).toBeVisible();
   await page.waitForLoadState("networkidle");
   expect(await violations()).toEqual([]);

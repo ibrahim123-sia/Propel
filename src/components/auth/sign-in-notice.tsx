@@ -22,7 +22,7 @@ export function SignInNotice() {
           size="md"
           onClick={async () => {
             await authClient.signOut();
-            router.replace("/admin/sign-in");
+            router.replace("/sign-in");
             router.refresh();
           }}
         >

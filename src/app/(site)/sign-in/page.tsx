@@ -24,7 +24,7 @@ export default function SignInPage() {
       >
         <Suspense>
           <SignInNotice />
-          <SignInForm variant="customer" />
+          <SignInForm />
         </Suspense>
       </AuthCard>
     </section>

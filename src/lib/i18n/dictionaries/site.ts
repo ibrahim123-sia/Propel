@@ -49,8 +49,6 @@ export const site = {
   auth: {
     signInTitle: "Sign in",
     signInSubtitle: "Welcome back. Sign in to see your saved homes and tours.",
-    adminSignInTitle: "Admin sign in",
-    adminSignInSubtitle: "Sign in to the agency portal.",
     signUpTitle: "Create your account",
     signUpSubtitle: "Save homes and searches, and get alerts when prices drop.",
     email: "Email",

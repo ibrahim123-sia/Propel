@@ -77,9 +77,7 @@ describe("admin users", () => {
     expect(mail!.to).toBe("sara@agency.example");
     const token = tokenFrom(mail!.html ?? "");
     expect(token).toBeTruthy();
-    expect(mail!.html).toContain(
-      encodeURIComponent("/reset-password?next=/admin/sign-in&invite=1"),
-    );
+    expect(mail!.html).toContain(encodeURIComponent("/reset-password?next=/sign-in&invite=1"));
     const [verification] = await db
       .select()
       .from(verifications)

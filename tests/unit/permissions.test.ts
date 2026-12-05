@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeNext } from "@/lib/auth/schemas";
+import { afterSignInPath, safeNext } from "@/lib/auth/schemas";
 import { passwordStrength } from "@/lib/password-strength";
 import { can, checkAdmin, type SessionUser } from "@/lib/permissions";
 
@@ -106,5 +106,21 @@ describe("safeNext (no open redirects)", () => {
     expect(safeNext("//evil.example", "/account")).toBe("/account");
     expect(safeNext("/\\evil.example", "/account")).toBe("/account");
     expect(safeNext(null, "/admin")).toBe("/admin");
+  });
+});
+
+describe("afterSignInPath (one sign-in page for every role)", () => {
+  it("sends each role to its own area unless it came from a page", () => {
+    expect(afterSignInPath(null, "admin")).toBe("/admin");
+    expect(afterSignInPath(null, "customer")).toBe("/account");
+    expect(afterSignInPath("/admin/leads", "admin")).toBe("/admin/leads");
+    expect(afterSignInPath("/account", "admin")).toBe("/admin");
+    expect(afterSignInPath("/rent", "customer")).toBe("/rent");
+  });
+
+  it("never sends a customer into the admin, nor anyone off the site", () => {
+    expect(afterSignInPath("/admin", "customer")).toBe("/account");
+    expect(afterSignInPath("/admin/settings", undefined)).toBe("/account");
+    expect(afterSignInPath("//evil.example", "admin")).toBe("/admin");
   });
 });

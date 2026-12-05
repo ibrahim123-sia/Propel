@@ -43,7 +43,7 @@ try {
   console.log(`  Email:    ${values.email.toLowerCase()}`);
   if (!values.password) console.log(`  Password: ${password}   (shown once, store it safely)`);
   console.log(
-    `  Sign in:  ${(process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "")}/admin/sign-in`,
+    `  Sign in:  ${(process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "")}/sign-in`,
   );
 } catch (err) {
   console.error("Could not create the admin:", err);

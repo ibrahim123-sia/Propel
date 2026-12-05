@@ -17,7 +17,7 @@ const context = await browser.newContext();
 // Optional sign-in first (SHOT_EMAIL / SHOT_PASSWORD), e.g. for admin screens.
 if (process.env.SHOT_EMAIL && process.env.SHOT_PASSWORD) {
   const page = await context.newPage();
-  await page.goto(`${baseUrl}${process.env.SHOT_LOGIN_PATH ?? "/admin/sign-in"}`, {
+  await page.goto(`${baseUrl}${process.env.SHOT_LOGIN_PATH ?? "/sign-in"}`, {
     waitUntil: "load",
   });
   await page.getByRole("textbox", { name: "Email", exact: true }).fill(process.env.SHOT_EMAIL);

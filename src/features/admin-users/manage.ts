@@ -47,7 +47,7 @@ async function sendInvite(
     identifier: `reset-password:${token}`,
     expiresAt: new Date(Date.now() + INVITE_DAYS * 24 * 60 * 60 * 1000),
   });
-  const callback = encodeURIComponent("/reset-password?next=/admin/sign-in&invite=1");
+  const callback = encodeURIComponent("/reset-password?next=/sign-in&invite=1");
   const url = `${ctx.baseURL}/reset-password/${token}?callbackURL=${callback}`;
   await sendAdminInviteEmail(db, { email: user.email, name: user.name, invitedBy, url });
 }

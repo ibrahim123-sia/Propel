@@ -32,7 +32,7 @@ const onWorkers = () =>
  *   Content-Security-Policy (14 §2, lib/security/headers.ts); the other
  *   security headers come from next.config.ts for every response.
  */
-const PUBLIC_ADMIN_PATHS = ["/admin/sign-in", "/admin/two-factor"];
+const PUBLIC_ADMIN_PATHS = ["/admin/two-factor"];
 
 /** Longest sign-in (customers, 30 days): the moved session cookie lasts at least as long. */
 const LEGACY_SESSION_MAX_AGE = 30 * 24 * 60 * 60;
@@ -90,7 +90,7 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
       Boolean(getSessionCookie(request, { cookiePrefix: "propel" })) || legacy.length > 0;
     if (!hasSession) {
       const url = request.nextUrl.clone();
-      url.pathname = isAdmin ? "/admin/sign-in" : "/sign-in";
+      url.pathname = "/sign-in";
       url.search = `?next=${encodeURIComponent(pathname + search)}`;
       return NextResponse.redirect(url);
     }

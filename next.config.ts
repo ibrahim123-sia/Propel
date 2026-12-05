@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
       { source: "/api/:path*", headers: [{ key: "Content-Security-Policy", value: API_CSP }] },
     ];
   },
+  // Admins and customers share one sign-in page; old admin links and bookmarks still work.
+  async redirects() {
+    return [{ source: "/admin/sign-in", destination: "/sign-in", permanent: true }];
+  },
   // Separate build folder for the e2e server, so it can run next to `pnpm dev`.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   experimental: {

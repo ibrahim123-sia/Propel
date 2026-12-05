@@ -112,7 +112,7 @@ export async function signInAsAdmin(page: Page, request: APIRequestContext) {
   const email = uniqueEmail("admin");
   const password = "admin-e2e-password-1";
   createAdmin(email, password, "Admin E2E");
-  await signIn(page, "/admin/sign-in", email, password);
+  await signIn(page, "/sign-in", email, password);
   // The first sign-in after the dev server starts also compiles the auth route and admin
   // pages, which takes minutes on a busy machine (CI runs a production build instead).
   await expect(page).toHaveURL(/\/admin(\?|$)/, {

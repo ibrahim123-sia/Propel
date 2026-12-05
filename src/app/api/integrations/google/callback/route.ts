@@ -16,7 +16,7 @@ export async function GET(request: Request): Promise<Response> {
   try {
     actor = (await requireAdmin({ write: true })).actor;
   } catch {
-    return Response.redirect(new URL("/admin/sign-in", url.origin), 303);
+    return Response.redirect(new URL("/sign-in", url.origin), 303);
   }
   const denied = url.searchParams.get("error");
   if (denied) return back(`calendar=error&reason=${encodeURIComponent(denied)}`);

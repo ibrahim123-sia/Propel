@@ -9,7 +9,7 @@ const browser = await chromium.launch();
 const context = await browser.newContext();
 if (process.env.SHOT_EMAIL && process.env.SHOT_PASSWORD) {
   const page = await context.newPage();
-  await page.goto(`${baseUrl}/admin/sign-in`, { waitUntil: "load" });
+  await page.goto(`${baseUrl}/sign-in`, { waitUntil: "load" });
   await page.getByRole("textbox", { name: "Email", exact: true }).fill(process.env.SHOT_EMAIL);
   await page
     .getByRole("textbox", { name: "Password", exact: true })

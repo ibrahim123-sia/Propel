@@ -13,7 +13,7 @@ export async function GET(request: Request): Promise<Response> {
   try {
     await requireAdmin({ write: true });
   } catch {
-    return Response.redirect(new URL("/admin/sign-in", url.origin), 303);
+    return Response.redirect(new URL("/sign-in", url.origin), 303);
   }
   const agent = z.uuid().safeParse(url.searchParams.get("agent"));
   if (!agent.success) return back("calendar=error&reason=agent");

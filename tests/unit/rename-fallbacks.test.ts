@@ -99,6 +99,6 @@ describe("renamed cookies", () => {
     );
     expect(res.cookies.getAll().find((c) => c.name === "propel.session_token")).toBeUndefined();
     const signedOut = await runMiddleware("/admin", "");
-    expect(signedOut.headers.get("location")).toContain("/admin/sign-in");
+    expect(signedOut.headers.get("location")).toContain("/sign-in");
   });
 });

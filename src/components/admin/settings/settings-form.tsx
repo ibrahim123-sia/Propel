@@ -91,7 +91,7 @@ export function SettingsForm<G extends SettingGroup>({
             size="sm"
             onClick={async () => {
               await authClient.signOut();
-              router.push(`/admin/sign-in?next=${encodeURIComponent(pathname)}`);
+              router.push(`/sign-in?next=${encodeURIComponent(pathname)}`);
             }}
           >
             Sign in again

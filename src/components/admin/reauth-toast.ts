@@ -18,7 +18,7 @@ export function actionErrorToast(
         label: "Sign in again",
         onClick: async () => {
           await authClient.signOut();
-          router.push(`/admin/sign-in?next=${encodeURIComponent(window.location.pathname)}`);
+          router.push(`/sign-in?next=${encodeURIComponent(window.location.pathname)}`);
         },
       },
     });

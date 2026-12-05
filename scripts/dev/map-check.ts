@@ -12,7 +12,7 @@ page.on("response", (r) => {
   if (/openfreemap|maptiler/.test(r.url()))
     console.log(`tile ${r.status()} ${r.url().slice(0, 100)}`);
 });
-await page.goto(`${baseUrl}/admin/sign-in`);
+await page.goto(`${baseUrl}/sign-in`);
 await page.getByRole("textbox", { name: "Email", exact: true }).fill(process.env.SHOT_EMAIL!);
 await page.getByRole("textbox", { name: "Password", exact: true }).fill(process.env.SHOT_PASSWORD!);
 await page.getByRole("button", { name: "Sign in" }).click();

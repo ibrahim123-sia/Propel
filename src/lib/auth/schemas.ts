@@ -64,3 +64,13 @@ export function safeNext(next: string | null | undefined, fallback: string): str
     return fallback;
   return next;
 }
+
+/** Where a signed-in user goes: the page they came from, else their own area (admin or account). */
+export function afterSignInPath(next: string | null, role: string | undefined): string {
+  const isAdmin = role === "admin";
+  const target = safeNext(next, isAdmin ? "/admin" : "/account");
+  // A customer never lands on the admin; an admin coming from the default customer link goes to it.
+  if (!isAdmin && (target === "/admin" || target.startsWith("/admin/"))) return "/account";
+  if (isAdmin && target === "/account") return "/admin";
+  return target;
+}

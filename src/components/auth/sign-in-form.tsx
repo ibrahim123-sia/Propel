@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Turnstile, turnstileEnabled } from "@/components/forms/turnstile";
 import { authClient, authErrorKey } from "@/lib/auth/client";
-import { safeNext, signInSchema, type SignInValues } from "@/lib/auth/schemas";
+import { afterSignInPath, signInSchema, type SignInValues } from "@/lib/auth/schemas";
 import { site } from "@/lib/i18n";
 import { useHydrated } from "@/lib/use-hydrated";
 import { FormAlert } from "./auth-card";
@@ -17,7 +17,8 @@ import { TextField } from "./text-field";
 
 const t = site.auth;
 
-export function SignInForm({ variant }: { variant: "customer" | "admin" }) {
+/** The one sign-in form for admins and customers alike. */
+export function SignInForm() {
   const router = useRouter();
   const params = useSearchParams();
   const hydrated = useHydrated();
@@ -29,8 +30,7 @@ export function SignInForm({ variant }: { variant: "customer" | "admin" }) {
   });
   const { register, handleSubmit, formState, setValue, control } = form;
   const rememberMe = useWatch({ control, name: "rememberMe" });
-  const fallback = variant === "admin" ? "/admin" : "/account";
-  const next = safeNext(params.get("next"), fallback);
+  const next = params.get("next");
 
   async function onSubmit(values: SignInValues) {
     setFormError(null);
@@ -43,13 +43,12 @@ export function SignInForm({ variant }: { variant: "customer" | "admin" }) {
       return;
     }
     if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) {
-      router.push(`/admin/two-factor?next=${encodeURIComponent(next)}`);
+      // Only admins have two-step verification.
+      router.push(`/admin/two-factor?next=${encodeURIComponent(afterSignInPath(next, "admin"))}`);
       return;
     }
     const role = (data as { user?: { role?: string } } | null)?.user?.role;
-    router.replace(
-      variant === "customer" && role === "admin" && next === "/account" ? "/admin" : next,
-    );
+    router.replace(afterSignInPath(next, role));
     router.refresh();
   }
 
@@ -84,15 +83,14 @@ export function SignInForm({ variant }: { variant: "customer" | "admin" }) {
         }
         {...register("password")}
       />
-      {variant === "customer" && (
-        <label className="flex items-center gap-2.5 text-[14px] text-ink">
-          <Checkbox
-            checked={rememberMe}
-            onCheckedChange={(v) => setValue("rememberMe", v === true)}
-          />
-          {t.rememberMe}
-        </label>
-      )}
+      {/* Admin sessions stay capped at the Security setting whatever this says. */}
+      <label className="flex items-center gap-2.5 text-[14px] text-ink">
+        <Checkbox
+          checked={rememberMe}
+          onCheckedChange={(v) => setValue("rememberMe", v === true)}
+        />
+        {t.rememberMe}
+      </label>
       <Turnstile onToken={setCaptcha} action="sign-in" />
       <Button
         type="submit"

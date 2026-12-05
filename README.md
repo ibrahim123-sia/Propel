@@ -123,7 +123,7 @@ To start without demo data, create the first admin instead of seeding:
 pnpm admin:create --email you@agency.com --name "Your Name"   # prints a generated password
 ```
 
-Admins sign in at `/admin/sign-in` and set up two-step verification at first sign-in. Customers
+Admins sign in at `/sign-in` and set up two-step verification at first sign-in. Customers
 sign up at `/sign-up`. Until a mail server is set, no email leaves the machine: messages are
 stored in the `email_log` table (status `mocked`). Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` and
 `SMTP_PASSWORD` (`.env.local`, or Worker secrets in production) to send them.

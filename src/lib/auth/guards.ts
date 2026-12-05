@@ -51,12 +51,12 @@ export async function requireAdminPage(check: AdminCheck = {}): Promise<AdminCon
       case "TWO_FACTOR_REQUIRED":
         redirect("/admin/setup-2fa");
       case "FORBIDDEN":
-        redirect(`/admin/sign-in?error=forbidden`);
+        redirect(`/sign-in?error=forbidden`);
       case "SESSION_EXPIRED":
       case "REAUTH_REQUIRED":
-        redirect(`/admin/sign-in?error=expired&next=${next}`);
+        redirect(`/sign-in?error=expired&next=${next}`);
       default:
-        redirect(`/admin/sign-in?next=${next}`);
+        redirect(`/sign-in?next=${next}`);
     }
   }
 }
