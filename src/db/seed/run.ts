@@ -291,6 +291,8 @@ export async function seedPreset(
   await patchSettings(db, "market", preset.settings.market, system);
   await patchSettings(db, "contact", preset.settings.contact, system);
   await patchSettings(db, "seo", { ...preset.settings.seo, defaultOgImageId: null }, system);
+  if (preset.settings.viewings)
+    await patchSettings(db, "viewings", preset.settings.viewings, system);
   // Demo only: two-step verification off so the demo logins work (16 §1 "2FA off for demo only").
   await patchSettings(db, "security", { require2fa: false }, system);
   const areaUnit = (preset.settings.market.areaUnit ?? "sqm") as AreaUnit;

@@ -85,6 +85,33 @@ function localClock(now: Date, timeZone: string) {
 }
 
 /** "Open now, until 18:00" or "Closed now. …" from the agency's viewing hours (Settings). */
+const dayNames = {
+  mon: "Mon",
+  tue: "Tue",
+  wed: "Wed",
+  thu: "Thu",
+  fri: "Fri",
+  sat: "Sat",
+  sun: "Sun",
+} as const;
+
+/** "Mon-Fri 09:00-18:00, Sat 10:00-16:00, Sun closed" from the working hours. */
+export function hoursText(hours: Partial<Record<keyof typeof dayNames, string[][]>>): string {
+  const days = Object.keys(dayNames) as Array<keyof typeof dayNames>;
+  const label = (d: keyof typeof dayNames) =>
+    (hours[d] ?? []).map(([from, to]) => `${from}-${to}`).join(", ") || "closed";
+  const groups: Array<{ from: keyof typeof dayNames; to: keyof typeof dayNames; text: string }> =
+    [];
+  for (const d of days) {
+    const last = groups.at(-1);
+    if (last && last.text === label(d)) last.to = d;
+    else groups.push({ from: d, to: d, text: label(d) });
+  }
+  return groups
+    .map((g) => `${dayNames[g.from]}${g.to === g.from ? "" : `-${dayNames[g.to]}`} ${g.text}`)
+    .join(", ");
+}
+
 export async function officeStatus(db: DbOrTx, now: Date): Promise<string> {
   const [general, viewings, contact, ai] = [
     await loadSettings("general", db),
@@ -98,7 +125,13 @@ export async function officeStatus(db: DbOrTx, now: Date): Promise<string> {
   const open = holiday
     ? undefined
     : viewings.workingHours[day].find(([from, to]) => from <= hhmm && hhmm < to);
-  const hours = contact.openingHours ? ` Opening hours: ${contact.openingHours}.` : "";
+  // The hours viewings are really booked in, so the assistant never contradicts the slots;
+  // the website's own wording follows when it says something else.
+  const real = ` Viewing hours: ${hoursText(viewings.workingHours)}.`;
+  const shown = contact.openingHours
+    ? ` Office hours as shown on the website: ${contact.openingHours}.`
+    : "";
+  const hours = real + shown;
   return open
     ? `Open now, until ${open[1]} (${general.timeZone}).${hours}`
     : `Closed now. ${ai.outsideHoursMessage}${hours}`;
@@ -210,8 +243,29 @@ export function claimsHandover(text: string): boolean {
     .some((s) => (done.test(s) || will.test(s)) && team.test(s));
 }
 
+/**
+ * "Your viewing is booked for Monday", "I've confirmed the 11:00 slot": a booking promised.
+ * English only: a check that the visitor is not told about a viewing that does not exist.
+ */
+export function claimsBooking(text: string): boolean {
+  const said =
+    /\b(?:i(?:'ve|’ve| have)\s+(?:just\s+)?(?:booked|confirmed|scheduled|reserved)|(?:viewing|visit|slot|tour|appointment)\s+(?:is|has been)\s+(?:now\s+)?(?:booked|confirmed|scheduled|reserved)|you(?:'re|’re| are)\s+(?:all\s+)?(?:booked|confirmed))\b/i;
+  return text
+    .split(/(?<=[.!?\n])\s+/)
+    .filter((s) => !s.trim().endsWith("?"))
+    .some((s) => said.test(s));
+}
+
+/** A book_viewing call that really booked (the tool answers booked: false when details are missing). */
+const bookedOk = (c: ToolCallLog) =>
+  c.name === "book_viewing" &&
+  c.ok &&
+  (c.output as { booked?: boolean } | undefined)?.booked === true;
+
 export type CustomerTurn = RunAgentResult & {
   handedOver: boolean;
+  /** The answer told the visitor a viewing was booked, but no booking was made. */
+  bookingOnlyClaimed: boolean;
   /** The answer told the visitor the team would reply, but `request_human` was not called. */
   handoverOnlyClaimed: boolean;
   /** Listing ids to show as cards under the answer. */
@@ -310,6 +364,8 @@ export async function runCustomerTurn(options: {
     ...run,
     handedOver: called || claimed,
     handoverOnlyClaimed: claimed,
+    bookingOnlyClaimed:
+      run.status === "done" && !run.toolCalls.some(bookedOk) && claimsBooking(run.text),
     cards: run.status === "done" ? cardsFor(run.text, run.toolCalls) : [],
   };
 }
@@ -335,7 +391,10 @@ const toolSummaries: Record<string, string> = {
 };
 
 function summarise(call: ToolCallLog): { tool: string; summary: string } {
-  const base = toolSummaries[call.name] ?? call.name;
+  const base =
+    call.name === "book_viewing" && call.ok && !bookedOk(call)
+      ? "Tried to book a viewing, not booked"
+      : (toolSummaries[call.name] ?? call.name);
   const input = call.input as { reference?: string; references?: string[] } | null;
   const ref = input?.reference ?? input?.references?.join(", ");
   return {
@@ -475,6 +534,15 @@ export async function replyInConversation(
         reason: "The assistant told the visitor the team would reply.",
         now,
       });
+    // A booking the visitor believes in but that is not in the calendar: a person checks.
+    if (turn.bookingOnlyClaimed) {
+      await handOver(db, {
+        conversationId: conv.id,
+        reason: "The assistant said a viewing was booked, but no booking was made.",
+        now,
+      });
+      handedOver = true;
+    }
     if (turn.status === "refusal" || turn.status === "max_steps" || !text) {
       // No usable answer: say so plainly and let a person take it from here.
       const reason =

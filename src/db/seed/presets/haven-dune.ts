@@ -100,6 +100,17 @@ export const havenDune: SeedPreset = {
       openingHours: "Mon to Sat, 9:00 to 19:00",
       leadNotifyEmails: ["leads@havendune.example"],
     },
+    viewings: {
+      workingHours: {
+        mon: [["09:00", "19:00"]],
+        tue: [["09:00", "19:00"]],
+        wed: [["09:00", "19:00"]],
+        thu: [["09:00", "19:00"]],
+        fri: [["09:00", "19:00"]],
+        sat: [["09:00", "19:00"]],
+        sun: [],
+      },
+    },
     seo: {
       defaultMetaDescription:
         "Haven & Dune: homes for sale and rent in Dubai, off-plan projects with payment plans, and real travel times to schools and malls.",

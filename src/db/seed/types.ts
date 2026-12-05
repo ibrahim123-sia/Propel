@@ -39,6 +39,8 @@ export type SeedPreset = {
     market: Partial<SettingsOf<"market">>;
     contact: Partial<SettingsOf<"contact">>;
     seo: Partial<SettingsOf<"seo">>;
+    /** Viewing hours that match the opening hours shown on the site. */
+    viewings?: Partial<SettingsOf<"viewings">>;
   };
   admins: Array<{ email: string; name: string; readOnly?: boolean }>;
   propertyTypes: Array<{

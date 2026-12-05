@@ -83,9 +83,9 @@ export async function availableSlots(
   agentId: string | null,
   now = new Date(),
   exceptViewingId?: string,
-): Promise<{ rules: SlotRules; slots: Interval[] }> {
+): Promise<{ rules: SlotRules; slots: Interval[]; busy: Interval[] }> {
   const rules = await slotRulesFor(db, agentId);
   const to = new Date(now.getTime() + (rules.bookingWindowDays + 1) * 86_400_000);
   const busy = await busyTimes(db, agentId, now, to, exceptViewingId);
-  return { rules, slots: freeSlots(rules, busy, now) };
+  return { rules, slots: freeSlots(rules, busy, now), busy };
 }

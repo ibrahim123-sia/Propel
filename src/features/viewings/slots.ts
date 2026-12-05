@@ -125,6 +125,56 @@ export function freeSlots(rules: SlotRules, busy: readonly Interval[], now: Date
   return slots.sort((a, b) => a.start.getTime() - b.start.getTime());
 }
 
+/** Why a day has no free time, or "open" when it has some. */
+export type DayStatus =
+  "open" | "closed" | "holiday" | "day_off" | "too_soon" | "too_far" | "booked";
+
+/**
+ * Each day from `from` to `to` (agency dates) with its free starts and, when there are none,
+ * the reason: not a working day, a holiday or day off, inside the minimum notice (or already
+ * over), past the booking window, or every time taken. Lets the assistant say "we're closed on
+ * Sundays" instead of "no slots".
+ */
+export function describeDays(
+  rules: SlotRules,
+  busy: readonly Interval[],
+  now: Date,
+  from: string,
+  to: string,
+): Array<{ date: string; weekday: string; status: DayStatus; free: Interval[] }> {
+  const all = freeSlots(rules, [], now);
+  const free = freeSlots(rules, busy, now);
+  const holidays = new Set(rules.holidays);
+  const overrides = new Map(rules.overrides.map((o) => [o.date, o]));
+  const lastDay = addDays(zonedDate(now, rules.timeZone), rules.bookingWindowDays);
+  const days = [];
+  for (let date = from; date <= to; date = addDays(date, 1)) {
+    const [y, m, d] = date.split("-").map(Number);
+    const weekday = weekdays[new Date(Date.UTC(y!, m! - 1, d!)).getUTCDay()]!;
+    const onDay = (s: Interval) => zonedDate(s.start, rules.timeZone) === date;
+    const dayFree = free.filter(onDay);
+    const override = overrides.get(date);
+    const hasHours = override?.hours
+      ? override.hours.length > 0
+      : (rules.workingHours[weekday] ?? []).length > 0;
+    const status: DayStatus = dayFree.length
+      ? "open"
+      : date > lastDay
+        ? "too_far"
+        : holidays.has(date)
+          ? "holiday"
+          : override?.blocked
+            ? "day_off"
+            : !hasHours
+              ? "closed"
+              : all.some(onDay)
+                ? "booked"
+                : "too_soon";
+    days.push({ date, weekday, status, free: dayFree });
+  }
+  return days;
+}
+
 /** Is this exact start still free? (checked again on the server when a visitor books.) */
 export function isFreeSlot(
   rules: SlotRules,

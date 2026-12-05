@@ -76,6 +76,17 @@ export const usDemo: SeedPreset = {
       openingHours: "Mon to Sat, 9 am to 6 pm",
       leadNotifyEmails: ["leads@mapleandmain.example"],
     },
+    viewings: {
+      workingHours: {
+        mon: [["09:00", "18:00"]],
+        tue: [["09:00", "18:00"]],
+        wed: [["09:00", "18:00"]],
+        thu: [["09:00", "18:00"]],
+        fri: [["09:00", "18:00"]],
+        sat: [["09:00", "18:00"]],
+        sun: [],
+      },
+    },
     seo: {
       defaultMetaDescription:
         "Maple & Main Realty: homes for sale and rent in Austin, with real distances to schools, parks and the airport.",

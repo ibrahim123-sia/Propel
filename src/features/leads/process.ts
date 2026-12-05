@@ -234,24 +234,64 @@ async function whatsappAutoReply(
   ctx: NonNullable<LeadContext>,
   vars: Record<string, string | null>,
 ): Promise<boolean> {
-  const number = ctx.contact.whatsapp || ctx.contact.phone;
+  const sent = await customerWhatsapp(db, {
+    key: "lead.auto_reply",
+    contact: ctx.contact,
+    leadId: ctx.lead.id,
+    vars,
+  });
+  return sent !== null;
+}
+
+/**
+ * A message from the agency to a customer on WhatsApp (13 §3): free text inside the 24-hour
+ * window since they last wrote, else the approved template mapped to `key` (Settings ->
+ * Integrations). Nothing when WhatsApp is off, there is no number, the wording is turned off or
+ * neither form is allowed. Logged on the lead's timeline. Returns the message id, or null.
+ */
+export async function customerWhatsapp(
+  db: DbOrTx,
+  input: {
+    key: TemplateKey;
+    contact: { id: string; phone: string | null; whatsapp?: string | null };
+    leadId: string | null;
+    vars: Record<string, string | null>;
+    /** Sent at most once per key (e.g. one viewing event), so a retried job sends nothing. */
+    dedupe?: string;
+  },
+): Promise<string | null> {
+  const number = input.contact.whatsapp || input.contact.phone;
   const { whatsapp } = await loadSettings("integrations", db);
-  if (!number || !whatsapp.enabled) return false;
+  if (!number || !whatsapp.enabled) return null;
+  if (input.dedupe && input.leadId) {
+    const [done] = await db
+      .select({ id: leadEvents.id })
+      .from(leadEvents)
+      .where(
+        and(
+          eq(leadEvents.leadId, input.leadId),
+          eq(leadEvents.type, "whatsapp_out"),
+          sql`${leadEvents.meta}->>'dedupe' = ${input.dedupe}`,
+        ),
+      )
+      .limit(1);
+    if (done) return null;
+  }
   const now = new Date();
   const conv = await ensureConversation(db, {
     channel: "whatsapp",
-    contactId: ctx.contact.id,
-    leadId: ctx.lead.id,
+    contactId: input.contact.id,
+    leadId: input.leadId,
     externalId: waId(number),
     now,
   });
   const open = insideWindow(conv.waWindowExpiresAt, now);
-  const mapping = whatsapp.templates["lead.auto_reply"];
-  if (!open && !mapping?.name) return false;
+  const mapping = whatsapp.templates[input.key];
+  if (!open && !mapping?.name) return null;
   // The agency's wording (Settings -> Message templates); turned off, nothing is sent.
-  const wording = await loadTemplate(db, "whatsapp", "lead.auto_reply");
-  if (!wording?.isActive) return false;
-  const text = fillTemplate(wording.body, vars);
+  const wording = await loadTemplate(db, "whatsapp", input.key);
+  if (!wording?.isActive) return null;
+  const text = fillTemplate(wording.body, input.vars);
   const sent = await sendOutgoing(db, {
     conversationId: conv.id,
     text,
@@ -259,22 +299,28 @@ async function whatsappAutoReply(
     template: open
       ? null
       : {
-          key: "lead.auto_reply",
+          key: input.key,
           name: mapping!.name,
           language: mapping!.language || "en",
-          parameters: templateParameters(mapping!.variables, vars),
+          parameters: templateParameters(mapping!.variables, input.vars),
         },
     now,
   });
-  await db.insert(leadEvents).values({
-    leadId: ctx.lead.id,
-    type: "whatsapp_out",
-    body: text,
-    meta: { template: "lead.auto_reply", auto: true, messageId: sent.messageId },
-    actorType: "system",
-    createdAt: now,
-  });
-  return true;
+  if (input.leadId)
+    await db.insert(leadEvents).values({
+      leadId: input.leadId,
+      type: "whatsapp_out",
+      body: text,
+      meta: {
+        template: input.key,
+        auto: true,
+        messageId: sent.messageId,
+        ...(input.dedupe ? { dedupe: input.dedupe } : {}),
+      },
+      actorType: "system",
+      createdAt: now,
+    });
+  return sent.messageId;
 }
 
 /**

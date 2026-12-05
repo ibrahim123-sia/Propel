@@ -17,7 +17,7 @@ import { siteUrl } from "@/features/site/url";
 import { mortgage, rentalReturns, roundTo } from "@/features/tools/math";
 import { availableSlots } from "@/features/viewings/availability";
 import { bookingTarget, bookViewing } from "@/features/viewings/book";
-import { zonedDate } from "@/features/viewings/slots";
+import { describeDays, zonedDate, type DayStatus, type Interval } from "@/features/viewings/slots";
 import { ActionError } from "@/lib/actions";
 import { toMinor } from "@/lib/money";
 import { areaFromSqm, formatDistance, formatDuration, perAreaFromSqm } from "@/lib/units";
@@ -569,44 +569,124 @@ const slotLabel = (at: Date, timeZone: string) =>
     hourCycle: "h23",
   }).format(at);
 
+/** Why a day has no free time, in words the assistant can pass on. */
+const dayReasons: Record<Exclude<DayStatus, "open">, string> = {
+  closed: "not a viewing day",
+  holiday: "holiday",
+  day_off: "the agent is off",
+  too_soon: "too soon (minimum notice) or the day's viewing hours are over",
+  too_far: "beyond the booking window",
+  booked: "fully booked",
+};
+
+const SLOTS_PER_DAY = 3;
+const MAX_DAYS = 14;
+
+/** Up to `count` starts of one day: those nearest the preferred time, else spread over the day. */
+function pickForDay(free: Interval[], count: number, timeZone: string, prefer?: string) {
+  if (free.length <= count) return free;
+  if (prefer) {
+    const minutes = (d: Date) => {
+      const [h, m] = slotClock(d, timeZone).split(":").map(Number);
+      return h! * 60 + m!;
+    };
+    const [ph, pm] = prefer.split(":").map(Number);
+    const target = ph! * 60 + pm!;
+    return [...free]
+      .sort((a, b) => Math.abs(minutes(a.start) - target) - Math.abs(minutes(b.start) - target))
+      .slice(0, count)
+      .sort((a, b) => a.start.getTime() - b.start.getTime());
+  }
+  const last = free.length - 1;
+  return [0, Math.round(last / 2), last].slice(0, count).map((i) => free[i]!);
+}
+
+const slotClock = (at: Date, timeZone: string) =>
+  new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(at);
+
 export const availableSlotsTool = defineTool({
   kind: "read",
   name: "available_slots",
   description:
-    "Free viewing times for a listing (in the agency's time zone). Offer only times from this list.",
+    "Free viewing times for a listing (in the agency's time zone), day by day with the reason when a day has none. For a named day pass from=to=that date. Offer only times from this list.",
   input: z.object({
     reference,
     type: z.enum(["in_person", "video"]).default("in_person"),
-    from: dateOnly.optional().describe("First day, YYYY-MM-DD (agency time)"),
-    to: dateOnly.optional().describe("Last day, YYYY-MM-DD (agency time)"),
+    from: dateOnly.optional().describe("First day, YYYY-MM-DD (agency time). Default: today"),
+    to: dateOnly.optional().describe("Last day, YYYY-MM-DD (agency time). Default: a week on"),
+    time: z
+      .string()
+      .regex(/^\d{2}:\d{2}$/)
+      .optional()
+      .describe("The visitor's preferred time, HH:MM (24 h), to offer the nearest times"),
   }),
-  async run({ reference: ref, type, from, to }, ctx) {
+  async run({ reference: ref, type, from, to, time }, ctx) {
     const db = await dbOf(ctx);
     const row = await liveListingByReference(db, ref);
     if (!row) return notFound(`Listing ${ref}`);
     const target = await bookingTarget(db, { propertyId: row.id });
-    const { rules, slots } = await availableSlots(db, target.agentId);
-    const inRange = slots.filter((s) => {
-      const day = zonedDate(s.start, rules.timeZone);
-      return (!from || day >= from) && (!to || day <= to);
+    const now = new Date();
+    const { rules, slots, busy } = await availableSlots(db, target.agentId, now);
+    const tz = rules.timeZone;
+    const today = zonedDate(now, tz);
+    const first = from && from > today ? from : today;
+    const last = to && to >= first ? to : addDaysTo(first, 6);
+    const days = describeDays(
+      rules,
+      busy,
+      now,
+      first,
+      minDate(last, addDaysTo(first, MAX_DAYS - 1)),
+    );
+    const picked = days.flatMap((d) => pickForDay(d.free, SLOTS_PER_DAY, tz, time));
+    // Nothing in the range: the first free time after it, and the same weekday a week later.
+    const after = picked.length ? [] : slots.filter((s) => zonedDate(s.start, tz) > last);
+    const next = after[0];
+    const sameWeekday = from
+      ? pickForDay(
+          after.filter((s) => zonedDate(s.start, tz) === addDaysTo(from, 7)),
+          SLOTS_PER_DAY,
+          tz,
+          time,
+        )
+      : [];
+    const asSlot = (s: Interval) => ({
+      start: s.start.toISOString(),
+      label: slotLabel(s.start, tz),
     });
-    const picked = inRange.slice(0, 12);
     return {
       reference: row.reference,
       type,
-      timeZone: rules.timeZone,
+      timeZone: tz,
+      today,
       lengthMinutes: rules.lengthMin,
-      slots: picked.map((s) => ({
-        start: s.start.toISOString(),
-        label: slotLabel(s.start, rules.timeZone),
+      minimumNoticeHours: rules.minNoticeHours,
+      days: days.map((d) => ({
+        date: d.date,
+        weekday: d.weekday,
+        free: d.free.length,
+        ...(d.status === "open" ? {} : { reason: dayReasons[d.status] }),
       })),
-      more: inRange.length > picked.length,
+      slots: picked.map(asSlot),
+      ...(next ? { nextFree: asSlot(next) } : {}),
+      ...(sameWeekday.length ? { sameWeekdayNextWeek: sameWeekday.map(asSlot) } : {}),
       note: picked.length
         ? "Offer a few of these. Pass the chosen `start` exactly to book_viewing."
-        : "No free times in that range. Offer other days or the team.",
+        : "No free times in that range: say why (the day's reason) and offer nextFree or sameWeekdayNextWeek.",
     };
   },
 });
+
+const addDaysTo = (date: string, days: number) => {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(Date.UTC(y!, m! - 1, d! + days)).toISOString().slice(0, 10);
+};
+const minDate = (a: string, b: string) => (a < b ? a : b);
 
 /* book_viewing --------------------------------------------------------------------------- */
 
@@ -669,7 +749,10 @@ export const bookViewingTool = defineTool({
         when: slotLabel(new Date(input.start), tz),
         timeZone: tz,
         manageUrl: siteUrl(`/viewings/${booked.manageToken}`),
-        note: "Booked and confirmed. A confirmation with a link to move or cancel is sent to the visitor.",
+        confirmationByEmail: Boolean(details.email),
+        note: details.email
+          ? "Booked and confirmed. A confirmation with a link to move or cancel is emailed to the visitor."
+          : "Booked and confirmed. No email was given: give the visitor manageUrl here to move or cancel.",
       };
     } catch (err) {
       if (err instanceof ActionError && err.code === "SLOT_TAKEN")

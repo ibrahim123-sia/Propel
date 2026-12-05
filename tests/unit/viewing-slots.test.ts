@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  describeDays,
   freeSlots,
   isFreeSlot,
   zonedDate,
@@ -119,5 +120,60 @@ describe("viewing slots (09 §5)", () => {
       "2026-03-29T01:30:00.000Z",
     );
     expect(zonedDate(new Date("2026-10-21T21:30:00Z"), "Asia/Dubai")).toBe("2026-10-22");
+  });
+});
+
+describe("each day's reason when it has no free time", () => {
+  // The default agency week: Mon-Fri 09:00-18:00, Sat 10:00-16:00, Sunday closed.
+  const week: SlotRules = {
+    timeZone: "Asia/Dubai",
+    workingHours: {
+      mon: [["09:00", "18:00"]],
+      tue: [["09:00", "18:00"]],
+      wed: [["09:00", "18:00"]],
+      thu: [["09:00", "18:00"]],
+      fri: [["09:00", "18:00"]],
+      sat: [["10:00", "16:00"]],
+      sun: [],
+    },
+    lengthMin: 30,
+    bufferMin: 15,
+    minNoticeHours: 4,
+    bookingWindowDays: 30,
+    holidays: ["2026-12-08"],
+    overrides: [],
+  };
+
+  it("a Saturday afternoon request: Saturday over, Sunday closed, Monday open", () => {
+    // Saturday 5 Dec 2026, 16:24 in Dubai (the live chat test that offered Monday).
+    const at = new Date("2026-12-05T12:24:00Z");
+    const days = describeDays(week, [], at, "2026-12-05", "2026-12-08");
+    expect(days.map((d) => [d.date, d.weekday, d.status])).toEqual([
+      ["2026-12-05", "sat", "too_soon"],
+      ["2026-12-06", "sun", "closed"],
+      ["2026-12-07", "mon", "open"],
+      ["2026-12-08", "tue", "holiday"],
+    ]);
+    expect(local(days[2]!.free).slice(0, 2)).toEqual(["Mon 09:00", "Mon 09:30"]);
+  });
+
+  it("uses the agency's date, not the server's (UTC Friday night is Saturday in Dubai)", () => {
+    // Friday 4 Dec 2026, 21:30 UTC = Saturday 01:30 in Dubai.
+    const at = new Date("2026-12-04T21:30:00Z");
+    expect(zonedDate(at, "Asia/Dubai")).toBe("2026-12-05");
+    const [saturday] = describeDays(week, [], at, "2026-12-05", "2026-12-05");
+    expect(saturday!.status).toBe("open");
+    expect(local(saturday!.free)[0]).toBe("Sat 10:00");
+    expect(local(saturday!.free).at(-1)).toBe("Sat 15:30");
+  });
+
+  it("tells fully booked apart from closed, and days past the window", () => {
+    const at = new Date("2026-12-04T21:30:00Z");
+    const allDay = [
+      { start: new Date("2026-12-05T06:00:00Z"), end: new Date("2026-12-05T12:00:00Z") },
+    ];
+    const short = { ...week, bookingWindowDays: 2 };
+    const days = describeDays(short, allDay, at, "2026-12-05", "2026-12-08");
+    expect(days.map((d) => d.status)).toEqual(["booked", "closed", "open", "too_far"]);
   });
 });

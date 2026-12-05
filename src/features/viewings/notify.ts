@@ -7,7 +7,14 @@ import { contacts, viewings } from "@/db/schema/crm";
 import { agents } from "@/db/schema/people";
 import { projects } from "@/db/schema/projects";
 import { properties } from "@/db/schema/properties";
-import { agencyInbox, leadAdminUrl, sendTemplate } from "@/features/leads/process";
+import {
+  agencyInbox,
+  agencyWhatsapp,
+  customerWhatsapp,
+  leadAdminUrl,
+  sendTemplate,
+  whatsappNotices,
+} from "@/features/leads/process";
 import type { TemplateKey } from "@/features/messages/defaults";
 import { loadSettings } from "@/features/settings/queries";
 import { siteUrl } from "@/features/site/url";
@@ -63,8 +70,19 @@ async function loadViewing(db: DbOrTx, viewingId: string) {
   const [v] = await db
     .select({
       viewing: viewings,
-      contact: { name: contacts.name, email: contacts.email, phone: contacts.phone },
-      agent: { name: agents.name, email: agents.email, isActive: agents.isActive },
+      contact: {
+        id: contacts.id,
+        name: contacts.name,
+        email: contacts.email,
+        phone: contacts.phone,
+        whatsapp: contacts.whatsapp,
+      },
+      agent: {
+        name: agents.name,
+        email: agents.email,
+        whatsapp: agents.whatsapp,
+        isActive: agents.isActive,
+      },
       property: { reference: properties.reference, title: properties.title, slug: properties.slug },
       project: { name: projects.name, slug: projects.slug },
     })
@@ -77,15 +95,22 @@ async function loadViewing(db: DbOrTx, viewingId: string) {
   return v ?? null;
 }
 
-/** Emails for a viewing event (13 §3): the visitor, and the agent and lead inbox. */
+/**
+ * Messages for a viewing event (13 §3): the visitor by email and WhatsApp, and the agent and
+ * lead inbox by email and WhatsApp, as Settings -> Notifications says.
+ */
 export async function notifyViewing(db: DbOrTx, viewingId: string, event: ViewingEvent) {
   const row = await loadViewing(db, viewingId);
   if (!row) return { skipped: "missing" };
   const { viewing: v, contact, agent, property, project } = row;
-  const [general, notifications] = [
+  const [general, notifications, { reminders }] = [
     await loadSettings("general", db),
     await loadSettings("notifications", db),
+    await loadSettings("viewings", db),
   ];
+  // Reminders follow Settings -> Viewings -> Reminders; every other event goes on both.
+  const byEmail = event !== "reminder" || reminders.customerEmail;
+  const byWhatsapp = event !== "reminder" || reminders.customerWhatsapp;
   const token = await manageTokenFor(v.id);
   const manageUrl = siteUrl(`/viewings/${token}`);
   const icsUrl = siteUrl(`/api/viewings/${token}/ics`);
@@ -116,28 +141,40 @@ export async function notifyViewing(db: DbOrTx, viewingId: string, event: Viewin
   };
   const sent: string[] = [];
   const toCustomer = customer[event];
-  if (toCustomer && contact.email)
+  const customerVars = {
+    name: firstName,
+    what,
+    when,
+    agencyTime,
+    how,
+    agent: agentName,
+    agency: general.agencyName,
+    manageUrl,
+    bookUrl: pageUrl,
+    feedbackUrl: siteUrl(`/viewings/${token}/feedback`),
+  };
+  if (toCustomer && byEmail && contact.email)
     sent.push(
       ...(await sendTemplate(
         db,
         toCustomer.key,
         [contact.email],
-        {
-          name: firstName,
-          what,
-          when,
-          agencyTime,
-          how,
-          agent: agentName,
-          agency: general.agencyName,
-          manageUrl,
-          bookUrl: pageUrl,
-          feedbackUrl: siteUrl(`/viewings/${token}/feedback`),
-        },
+        customerVars,
         toCustomer.link,
         related,
       )),
     );
+  // And on WhatsApp when it is on: many visitors leave only a phone number.
+  if (toCustomer && byWhatsapp) {
+    const id = await customerWhatsapp(db, {
+      key: toCustomer.key,
+      contact,
+      leadId: v.leadId,
+      vars: customerVars,
+      dedupe: related.id,
+    });
+    if (id) sent.push(id);
+  }
 
   // The team hears about new, moved and cancelled viewings (Settings -> Notifications).
   if (event === "booked" || event === "rescheduled" || event === "cancelled") {
@@ -147,27 +184,24 @@ export async function notifyViewing(db: DbOrTx, viewingId: string, event: Viewin
     if (notifications.agents[toggle].email && agent?.isActive && agent.email) to.push(agent.email);
     const teamWhen = viewingTimes(v.startsAt, null, general.timeZone).when;
     const leadUrl = v.leadId ? leadAdminUrl(v.leadId) : siteUrl("/admin");
-    sent.push(
-      ...(await sendTemplate(
-        db,
-        event === "booked" ? "viewing.booked" : "viewing.changed",
-        to,
-        {
-          name: contact.name,
-          phone: contact.phone,
-          email: contact.email,
-          what,
-          when: teamWhen,
-          how: v.type === "video" ? "Video tour" : "In person",
-          notes: v.notes,
-          change: event === "cancelled" ? "cancelled" : "moved",
-          url: leadUrl,
-        },
-        leadUrl,
-        related,
-        contact.email,
-      )),
-    );
+    const key = event === "booked" ? "viewing.booked" : "viewing.changed";
+    const teamVars = {
+      name: contact.name,
+      phone: contact.phone,
+      email: contact.email,
+      what,
+      when: teamWhen,
+      how: v.type === "video" ? "Video tour" : "In person",
+      notes: v.notes,
+      change: event === "cancelled" ? "cancelled" : "moved",
+      url: leadUrl,
+    };
+    const numbers: string[] = [];
+    if (notifications.admins[toggle].whatsapp) numbers.push(...(await agencyWhatsapp(db)));
+    if (notifications.agents[toggle].whatsapp && agent?.isActive && agent.whatsapp)
+      numbers.push(agent.whatsapp);
+    await whatsappNotices(db, key, numbers, teamVars, `wa:${related.id}`);
+    sent.push(...(await sendTemplate(db, key, to, teamVars, leadUrl, related, contact.email)));
   }
   return { sent: sent.length };
 }
@@ -185,7 +219,7 @@ export const viewingNotifyJob = defineJob({
  */
 export async function queueViewingReminders(db: DbOrTx, now = new Date()): Promise<number> {
   const settings = await loadSettings("viewings", db);
-  if (!settings.reminders.customerEmail) return 0;
+  if (!settings.reminders.customerEmail && !settings.reminders.customerWhatsapp) return 0;
   const [first, second] = [...settings.reminders.customerHoursBefore].sort((a, b) => b - a);
   let queued = 0;
   const due = async (
