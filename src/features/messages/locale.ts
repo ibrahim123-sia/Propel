@@ -1,4 +1,4 @@
-import "server-only";
+/** Server code (used by the auth config, which the create-admin script also loads). */
 import { and, eq, sql } from "drizzle-orm";
 import type { DbOrTx } from "@/db/client";
 import { currentAgencyId } from "@/db/schema/_common";
