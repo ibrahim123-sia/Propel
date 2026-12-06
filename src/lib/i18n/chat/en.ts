@@ -42,6 +42,8 @@ export const en = {
   subtitle: "AI assistant · replies in seconds",
   subtitleTeam: "The team replies here",
   footerAi: "AI replies can be wrong.",
+  manageBooking: "Manage your booking",
+  openLink: "Open link",
   welcomeTitle: "How can we help?",
   welcomeText: "Ask about buying, renting or viewing a home. A person can step in any time.",
   /** The first bubble in languages other than English (English uses Settings -> AI). */

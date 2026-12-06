@@ -44,6 +44,8 @@ export const de: ChatText = {
   subtitle: "KI-Assistent · antwortet in Sekunden",
   subtitleTeam: "Das Team antwortet hier",
   footerAi: "KI-Antworten können Fehler enthalten.",
+  manageBooking: "Buchung verwalten",
+  openLink: "Link öffnen",
   welcomeTitle: "Wie können wir helfen?",
   welcomeText:
     "Fragen Sie zu Kauf, Miete oder Besichtigung. Eine Person kann jederzeit übernehmen.",

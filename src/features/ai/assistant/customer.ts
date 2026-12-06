@@ -26,6 +26,7 @@ import { runAgent, type RunAgentResult, type RunEvent, type ToolCallLog } from "
 import type { AiActor } from "../tools/registry";
 import type { AiMessage, AiProvider } from "../types";
 import { offTools } from "@/features/modules/registry";
+import { plainHyphens } from "@/lib/chat-text";
 import { customerTools } from "./customer-tools";
 import { replyLanguageHint } from "./language";
 import { handOver } from "./handover";
@@ -223,7 +224,7 @@ export function historyMessages(lines: ChatLine[]): AiMessage[] {
  * bullets, despite the prompt) would show its symbols: drop the marks, keep the words.
  */
 export function plainChatText(text: string): string {
-  return text
+  return plainHyphens(text)
     .replace(/\*\*(.+?)\*\*/gs, "$1")
     .replace(/__(.+?)__/gs, "$1")
     .replace(/^#{1,6}\s+/gm, "")
@@ -273,40 +274,66 @@ export type CustomerTurn = RunAgentResult & {
   cards: string[];
 };
 
-type ListingRef = { id: string; reference: string; title: string };
+type ListingRef = { id: string; reference: string; title: string; purpose: "sale" | "rent" | null };
 
-/** Listings a tool returned in this turn, in order. */
-function returnedListings(calls: ToolCallLog[]): { all: ListingRef[]; searched: ListingRef[] } {
+/**
+ * Listings a tool returned in this turn, the latest search first, and the purpose the visitor
+ * asked for (the last search that said one: "buy" counts as sale).
+ */
+function returnedListings(calls: ToolCallLog[]): {
+  all: ListingRef[];
+  searched: ListingRef[];
+  wanted: "sale" | "rent" | null;
+} {
   const all: ListingRef[] = [];
   const searched: ListingRef[] = [];
+  let wanted: "sale" | "rent" | null = null;
   const add = (list: ListingRef[], l: unknown) => {
-    const x = l as Partial<ListingRef> | null;
+    const x = l as (Partial<Omit<ListingRef, "purpose">> & { purpose?: string }) | null;
     if (x?.id && x.reference && x.title && !list.some((y) => y.id === x.id))
-      list.push({ id: x.id, reference: x.reference, title: x.title });
+      list.push({
+        id: x.id,
+        reference: x.reference,
+        title: x.title,
+        purpose: x.purpose === "for sale" ? "sale" : x.purpose === "for rent" ? "rent" : null,
+      });
   };
-  for (const c of calls) {
+  for (const c of [...calls].reverse()) {
     if (!c.ok || !c.output) continue;
     const out = c.output as { listings?: unknown[]; confidence?: string; found?: boolean };
     if (c.name === "search_listings") {
+      const asked = (c.input as { purpose?: string } | null)?.purpose;
+      if (!wanted && asked) wanted = asked === "rent" ? "rent" : "sale";
       for (const l of out.listings ?? []) add(all, l);
       if (out.confidence === "high" || out.confidence === "medium")
         for (const l of out.listings ?? []) add(searched, l);
     } else if (c.name === "get_listing" && out.found) add(all, out);
   }
-  return { all, searched };
+  return { all, searched, wanted };
 }
 
 /**
- * Cards under the answer: the listings it names (by reference or title); when it names none
- * but a confident search ran, the search results. Never more than 6.
+ * Cards under the answer: the listings it names (by reference or title, in the order it names
+ * them); when it names none but a confident search ran, the latest search's results. Only the
+ * purpose the visitor asked for (a buyer sees no rentals) unless the answer gives a home's
+ * reference itself. Never more than 6.
  */
 export function cardsFor(text: string, calls: ToolCallLog[]): string[] {
-  const { all, searched } = returnedListings(calls);
+  const { all, searched, wanted } = returnedListings(calls);
   const said = text.toLowerCase();
-  const named = all.filter(
-    (l) => said.includes(l.reference.toLowerCase()) || said.includes(l.title.toLowerCase()),
-  );
-  return (named.length ? named : searched).slice(0, 6).map((l) => l.id);
+  const fits = (l: ListingRef) =>
+    !wanted || !l.purpose || l.purpose === wanted || said.includes(l.reference.toLowerCase());
+  const position = (l: ListingRef) => {
+    const at = [
+      said.indexOf(l.reference.toLowerCase()),
+      said.indexOf(l.title.toLowerCase()),
+    ].filter((n) => n >= 0);
+    return at.length ? Math.min(...at) : -1;
+  };
+  const named = all
+    .filter((l) => position(l) >= 0 && fits(l))
+    .sort((a, b) => position(a) - position(b));
+  return (named.length ? named : searched.filter(fits)).slice(0, 6).map((l) => l.id);
 }
 
 export async function runCustomerTurn(options: {

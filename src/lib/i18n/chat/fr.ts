@@ -44,6 +44,8 @@ export const fr: ChatText = {
   subtitle: "Assistant IA · répond en quelques secondes",
   subtitleTeam: "L'équipe répond ici",
   footerAi: "Les réponses de l'IA peuvent contenir des erreurs.",
+  manageBooking: "Gérer votre réservation",
+  openLink: "Ouvrir le lien",
   welcomeTitle: "Comment pouvons-nous vous aider ?",
   welcomeText:
     "Posez vos questions sur l'achat, la location ou la visite d'un bien. Une personne peut intervenir à tout moment.",

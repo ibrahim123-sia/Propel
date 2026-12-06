@@ -43,6 +43,8 @@ export const zh: ChatText = {
   subtitle: "AI 助手 · 秒级回复",
   subtitleTeam: "团队在这里回复",
   footerAi: "AI 回复可能有误。",
+  manageBooking: "管理您的预约",
+  openLink: "打开链接",
   welcomeTitle: "有什么可以帮您？",
   welcomeText: "可咨询买房、租房或预约看房。团队成员随时可以介入。",
   greeting: "您好！我可以帮您找房、解答问题并预约看房。",

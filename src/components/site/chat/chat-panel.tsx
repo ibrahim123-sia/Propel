@@ -1,5 +1,6 @@
 "use client";
 
+import { linkParts, plainHyphens } from "@/lib/chat-text";
 import {
   ArrowUpIcon,
   ChevronLeftIcon,
@@ -598,7 +599,7 @@ export function ChatPanel({
                     <span className="sr-only">{t.you}: </span>
                     {/* Each message runs in its own direction (an Arabic answer in an English chat). */}
                     <span dir="auto" className="block">
-                      {m.body}
+                      <MessageText body={m.body} t={t} />
                     </span>
                   </p>
                 ) : (
@@ -614,7 +615,7 @@ export function ChatPanel({
                         </span>
                       )}
                       <span dir="auto" className="block">
-                        {m.body}
+                        <MessageText body={m.body} t={t} />
                       </span>
                     </p>
                   </TheirLine>
@@ -838,5 +839,35 @@ export function ChatPanel({
         </div>
       </form>
     </div>
+  );
+}
+
+/**
+ * A message's words with clean dashes and its web addresses as links: a booking link reads
+ * "Manage your booking", any other a short "Open link" (a long token never runs off the bubble).
+ */
+function MessageText({ body, t }: { body: string; t: ChatText }) {
+  return (
+    <>
+      {linkParts(plainHyphens(body)).map((p, i) =>
+        "url" in p ? (
+          <a
+            key={i}
+            href={p.url}
+            target={
+              typeof window !== "undefined" && p.url.startsWith(window.location.origin)
+                ? undefined
+                : "_blank"
+            }
+            rel="noopener"
+            className="font-semibold break-words underline underline-offset-2"
+          >
+            {/\/viewings\/[^/]+\/?$/.test(p.url) ? t.manageBooking : t.openLink}
+          </a>
+        ) : (
+          <span key={i}>{p.text}</span>
+        ),
+      )}
+    </>
   );
 }
