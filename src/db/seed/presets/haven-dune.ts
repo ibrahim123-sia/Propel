@@ -119,7 +119,7 @@ export const havenDune: SeedPreset = {
   },
   admins: [
     { email: "admin@demo.propel", name: "Demo Owner" },
-    { email: "staff@demo.propel", name: "Demo Staff" },
+    { email: "staff@demo.propel", name: "Demo Staff", adminRole: "manager" },
     { email: "viewer@demo.propel", name: "Demo Viewer", readOnly: true },
   ],
   propertyTypes: [

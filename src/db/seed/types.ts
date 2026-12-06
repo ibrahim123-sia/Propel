@@ -42,7 +42,13 @@ export type SeedPreset = {
     /** Viewing hours that match the opening hours shown on the site. */
     viewings?: Partial<SettingsOf<"viewings">>;
   };
-  admins: Array<{ email: string; name: string; readOnly?: boolean }>;
+  admins: Array<{
+    email: string;
+    name: string;
+    readOnly?: boolean;
+    /** Staff role (owner by default). */
+    adminRole?: "owner" | "manager" | "agent" | "marketing";
+  }>;
   propertyTypes: Array<{
     key: string;
     name: string;

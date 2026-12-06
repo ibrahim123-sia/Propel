@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { users } from "../schema/auth";
 import type { Db } from "@/db/client";
 import { pages } from "@/db/schema/cms";
 import { seedInbox } from "./inbox";
@@ -332,6 +333,11 @@ export async function seedPreset(
       password,
       readOnly: a.readOnly ?? false,
     });
+    if (a.adminRole)
+      await db
+        .update(users)
+        .set({ adminRole: a.adminRole })
+        .where(sql`lower(${users.email}) = ${a.email.toLowerCase()}`);
     admins.push({ email: a.email, password, readOnly: a.readOnly ?? false });
   }
 
