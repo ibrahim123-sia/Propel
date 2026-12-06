@@ -1,5 +1,6 @@
 "use client";
 
+import { Anchor } from "@/components/i18n/anchor";
 import type { ReactNode, RefObject } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { SiteLink } from "@/features/menus/schema";
@@ -67,13 +68,13 @@ export function MobileMenuSheet({
         )}
         <div className="flex flex-col gap-6 px-4 pt-6">
           {button && (
-            <a
+            <Anchor
               href={button.href}
               onClick={close}
               className="inline-flex h-12 items-center justify-center rounded-button bg-primary px-5 text-[15px] font-semibold text-primary-foreground"
             >
               {button.label}
-            </a>
+            </Anchor>
           )}
           {extras}
         </div>

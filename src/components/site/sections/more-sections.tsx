@@ -1,3 +1,4 @@
+import { Anchor } from "@/components/i18n/anchor";
 import {
   MailIcon,
   MapPinIcon,
@@ -45,9 +46,9 @@ type Of<T extends Section["type"]> = Extract<Section, { type: T }>;
 
 const ViewAll = ({ href, label }: { href?: string; label: string }) =>
   href ? (
-    <a href={href} className="text-[15px] font-semibold underline-offset-4 hover:underline">
+    <Anchor href={href} className="text-[15px] font-semibold underline-offset-4 hover:underline">
       {label}
-    </a>
+    </Anchor>
   ) : null;
 
 const initials = (name: string) =>
@@ -179,12 +180,12 @@ function Quote({ t, big = false }: { t: TestimonialCard; big?: boolean }) {
           <span className="block font-semibold text-ink">{t.name}</span>
           {t.roleText && <span className="block text-[13px] text-text-muted">{t.roleText}</span>}
           {t.property && (
-            <a
+            <Anchor
               href={`/property/${t.property.slug}`}
               className="block truncate text-[13px] text-accent hover:underline"
             >
               {t.property.title}
-            </a>
+            </Anchor>
           )}
         </span>
       </figcaption>
@@ -298,12 +299,12 @@ export async function Team({ s }: { s: Of<"team"> }) {
               )}
               <div className="flex flex-1 flex-col gap-1 p-5">
                 <h3 className="font-display text-[20px] text-ink">
-                  <a
+                  <Anchor
                     href={`/agents/${a.slug}`}
                     className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
                   >
                     {a.name}
-                  </a>
+                  </Anchor>
                 </h3>
                 {a.title && <p className="text-[14px] text-text-muted">{a.title}</p>}
                 {a.languages.length > 0 && (
@@ -329,7 +330,7 @@ export async function DeveloperLogos({ s }: { s: Of<"developer_logos"> }) {
       <ul className="grid grid-cols-2 items-center gap-6 sm:grid-cols-3 lg:grid-cols-6">
         {list.map((d) => (
           <li key={d.id}>
-            <a
+            <Anchor
               href={`/developers/${d.slug}`}
               className="flex h-20 items-center justify-center rounded-[16px] bg-surface px-4 text-ink opacity-80 grayscale transition hover:opacity-100 hover:grayscale-0"
               title={d.name}
@@ -347,7 +348,7 @@ export async function DeveloperLogos({ s }: { s: Of<"developer_logos"> }) {
               ) : (
                 <span className="text-center text-[15px] font-semibold">{d.name}</span>
               )}
-            </a>
+            </Anchor>
           </li>
         ))}
       </ul>
@@ -401,12 +402,12 @@ export async function BlogPosts({ s }: { s: Of<"blog_posts"> }) {
                     .join(" · ")}
                 </p>
                 <h3 className="text-h3 text-ink">
-                  <a
+                  <Anchor
                     href={`/insights/${p.slug}`}
                     className="after:absolute after:inset-0 after:content-['']"
                   >
                     {p.title}
-                  </a>
+                  </Anchor>
                 </h3>
                 {p.excerpt && <p className="line-clamp-3 text-[15px] text-text">{p.excerpt}</p>}
               </div>
@@ -445,12 +446,12 @@ export async function ContactBlock({ s, ctx }: { s: Of<"contact_block">; ctx: Se
                     <PhoneIcon className="size-4" aria-hidden /> {t.phone}
                   </dt>
                   <dd>
-                    <a
+                    <Anchor
                       href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}
                       className="font-semibold text-ink hover:underline"
                     >
                       {contact.phone}
-                    </a>
+                    </Anchor>
                   </dd>
                 </div>
               )}
@@ -460,14 +461,14 @@ export async function ContactBlock({ s, ctx }: { s: Of<"contact_block">; ctx: Se
                     <MessageCircleIcon className="size-4" aria-hidden /> {t.whatsapp}
                   </dt>
                   <dd>
-                    <a
+                    <Anchor
                       href={`https://wa.me/${whatsapp}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="font-semibold text-ink hover:underline"
                     >
                       {contact.whatsapp}
-                    </a>
+                    </Anchor>
                   </dd>
                 </div>
               )}
@@ -477,12 +478,12 @@ export async function ContactBlock({ s, ctx }: { s: Of<"contact_block">; ctx: Se
                     <MailIcon className="size-4" aria-hidden /> {t.email}
                   </dt>
                   <dd>
-                    <a
+                    <Anchor
                       href={`mailto:${contact.email}`}
                       className="font-semibold break-all text-ink hover:underline"
                     >
                       {contact.email}
-                    </a>
+                    </Anchor>
                   </dd>
                 </div>
               )}
@@ -493,14 +494,14 @@ export async function ContactBlock({ s, ctx }: { s: Of<"contact_block">; ctx: Se
                   </dt>
                   <dd className="whitespace-pre-line text-ink">{contact.address}</dd>
                   {contact.officePoint && (
-                    <a
+                    <Anchor
                       href={`https://www.google.com/maps/search/?api=1&query=${contact.officePoint.lat},${contact.officePoint.lng}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-[13px] text-accent hover:underline"
                     >
                       {t.directions}
-                    </a>
+                    </Anchor>
                   )}
                 </div>
               )}

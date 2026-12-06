@@ -1,5 +1,6 @@
 "use client";
 
+import { Anchor } from "@/components/i18n/anchor";
 import { useModuleOn } from "@/components/site/site-modules";
 import { ColumnsIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
@@ -50,13 +51,13 @@ function CompareTrayInner() {
   if (!me || me.compare.length === 0) return null;
   return (
     <div className="fixed start-4 bottom-20 z-30 lg:bottom-6 print:hidden">
-      <a
+      <Anchor
         href="/tools/compare"
         className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[14px] font-semibold text-surface shadow-pin"
       >
         <ColumnsIcon aria-hidden className="size-4" />
         {format(account.compare.tray, { count: me.compare.length })}
-      </a>
+      </Anchor>
     </div>
   );
 }

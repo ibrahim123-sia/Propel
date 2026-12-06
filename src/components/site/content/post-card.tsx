@@ -1,3 +1,4 @@
+import { Anchor } from "@/components/i18n/anchor";
 import { MediaImage } from "@/components/site/media-image";
 import type { PostCardData } from "@/features/blog/public";
 import { format } from "@/lib/i18n";
@@ -56,12 +57,12 @@ export async function PostCard({
           </p>
         )}
         <Heading className="font-display text-[19px] leading-snug font-medium text-ink md:text-[21px]">
-          <a
+          <Anchor
             href={`/insights/${p.slug}`}
             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
           >
             {p.title}
-          </a>
+          </Anchor>
         </Heading>
         {p.excerpt && <p className="line-clamp-3 text-[15px] text-text">{p.excerpt}</p>}
         <p className="mt-auto pt-1 text-[13px] text-text-muted">

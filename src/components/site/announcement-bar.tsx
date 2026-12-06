@@ -1,3 +1,4 @@
+import { Anchor } from "@/components/i18n/anchor";
 import { ArrowRightIcon } from "lucide-react";
 import { getAnnouncement } from "@/features/website/site";
 import { texts } from "@/lib/i18n/server";
@@ -12,13 +13,13 @@ export async function AnnouncementBar() {
       <p className="container-site flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-2.5 text-center text-[14px] leading-snug">
         <span>{a.text}</span>
         {a.link && (
-          <a
+          <Anchor
             href={a.link.href}
             className="inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline"
           >
             {a.link.label}
             <ArrowRightIcon className="size-3.5 rtl:rotate-180" aria-hidden />
-          </a>
+          </Anchor>
         )}
       </p>
     </div>

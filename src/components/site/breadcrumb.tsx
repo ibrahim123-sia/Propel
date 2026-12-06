@@ -1,3 +1,4 @@
+import { Anchor } from "@/components/i18n/anchor";
 import { ChevronRightIcon } from "lucide-react";
 import { cn } from "cn";
 import { JsonLd } from "./json-ld";
@@ -38,9 +39,9 @@ export function Breadcrumb({
           return (
             <li key={`${c.label}-${i}`} className="flex items-center gap-1">
               {c.href && !last ? (
-                <a href={c.href} className="hover:text-ink hover:underline">
+                <Anchor href={c.href} className="hover:text-ink hover:underline">
                   {c.label}
-                </a>
+                </Anchor>
               ) : (
                 <span aria-current={last ? "page" : undefined} className={cn(last && "text-ink")}>
                   {c.label}

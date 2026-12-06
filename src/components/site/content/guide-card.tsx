@@ -1,3 +1,4 @@
+import { Anchor } from "@/components/i18n/anchor";
 import { MediaImage } from "@/components/site/media-image";
 import type { GuideCardData } from "@/features/area-guides/public";
 import { format } from "@/lib/i18n";
@@ -42,12 +43,12 @@ export async function GuideCard({
       )}
       <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
         <h2 className="font-display text-[21px] leading-snug font-medium text-ink">
-          <a
+          <Anchor
             href={`/areas/${g.slug}`}
             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
           >
             {g.title}
-          </a>
+          </Anchor>
         </h2>
         {g.intro && <p className="line-clamp-3 text-[15px] text-text">{g.intro}</p>}
         {counts.length > 0 && (

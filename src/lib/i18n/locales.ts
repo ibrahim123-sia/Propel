@@ -7,6 +7,9 @@ export const siteLocales = ["en", "ar", "ur", "ru", "zh", "fr", "de", "hi"] as c
 export type SiteLocale = (typeof siteLocales)[number];
 export const defaultLocale: SiteLocale = "en";
 
+/** The language of the last site page the visitor saw (set by the middleware). */
+export const LOCALE_COOKIE = "propel-lang";
+
 /** Each language in its own name, for the switcher. */
 export const localeNames: Record<SiteLocale, string> = {
   en: "English",
@@ -41,9 +44,19 @@ export function localeDir(locale: SiteLocale): "rtl" | "ltr" {
   return rtl.has(locale) ? "rtl" : "ltr";
 }
 
-/** A site path in a language: "/buy" -> "/ar/buy"; English keeps it as it is. */
+/** Top-level folders that are not site pages (route handlers and files). */
+const NOT_PAGES = new Set(["api", "media", "og", "go", "sitemaps", "feeds", "admin", "_next"]);
+
+/**
+ * A site path in a language: "/buy" -> "/ar/buy"; English keeps it as it is. Addresses that
+ * are not site pages (/api, /media, files), other sites and paths already in a language are
+ * left alone.
+ */
 export function localePath(locale: SiteLocale, path: string): string {
   if (locale === defaultLocale || !path.startsWith("/") || path.startsWith("//")) return path;
+  const first = path.slice(1).split(/[/?#]/)[0] ?? "";
+  if (first === locale || NOT_PAGES.has(first) || /\.[a-z0-9]+$/i.test(path.split(/[?#]/)[0]!))
+    return path;
   if (path === "/") return `/${locale}`;
   return /^\/(\?|#)/.test(path) ? `/${locale}${path.slice(1)}` : `/${locale}${path}`;
 }

@@ -1,3 +1,4 @@
+import { Anchor } from "@/components/i18n/anchor";
 import { Suspense, type ReactNode } from "react";
 import { isTranslatedLocale } from "@/lib/i18n/texts";
 import { getSiteMenus } from "@/features/menus/site";
@@ -84,7 +85,7 @@ export async function SiteHeader({ actions }: { actions?: ReactNode }) {
           )}
           {button && (
             <Button asChild size="md" className="hidden lg:inline-flex">
-              <a href={button.href}>{button.label}</a>
+              <Anchor href={button.href}>{button.label}</Anchor>
             </Button>
           )}
           <MobileMenu

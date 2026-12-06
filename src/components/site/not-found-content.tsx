@@ -1,3 +1,4 @@
+import { Anchor } from "@/components/i18n/anchor";
 import { SearchIcon } from "lucide-react";
 import Link from "@/components/i18n/link";
 import { Button } from "@/components/ui/button";
@@ -44,12 +45,12 @@ export async function NotFoundContent() {
             <ul className="mt-3 flex flex-wrap gap-2">
               {areas.map((a) => (
                 <li key={a.slug}>
-                  <a
+                  <Anchor
                     href={`/buy/${a.slug}`}
                     className="inline-flex rounded-full border border-border bg-surface px-4 py-2 text-[14px] text-ink hover:border-ink/40"
                   >
                     {a.name}
-                  </a>
+                  </Anchor>
                 </li>
               ))}
             </ul>

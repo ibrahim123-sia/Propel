@@ -1,3 +1,4 @@
+import { Anchor } from "@/components/i18n/anchor";
 import { redirect } from "next/navigation";
 import { listingTitles } from "@/features/translations/queries";
 import { localePath } from "@/lib/i18n/locales";
@@ -129,12 +130,12 @@ async function SearchContent({
             {landing.guide?.intro || landing.location?.description}
           </p>
           {landing.guide && landing.location && (
-            <a
+            <Anchor
               href={`/areas/${landing.guide.slug}`}
               className="self-start text-[14px] font-semibold text-accent underline underline-offset-4"
             >
               {format(c.areas.readGuide, { area: landing.location.name })}
-            </a>
+            </Anchor>
           )}
         </div>
       )}
@@ -156,7 +157,7 @@ async function SearchContent({
           role="group"
         >
           {chips.map((c) => (
-            <a
+            <Anchor
               key={c.key}
               href={searchHref(c.remove(f))}
               className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-[13px] text-ink hover:border-ink/30"
@@ -166,14 +167,14 @@ async function SearchContent({
                 ×
               </span>
               <span className="sr-only">{format(t.filters.remove, { label: c.label })}</span>
-            </a>
+            </Anchor>
           ))}
-          <a
+          <Anchor
             href={searchHref(clearedSearch(f, labels, units))}
             className="text-[13px] font-medium text-accent underline-offset-2 hover:underline"
           >
             {t.filters.clearAll}
-          </a>
+          </Anchor>
         </div>
       )}
 
@@ -235,13 +236,13 @@ async function Pagination({ f, page, pages }: { f: SearchFilters; page: number; 
       className="mt-4 flex flex-wrap items-center justify-center gap-1.5"
     >
       {page > 1 && (
-        <a
+        <Anchor
           href={link(page - 1)}
           rel="prev"
           className="rounded-full border border-border px-4 py-2 text-[14px] hover:border-ink/30"
         >
           {t.results.previous}
-        </a>
+        </Anchor>
       )}
       {list.map((p, i) => (
         <span key={p} className="flex items-center gap-1.5">
@@ -258,24 +259,24 @@ async function Pagination({ f, page, pages }: { f: SearchFilters; page: number; 
               {p}
             </span>
           ) : (
-            <a
+            <Anchor
               href={link(p)}
               aria-label={format(t.results.goToPage, { page: p })}
               className="rounded-full border border-border px-4 py-2 text-[14px] hover:border-ink/30"
             >
               {p}
-            </a>
+            </Anchor>
           )}
         </span>
       ))}
       {page < pages && (
-        <a
+        <Anchor
           href={link(page + 1)}
           rel="next"
           className="rounded-full border border-border px-4 py-2 text-[14px] hover:border-ink/30"
         >
           {t.results.next}
-        </a>
+        </Anchor>
       )}
     </nav>
   );
@@ -305,14 +306,14 @@ async function NoResults({
         <ul className="mt-5 flex flex-col gap-2">
           {relax.map((s) => (
             <li key={s.href}>
-              <a
+              <Anchor
                 href={s.href}
                 className="font-medium text-accent underline-offset-2 hover:underline"
               >
                 {s.count === 1
                   ? format(t.empty.relaxOne, { label: s.label })
                   : format(t.empty.relax, { label: s.label, count: s.count.toLocaleString("en") })}
-              </a>
+              </Anchor>
             </li>
           ))}
         </ul>
@@ -323,7 +324,7 @@ async function NoResults({
           <ul className="mt-2 flex flex-wrap gap-2">
             {nearby.map((s) => (
               <li key={s.href}>
-                <a
+                <Anchor
                   href={s.href}
                   className="inline-flex rounded-full border border-border px-3 py-1.5 text-[14px] text-ink hover:border-ink/30"
                 >
@@ -331,18 +332,18 @@ async function NoResults({
                     name: s.label,
                     count: s.count.toLocaleString("en"),
                   })}
-                </a>
+                </Anchor>
               </li>
             ))}
           </ul>
         </div>
       )}
-      <a
+      <Anchor
         href={cleared}
         className="mt-6 inline-block text-[14px] font-medium text-ink underline underline-offset-2"
       >
         {t.empty.clearAll}
-      </a>
+      </Anchor>
     </section>
   );
 }

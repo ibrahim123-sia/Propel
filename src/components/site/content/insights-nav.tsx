@@ -1,3 +1,4 @@
+import { Anchor } from "@/components/i18n/anchor";
 import { SearchIcon } from "lucide-react";
 import { cn } from "cn";
 import type { PublicCategory } from "@/features/blog/public";
@@ -33,7 +34,7 @@ export async function InsightsNav({
         <ul className="flex gap-1 px-1 whitespace-nowrap">
           {tabs.map((tab) => (
             <li key={tab.href}>
-              <a
+              <Anchor
                 href={tab.href}
                 aria-current={tab.active ? "page" : undefined}
                 className={cn(
@@ -44,7 +45,7 @@ export async function InsightsNav({
                 )}
               >
                 {tab.label}
-              </a>
+              </Anchor>
             </li>
           ))}
         </ul>
@@ -97,17 +98,17 @@ export async function InsightsPager({
   return (
     <nav aria-label={t.pagination} className="flex items-center justify-between gap-3">
       {page > 1 ? (
-        <a href={href(page - 1)} rel="prev" className={link}>
+        <Anchor href={href(page - 1)} rel="prev" className={link}>
           {t.previous}
-        </a>
+        </Anchor>
       ) : (
         <span />
       )}
       <p className="text-[14px] text-text-muted">{format(t.page, { page, pages })}</p>
       {page < pages ? (
-        <a href={href(page + 1)} rel="next" className={link}>
+        <Anchor href={href(page + 1)} rel="next" className={link}>
           {t.next}
-        </a>
+        </Anchor>
       ) : (
         <span />
       )}

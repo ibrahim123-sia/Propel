@@ -1,3 +1,4 @@
+import { Anchor } from "@/components/i18n/anchor";
 import { CalendarClockIcon, MapPinIcon } from "lucide-react";
 import { handoverLabel } from "@/components/site/listings/listing-card";
 import { MediaImage } from "@/components/site/media-image";
@@ -51,12 +52,12 @@ export async function ProjectCard({
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
         <Heading className="font-display text-[19px] leading-snug font-medium text-ink md:text-[21px]">
-          <a
+          <Anchor
             href={href}
             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
           >
             {p.name}
-          </a>
+          </Anchor>
         </Heading>
         {(p.developerName || p.locationName) && (
           <p className="flex items-center gap-1 text-[13.5px] text-text-muted">

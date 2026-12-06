@@ -1,3 +1,4 @@
+import { Anchor } from "@/components/i18n/anchor";
 import { typeLandingLinks } from "@/features/seo/landing-links";
 import { format } from "@/lib/i18n";
 import { texts } from "@/lib/i18n/server";
@@ -22,12 +23,12 @@ export async function TypeLandingLinks({
       <ul className="mt-3 flex flex-wrap gap-2">
         {links.map((l) => (
           <li key={l.slug}>
-            <a
+            <Anchor
               href={`${root}/${location.slug}/${l.slug}`}
               className="inline-flex rounded-full border border-border bg-surface px-3.5 py-1.5 text-[14px] text-ink hover:border-ink/30"
             >
               {format(t.landing.typeLink, { type: l.name, count: l.count })}
-            </a>
+            </Anchor>
           </li>
         ))}
       </ul>

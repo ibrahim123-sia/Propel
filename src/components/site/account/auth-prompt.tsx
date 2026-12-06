@@ -1,5 +1,6 @@
 "use client";
 
+import { Anchor } from "@/components/i18n/anchor";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -36,10 +37,10 @@ export function AuthPrompt({
         </DialogHeader>
         <div className="flex flex-col gap-2">
           <Button asChild size="md">
-            <a href={`/sign-in?next=${next}`}>{account.save.signIn}</a>
+            <Anchor href={`/sign-in?next=${next}`}>{account.save.signIn}</Anchor>
           </Button>
           <Button asChild variant="outline-site" size="md">
-            <a href={`/sign-up?next=${next}`}>{account.save.signUp}</a>
+            <Anchor href={`/sign-up?next=${next}`}>{account.save.signUp}</Anchor>
           </Button>
         </div>
       </DialogContent>

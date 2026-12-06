@@ -30,3 +30,13 @@ describe("site languages", () => {
     expect(localeDir("ru")).toBe("ltr");
   });
 });
+
+describe("links in a language", () => {
+  it("never prefix files, route handlers or a path already in the language", () => {
+    expect(localePath("ar", "/api/brochure/listing/1")).toBe("/api/brochure/listing/1");
+    expect(localePath("ar", "/media/2026/a.jpg")).toBe("/media/2026/a.jpg");
+    expect(localePath("ar", "/feeds/bayut.xml")).toBe("/feeds/bayut.xml");
+    expect(localePath("ar", "/ar/property/x")).toBe("/ar/property/x");
+    expect(localePath("ar", "/insights/x?page=2")).toBe("/ar/insights/x?page=2");
+  });
+});

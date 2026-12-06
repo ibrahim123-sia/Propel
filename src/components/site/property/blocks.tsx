@@ -1,3 +1,4 @@
+import { Anchor } from "@/components/i18n/anchor";
 import Link from "@/components/i18n/link";
 import { ArrowRightIcon, BadgeCheckIcon, Building2Icon, InfoIcon } from "lucide-react";
 import { cn } from "cn";
@@ -489,12 +490,12 @@ export async function ProjectBlock({ listing: l }: { listing: PublicListing }) {
         </div>
       )}
       {href && (
-        <a
+        <Anchor
           href={href}
           className="inline-flex w-fit items-center gap-1 text-[14.5px] font-semibold text-surface underline-offset-4 hover:underline"
         >
           {t.project.all} <ArrowRightIcon className="size-4 rtl:rotate-180" aria-hidden />
-        </a>
+        </Anchor>
       )}
     </section>
   );

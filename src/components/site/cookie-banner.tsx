@@ -1,5 +1,6 @@
 "use client";
 
+import { Anchor } from "@/components/i18n/anchor";
 import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -73,9 +74,9 @@ export function CookieBanner({
       <p className="mt-1.5 text-[14px] leading-relaxed text-text">
         {text}{" "}
         {policyHref && (
-          <a href={policyHref} className="text-ink underline underline-offset-2">
+          <Anchor href={policyHref} className="text-ink underline underline-offset-2">
             {t.policy}
-          </a>
+          </Anchor>
         )}
       </p>
       {choosing && (

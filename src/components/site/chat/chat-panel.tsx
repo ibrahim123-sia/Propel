@@ -1,5 +1,6 @@
 "use client";
 
+import { Anchor } from "@/components/i18n/anchor";
 import { linkParts, plainHyphens } from "@/lib/chat-text";
 import {
   ArrowUpIcon,
@@ -126,7 +127,7 @@ function Cards({ cards, t }: { cards: ChatCard[]; t: ChatText }) {
             key={c.id}
             className="flex w-[14.5rem] shrink-0 snap-start flex-col overflow-hidden rounded-[18px] border border-border bg-surface"
           >
-            <a href={c.href} className="relative block" tabIndex={-1} aria-hidden>
+            <Anchor href={c.href} className="relative block" tabIndex={-1} aria-hidden>
               {c.photo ? (
                 // eslint-disable-next-line @next/next/no-img-element -- a /media variant sized for the card
                 <img
@@ -140,29 +141,29 @@ function Cards({ cards, t }: { cards: ChatCard[]; t: ChatText }) {
               ) : (
                 <span className="block aspect-[16/10] w-full bg-photo-placeholder" />
               )}
-            </a>
+            </Anchor>
             <div className="flex flex-1 flex-col gap-0.5 px-3 pt-2.5 pb-3">
               <p className="text-[15px] font-bold text-ink tabular-nums">{c.price}</p>
-              <a
+              <Anchor
                 href={c.href}
                 className="line-clamp-2 text-[13.5px] leading-snug font-medium text-ink hover:underline"
               >
                 {c.title}
-              </a>
+              </Anchor>
               <p className="truncate text-[12px] text-text-muted">{c.facts}</p>
               <div className="mt-auto grid grid-cols-2 gap-2 pt-2.5">
-                <a
+                <Anchor
                   href={c.href}
                   className="grid h-9 place-items-center rounded-full border border-border text-[13px] font-semibold text-ink transition-colors hover:border-ink/50"
                 >
                   {t.cardOpen}
-                </a>
-                <a
+                </Anchor>
+                <Anchor
                   href={tourHref(c.href)}
                   className="grid h-9 place-items-center rounded-full bg-ink text-[13px] font-semibold text-surface transition-colors hover:bg-ink-soft"
                 >
                   {t.cardTour}
-                </a>
+                </Anchor>
               </div>
             </div>
           </li>
@@ -851,7 +852,7 @@ function MessageText({ body, t }: { body: string; t: ChatText }) {
     <>
       {linkParts(plainHyphens(body)).map((p, i) =>
         "url" in p ? (
-          <a
+          <Anchor
             key={i}
             href={p.url}
             target={
@@ -863,7 +864,7 @@ function MessageText({ body, t }: { body: string; t: ChatText }) {
             className="font-semibold break-words underline underline-offset-2"
           >
             {/\/viewings\/[^/]+\/?$/.test(p.url) ? t.manageBooking : t.openLink}
-          </a>
+          </Anchor>
         ) : (
           <span key={i}>{p.text}</span>
         ),

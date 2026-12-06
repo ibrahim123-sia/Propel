@@ -1,3 +1,4 @@
+import { Anchor } from "@/components/i18n/anchor";
 import { getSiteMenus } from "@/features/menus/site";
 import type { SiteLink } from "@/features/menus/schema";
 import { getPublicMedia } from "@/features/media/queries";
@@ -59,14 +60,14 @@ export async function SiteFooter() {
             <ul className="flex flex-wrap gap-2" aria-label={site.footer.social}>
               {socials.map((k) => (
                 <li key={k}>
-                  <a
+                  <Anchor
                     href={contact.socials[k]}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex rounded-full border border-surface/20 px-3 py-1 text-[13px] text-surface/85 transition-colors hover:border-surface/50 hover:text-surface"
                   >
                     {socialLabels[k]}
-                  </a>
+                  </Anchor>
                 </li>
               ))}
             </ul>
@@ -82,12 +83,12 @@ export async function SiteFooter() {
                 <div>
                   <dt className="sr-only">{pages.footer.phone}</dt>
                   <dd>
-                    <a
+                    <Anchor
                       href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}
                       className="hover:text-surface"
                     >
                       {contact.phone}
-                    </a>
+                    </Anchor>
                   </dd>
                 </div>
               )}
@@ -95,9 +96,9 @@ export async function SiteFooter() {
                 <div>
                   <dt className="sr-only">{pages.footer.email}</dt>
                   <dd>
-                    <a href={`mailto:${contact.email}`} className="hover:text-surface">
+                    <Anchor href={`mailto:${contact.email}`} className="hover:text-surface">
                       {contact.email}
-                    </a>
+                    </Anchor>
                   </dd>
                 </div>
               )}
@@ -143,9 +144,9 @@ export async function SiteFooter() {
             )}
             {website.footer.legalText && <span>{website.footer.legalText}</span>}
             {legalLinks.map((l) => (
-              <a key={l.href} href={l.href} className="hover:text-surface">
+              <Anchor key={l.href} href={l.href} className="hover:text-surface">
                 {l.label}
-              </a>
+              </Anchor>
             ))}
             <CookieSettingsLink className="underline-offset-4 hover:text-surface hover:underline" />
           </div>
@@ -161,9 +162,9 @@ export async function SiteFooter() {
 /** The white-label "Powered by" line (Settings -> General). */
 function PoweredBy({ text, url }: { text: string; url: string }) {
   return url ? (
-    <a href={url} className="text-surface/70 hover:text-surface" rel="noopener">
+    <Anchor href={url} className="text-surface/70 hover:text-surface" rel="noopener">
       {text}
-    </a>
+    </Anchor>
   ) : (
     <span className="text-surface/70">{text}</span>
   );

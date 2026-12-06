@@ -1,3 +1,4 @@
+import { Anchor } from "@/components/i18n/anchor";
 import {
   BadgeCheckIcon,
   CalculatorIcon,
@@ -148,12 +149,12 @@ async function FeaturedListings({
         heading={s.props.heading}
         action={
           s.props.viewAll?.href ? (
-            <a
+            <Anchor
               href={s.props.viewAll.href}
               className="text-[15px] font-semibold text-ink underline-offset-4 hover:underline"
             >
               {s.props.viewAll.label || t.listings.viewAll}
-            </a>
+            </Anchor>
           ) : null
         }
       />
@@ -196,12 +197,12 @@ async function ProjectsShowcase({
         heading={s.props.heading}
         action={
           s.props.viewAll?.href ? (
-            <a
+            <Anchor
               href={s.props.viewAll.href}
               className="text-[15px] font-semibold underline-offset-4 hover:underline"
             >
               {s.props.viewAll.label || t.listings.viewAll}
-            </a>
+            </Anchor>
           ) : null
         }
       />
@@ -251,12 +252,12 @@ async function AreasGrid({
               )}
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/85 to-transparent p-4 pt-16 text-surface">
                 <h3 className="text-h3 text-surface">
-                  <a
+                  <Anchor
                     href={`/buy/${a.slug}`}
                     className="after:absolute after:inset-0 after:content-['']"
                   >
                     {a.name}
-                  </a>
+                  </Anchor>
                 </h3>
                 <p className="mt-1 flex items-center gap-1 text-[13px] text-surface/85">
                   <MapPinIcon className="size-3.5" aria-hidden />
