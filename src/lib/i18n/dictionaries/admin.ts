@@ -29,6 +29,7 @@ export const admin = {
     pois: "Places (POIs)",
     developers: "Developers",
     paymentPlans: "Payment plans",
+    feeds: "Listing feeds",
     agents: "Agents",
     settings: "Settings",
     system: "System",

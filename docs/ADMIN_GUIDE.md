@@ -32,6 +32,16 @@ shows who is in one; each step is on the lead's timeline.
 - **Projects** (off-plan): units, payment plans, developers.
 - **Website**: pages (page builder), blog, area guides, testimonials, FAQs, menus, SEO and
   redirects. Changes go live when you save or publish.
+- **Other languages**: turn them on in Settings -> General -> Website languages (Arabic and
+  Urdu read right to left; each language lives at /ar/..., /ur/...). The site's buttons and
+  labels are translated already; translate your listings, posts, guides, FAQs, menus and
+  pages in Website -> Translations ("Translate with AI" drafts, you check and save). Anything
+  not translated shows in English.
+- **Listing feeds** (Setup -> Listing feeds): import from Property Finder or Bayut, or any
+  XML, JSON or CSV export with a field mapping. Do a dry run first: it lists what would be
+  created, updated or skipped and why. Feeds with an address sync every day; listings that
+  leave the feed go off-market (never deleted). The same page gives the export addresses
+  portals pull your live listings from.
 
 ## Settings, once
 

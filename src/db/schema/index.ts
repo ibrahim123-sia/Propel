@@ -6,6 +6,7 @@ export * from "./master-data";
 export * from "./seo";
 export * from "./payment-plans";
 export * from "./projects";
+export * from "./feeds";
 export * from "./properties";
 export * from "./saved-views";
 export * from "./cms";

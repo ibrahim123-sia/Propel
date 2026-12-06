@@ -26,6 +26,7 @@ import {
   tsvector,
 } from "./_common";
 import { badges, facilities, locations, pois, propertyTypes } from "./master-data";
+import { listingFeeds } from "./feeds";
 import { media } from "./media";
 import { paymentPlans } from "./payment-plans";
 import { agents } from "./people";
@@ -44,7 +45,7 @@ export const propertyStatuses = [
 ] as const;
 export const propertyCompletions = ["ready", "off_plan"] as const;
 export const pricePeriods = ["year", "month"] as const;
-export const propertySources = ["manual", "import", "ai_draft"] as const;
+export const propertySources = ["manual", "import", "ai_draft", "feed"] as const;
 
 export type PropertyStatus = (typeof propertyStatuses)[number];
 
@@ -137,6 +138,9 @@ export const properties = pgTable(
     viewsCount: integer().notNull().default(0),
     inquiriesCount: integer().notNull().default(0),
     source: text({ enum: propertySources }).notNull().default("manual"),
+    /** The listing feed it came from (Phase 6) and the feed's own reference for it. */
+    feedId: uuid().references(() => listingFeeds.id, { onDelete: "set null" }),
+    externalRef: text(),
     /** Location names and other words to find the listing by; kept up to date on save. */
     searchText: text(),
     searchVector: tsvector().generatedAlwaysAs(
@@ -148,6 +152,9 @@ export const properties = pgTable(
   (t) => [
     uniqueIndex("properties_reference_unique").on(t.agencyId, t.reference),
     uniqueIndex("properties_slug_unique").on(t.agencyId, t.slug),
+    uniqueIndex("properties_feed_ref_unique")
+      .on(t.agencyId, t.feedId, t.externalRef)
+      .where(sql`${t.feedId} is not null`),
     index("properties_point_gist").using("gist", t.point),
     index("properties_point_geog_gist").using("gist", sql`(${t.point}::geography)`),
     index("properties_search_gin").using("gin", t.searchVector),

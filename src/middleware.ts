@@ -38,7 +38,17 @@ const onWorkers = () =>
 const PUBLIC_ADMIN_PATHS = ["/admin/two-factor"];
 
 /** Top-level folders that are not site pages (route handlers and files): never rewritten. */
-const NOT_SITE = new Set(["admin", "api", "go", "sitemaps", "media", "og", "_next", ".well-known"]);
+const NOT_SITE = new Set([
+  "admin",
+  "api",
+  "go",
+  "sitemaps",
+  "media",
+  "og",
+  "_next",
+  ".well-known",
+  "feeds",
+]);
 /** Files served from public/ or by app routes at the top level (never rewritten). */
 const TOP_FILES = new Set([
   "/favicon.ico",

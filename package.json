@@ -65,6 +65,7 @@
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
     "drizzle-orm": "0.45.4",
+    "fast-xml-parser": "^5.12.1",
     "heic-to": "1.6.7",
     "lucide-react": "1.70.0",
     "maplibre-gl": "6.16.0",

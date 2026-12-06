@@ -18,6 +18,7 @@ import {
   MessageSquareQuoteIcon,
   NewspaperIcon,
   PercentIcon,
+  RssIcon,
   SearchIcon,
   SettingsIcon,
   ShapesIcon,
@@ -106,6 +107,7 @@ export const adminNav: AdminNavGroup[] = [
         enabled: true,
       },
       { key: "agents", href: "/admin/setup/agents", icon: UserRoundIcon, enabled: true },
+      { key: "feeds", href: "/admin/setup/feeds", icon: RssIcon, enabled: true },
     ],
   },
   {

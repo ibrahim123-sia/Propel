@@ -67,6 +67,7 @@ export const reservedSlugs: ReadonlySet<string> = new Set([
   // Added with later routes.
   "alerts",
   "demo",
+  "feeds",
   "go",
   "lists",
   "newsletter",

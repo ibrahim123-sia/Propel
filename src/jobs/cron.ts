@@ -20,6 +20,7 @@ import { queueWeeklyReport } from "@/features/reports/weekly";
 import { remindExchangeRates } from "@/features/system/alerts";
 import { runRetention } from "@/features/system/retention";
 import { enqueue } from "./enqueue";
+import { runScheduledFeeds } from "@/features/feeds/schedule";
 import { runFollowups } from "@/features/leads/followups";
 import { loadSettings } from "@/features/settings/queries";
 import type { ModuleKey } from "@/features/modules/registry";
@@ -152,6 +153,13 @@ export const cronTasks: CronTask[] = [
     schedule: "Mondays at 06:00",
     due: (t) => t.weekday === 1 && at(6)(t),
     run: async () => whenModuleOn("accounts", (db) => runAlertDigest(db, "weekly")),
+  },
+  // Phase 6: listing feeds with an address, once a day (Setup -> Listing feeds).
+  {
+    name: "feeds.sync",
+    schedule: "daily at 04:00",
+    due: at(4),
+    run: async () => runScheduledFeeds(await getDb()),
   },
   // Just after midnight: featured dates end, automatic badges start and end (05 §3).
   {

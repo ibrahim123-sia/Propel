@@ -17,6 +17,17 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
 
 ### Added
 
+- Multilingual website (Phase 3.4): addresses per language (/ar/..., English unprefixed),
+  Settings -> General -> Website languages, every site text in Arabic, a language switcher,
+  hreflang in the sitemaps, right-to-left layout with an Arabic font for Arabic and Urdu.
+  Website -> Translations for listings, posts, area guides, FAQs, menus and pages, with
+  "Translate with AI" drafts. Migration 0024 (content_translations).
+- Listing feeds (Phase 6): Setup -> Listing feeds imports from Property Finder XML, Bayut XML
+  or any XML / JSON / CSV export with a field mapping, from an address (daily sync and "Sync
+  now") or an uploaded file; matched by the feed's reference, dry run with reasons, a log per
+  sync, listings that leave the feed go off-market. Export feeds at
+  /feeds/property-finder.xml and /feeds/bayut.xml (permit numbers from Settings -> Market).
+  Migration 0025 (listing_feeds, listing_feed_runs, properties.feed_id/external_ref).
 - Staff roles (Settings -> Admin users): owner (everything), manager (all but security,
   integrations and admin users), agent (their own leads, contacts, conversations and viewings,
   all listings, their own listings editable when allowed) and marketing (website, campaigns,

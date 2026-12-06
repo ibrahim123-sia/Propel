@@ -79,7 +79,7 @@ export async function loadImportContext(db: DbOrTx): Promise<ImportContext> {
 export async function createImportedDraft(
   tx: Tx,
   draft: ImportDraft,
-  meta: { actor: AuditActor; userId: string; line: number },
+  meta: { actor: AuditActor; userId: string | null; line: number },
 ): Promise<{ id: string; reference: string; photos: number }> {
   const reference = await nextPropertyReference(tx);
   const [row] = await tx
