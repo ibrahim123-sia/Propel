@@ -142,6 +142,21 @@ function reply(ctx: MockContext): MockReply | null {
   }
   if (system.includes("You draft blog posts"))
     return { text: JSON.stringify(blog(String(tagged(ctx, "brief") ?? ""))) };
+  if (system.startsWith("Translate the website texts")) {
+    // The test provider marks each text with the language, keeping HTML and lines intact.
+    const language = /into ([^.\s]+)\./.exec(system)?.[1] ?? "?";
+    const source = (tagged(ctx, "source") ?? {}) as Record<string, string>;
+    const mark = (v: string) =>
+      v
+        .split("\n")
+        .map((line) => line.replace(/(^|>)([^<>]*\S[^<>]*)(?=<|$)/g, `$1[${language}] $2`))
+        .join("\n");
+    return {
+      text: JSON.stringify({
+        translations: Object.fromEntries(Object.entries(source).map(([k, v]) => [k, mark(v)])),
+      }),
+    };
+  }
   if (system.startsWith("Turn the pasted text"))
     return { text: JSON.stringify(listing(String(tagged(ctx, "text") ?? ""))) };
   return null;

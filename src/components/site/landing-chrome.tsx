@@ -5,16 +5,18 @@ import { legalPageLinks } from "@/features/cms/page-public";
 import { getPublicMedia } from "@/features/media/queries";
 import { getSettings } from "@/features/settings/queries";
 import { currentYear } from "@/features/site/time";
-import { format, site } from "@/lib/i18n";
-import { cms } from "@/lib/i18n/dictionaries/cms";
+import { format } from "@/lib/i18n";
+
 import { CookieBanner, CookieSettingsLink } from "./cookie-banner";
 import { Logo } from "./logo";
+import { texts } from "@/lib/i18n/server";
 
 /**
  * The landing template (08 §1): for ad campaigns. Logo and phone at the top, no menus, and
  * only the legal line at the bottom, so visitors stay with the offer.
  */
 export async function LandingChrome({ children }: { children: ReactNode }) {
+  const { site, cms } = await texts();
   const [general, contact, legal, year, links] = await Promise.all([
     getSettings("general"),
     getSettings("contact"),

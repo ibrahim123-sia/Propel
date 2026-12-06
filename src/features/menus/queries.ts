@@ -1,4 +1,5 @@
 import "server-only";
+import { withMenuLabels } from "@/features/translations/registry";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import type { DbOrTx } from "@/db/client";
 import { offModuleFor, type Modules } from "@/features/modules/registry";
@@ -217,8 +218,15 @@ export function withoutOffModules(links: SiteLink[], on: Modules): SiteLink[] {
 }
 
 /** All menus as the site shows them (uncached; the site reads `getSiteMenus`). */
-export async function buildSiteMenus(db: DbOrTx): Promise<SiteMenus> {
-  const all = await loadMenus(db);
+export async function buildSiteMenus(
+  db: DbOrTx,
+  /** Translated link labels by item id (Website -> Translations), for another language. */
+  labels: Record<string, string> = {},
+): Promise<SiteMenus> {
+  const loaded = await loadMenus(db);
+  const all = Object.fromEntries(
+    Object.entries(loaded).map(([k, m]) => [k, { ...m, items: withMenuLabels(m.items, labels) }]),
+  ) as typeof loaded;
   const on = await loadSettings("modules", db);
   const targets = Object.values(all).flatMap((m) => m.items.flatMap((i) => [i, ...i.children]));
   const resolved = await resolveTargets(db, targets);

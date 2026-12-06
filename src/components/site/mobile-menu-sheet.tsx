@@ -3,8 +3,9 @@
 import type { ReactNode, RefObject } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { SiteLink } from "@/features/menus/schema";
-import { site } from "@/lib/i18n";
+
 import { MenuLink } from "./menu-link";
+import { useTexts } from "@/components/i18n/texts";
 
 /** The phone menu's sheet; `MobileMenu` loads it the first time the menu opens. */
 export function MobileMenuSheet({
@@ -25,6 +26,7 @@ export function MobileMenuSheet({
   button?: { label: string; href: string } | null;
   extras?: ReactNode;
 }) {
+  const { site } = useTexts();
   const close = () => onOpenChange(false);
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>

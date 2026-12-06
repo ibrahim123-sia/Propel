@@ -1,4 +1,7 @@
 import { redirect } from "next/navigation";
+import { listingTitles } from "@/features/translations/queries";
+import { localePath } from "@/lib/i18n/locales";
+import { currentLocale } from "@/lib/i18n/server";
 import { SaveSearchButton } from "@/components/site/account/save-search-button";
 import { Breadcrumb, type Crumb } from "@/components/site/breadcrumb";
 import { FaqList } from "@/components/site/content/faq-list";
@@ -24,11 +27,11 @@ import {
 import { parseSearch, searchHref, searchQuery, type SearchFilters } from "@/features/search/params";
 import { searchListings } from "@/features/search/query";
 import { format } from "@/lib/i18n";
-import { content as c } from "@/lib/i18n/dictionaries/content";
-import { search as t } from "@/lib/i18n/dictionaries/search";
+
 import { FilterBar } from "./filter-bar";
 import { TypeLandingLinks } from "./type-landing-links";
 import { SearchLayout } from "./search-layout";
+import { texts } from "@/lib/i18n/server";
 
 export type SearchPreset = Partial<Pick<SearchFilters, "purpose" | "completion" | "loc" | "type">>;
 type Params = Record<string, string | string[] | undefined>;
@@ -64,10 +67,11 @@ async function SearchContent({
   searchParams: Promise<Params>;
   landing: LandingInfo | null;
 }) {
+  const { search: t, content: c } = await texts();
   const f = parseSearch(await searchParams, preset);
   if (f.ref) {
     const slug = await liveListingSlugByRef(f.ref);
-    if (slug) redirect(`/property/${slug}`);
+    if (slug) redirect(localePath(await currentLocale(), `/property/${slug}`));
   }
   const [result, labels, options, market, integrations, visitor] = await Promise.all([
     searchListings(f),
@@ -85,6 +89,8 @@ async function SearchContent({
     rates: visitor.rates,
     areaUnit: market.areaUnit,
     distanceUnit: market.distanceUnit,
+    locale: await currentLocale(),
+    titles: await listingTitles(),
   };
   const root =
     f.completion === "off_plan" && f.purpose === "sale"
@@ -217,7 +223,8 @@ async function SearchContent({
   );
 }
 
-function Pagination({ f, page, pages }: { f: SearchFilters; page: number; pages: number }) {
+async function Pagination({ f, page, pages }: { f: SearchFilters; page: number; pages: number }) {
+  const { search: t } = await texts();
   if (pages <= 1) return null;
   const window = new Set([1, pages, page - 1, page, page + 1].filter((p) => p >= 1 && p <= pages));
   const list = [...window].sort((a, b) => a - b);
@@ -284,6 +291,7 @@ async function NoResults({
   labels: Awaited<ReturnType<typeof searchLabels>>;
   units: Parameters<typeof searchChips>[2];
 }) {
+  const { search: t } = await texts();
   const [relax, nearby] = await Promise.all([relaxSuggestions(f, labels, units), siblingAreas(f)]);
   const cleared = searchHref(clearedSearch(f, labels, units));
   return (

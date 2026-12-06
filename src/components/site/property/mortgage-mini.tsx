@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { ArrowRightIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { monthlyPayment } from "@/features/tools/math";
 import { displayPrice, type Rates } from "@/lib/currency-display";
 import { format } from "@/lib/i18n";
-import { property as t } from "@/lib/i18n/dictionaries/property";
+import { useTexts } from "@/components/i18n/texts";
 
 function Field({
   label,
@@ -69,6 +69,7 @@ export function MortgageMini({
   rates: Rates;
   defaults: { downPaymentPct: number; interestRatePct: number; years: number };
 }) {
+  const { property: t } = useTexts();
   const [down, setDown] = useState(defaults.downPaymentPct);
   const [rate, setRate] = useState(defaults.interestRatePct);
   const [years, setYears] = useState(defaults.years);

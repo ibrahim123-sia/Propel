@@ -15,3 +15,4 @@ export * from "./customer";
 export * from "./reports";
 export * from "./stats";
 export * from "./ai";
+export * from "./translations";

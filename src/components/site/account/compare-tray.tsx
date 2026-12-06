@@ -5,16 +5,18 @@ import { ColumnsIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { saveCurrentSearch, setHomeSaved } from "@/features/account/actions";
 import { format } from "@/lib/i18n";
-import { account } from "@/lib/i18n/dictionaries/account";
+
 import { notify } from "../site-toaster";
 import { patchMe, useMe } from "./me";
 import { takePending } from "./pending";
+import { useTexts } from "@/components/i18n/texts";
 
 /**
  * The compare tray (a small bar while homes are picked to compare), and the finishing of a
  * save a guest started before signing in (12 §1). On every site page.
  */
 function CompareTrayInner() {
+  const { account } = useTexts();
   const me = useMe();
   const ran = useRef(false);
 

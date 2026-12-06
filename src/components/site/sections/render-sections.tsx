@@ -6,7 +6,7 @@ import {
   TrendingUpIcon,
   type LucideIcon,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { Fragment, Suspense, type ReactNode } from "react";
 import { ListingCard } from "@/components/site/listings/listing-card";
 import { MediaImage } from "@/components/site/media-image";
@@ -20,7 +20,8 @@ import type { Section, SiteTool } from "@/features/cms/sections";
 import { getSettings } from "@/features/settings/queries";
 import { ChatPromptChips } from "@/components/site/chat/chat-controls";
 import { Icon } from "@/lib/icons";
-import { sectionsText as t } from "@/lib/i18n/dictionaries/home";
+import { format } from "@/lib/i18n";
+
 import { renderRichText } from "@/lib/rich-text";
 import { HeroSearchCard } from "./hero-search-card";
 import {
@@ -50,6 +51,7 @@ import {
 
 export type { SectionContext } from "./section-parts";
 import { SectionHeading, SectionShell } from "./section-shell";
+import { texts } from "@/lib/i18n/server";
 
 async function HeroSearch({
   s,
@@ -136,6 +138,7 @@ async function FeaturedListings({
   s: Extract<Section, { type: "featured_listings" }>;
   ctx: SectionContext;
 }) {
+  const { sectionsText: t } = await texts();
   const [cards, cardCtx] = await Promise.all([featuredListingCards(s.props), withCurrency(ctx)]);
   if (cards.length === 0) return null;
   return (
@@ -182,6 +185,7 @@ async function ProjectsShowcase({
   s: Extract<Section, { type: "projects_showcase" }>;
   ctx: SectionContext;
 }) {
+  const { sectionsText: t } = await texts();
   const [items, cardCtx] = await Promise.all([showcaseProjectCards(s.props), withCurrency(ctx)]);
   if (items.length === 0) return null;
   const style = s.props.dark ? { ...s.style, background: "ink" as const } : s.style;
@@ -223,6 +227,7 @@ async function AreasGrid({
   s: Extract<Section, { type: "areas_grid" }>;
   ctx: SectionContext;
 }) {
+  const { sectionsText: t } = await texts();
   void ctx;
   const areas = await areaCards(s.props);
   if (areas.length === 0) return null;
@@ -258,8 +263,8 @@ async function AreasGrid({
                   {a.forSale + a.forRent === 0
                     ? t.areas.noHomes
                     : [
-                        a.forSale ? t.areas.forSale(a.forSale) : "",
-                        a.forRent ? t.areas.toRent(a.forRent) : "",
+                        a.forSale ? format(t.areas.forSale, { n: a.forSale }) : "",
+                        a.forRent ? format(t.areas.toRent, { n: a.forRent }) : "",
                       ]
                         .filter(Boolean)
                         .join(" · ")}
@@ -352,7 +357,8 @@ const toolLinks: Record<SiteTool, { href: string; icon: LucideIcon }> = {
 };
 
 /** 06 §3 item 7: cards for the agency's tools. */
-function Tools({ s }: { s: Extract<Section, { type: "tools" }> }) {
+async function Tools({ s }: { s: Extract<Section, { type: "tools" }> }) {
+  const { sectionsText: t } = await texts();
   return (
     <SectionShell style={s.style} label={s.props.heading || t.tools.label}>
       <SectionHeading eyebrow={s.props.eyebrow} heading={s.props.heading} />
@@ -383,6 +389,7 @@ function Tools({ s }: { s: Extract<Section, { type: "tools" }> }) {
  * example of a conversation. Hidden while the website chat is off (there is nothing to open).
  */
 async function AiTeaser({ s }: { s: Extract<Section, { type: "ai_teaser" }> }) {
+  const { sectionsText: t } = await texts();
   const ai = await getSettings("ai");
   if (!ai.webChat.enabled) return null;
   const first = s.props.prompts[0];

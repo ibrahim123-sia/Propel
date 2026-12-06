@@ -1,14 +1,15 @@
 "use client";
 
 import { ChevronDownIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/i18n/navigation";
 import { useId, useState, useTransition } from "react";
 import { notify } from "./site-toaster";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { setCurrency } from "@/features/site/currency-actions";
-import { pages } from "@/lib/i18n";
+
 import { useLoadOnDemand } from "@/lib/use-load-on-demand";
+import { useTexts } from "@/components/i18n/texts";
 
 // The dropdown (Radix menu and positioning) loads on the first click, not with every page.
 const loadDropdown = () => import("./currency-dropdown").then((m) => m.CurrencyDropdown);
@@ -28,6 +29,7 @@ export function CurrencySwitcher({
   options: CurrencyOption[];
   variant?: "menu" | "list";
 }) {
+  const { pages } = useTexts();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [chosen, setChosen] = useState(current);

@@ -15,8 +15,9 @@ import {
 } from "@/components/ui/dialog";
 import { sendComparison } from "@/features/compare/actions";
 import { format } from "@/lib/i18n";
-import { compare as t } from "@/lib/i18n/dictionaries/compare";
+
 import { notify } from "../site-toaster";
+import { useTexts } from "@/components/i18n/texts";
 
 /**
  * Share link and "Send to my email" (11 §3). The link carries the ids, so anyone who opens it
@@ -31,6 +32,7 @@ export function CompareShare({
   url: string;
   accountEmail: string | null;
 }) {
+  const { compare: t } = useTexts();
   const linkId = useId();
   const honeypotId = useId();
   const [open, setOpen] = useState(false);

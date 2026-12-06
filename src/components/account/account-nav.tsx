@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/components/i18n/link";
+import { usePathname } from "@/components/i18n/navigation";
 import { cn } from "cn";
-import { account } from "@/lib/i18n";
+import { useTexts } from "@/components/i18n/texts";
+import type { Texts } from "@/lib/i18n/texts";
 
-const items: Array<{ key: keyof typeof account.nav; href: string }> = [
+const items: Array<{ key: keyof Texts["account"]["nav"]; href: string }> = [
   { key: "overview", href: "/account" },
   { key: "saved", href: "/account/saved" },
   { key: "searches", href: "/account/searches" },
@@ -19,7 +20,8 @@ const items: Array<{ key: keyof typeof account.nav; href: string }> = [
 ];
 
 /** Left menu on desktop, scrollable tabs on phone (12-customer-area.md). */
-export function AccountNav({ enabled }: { enabled: Array<keyof typeof account.nav> }) {
+export function AccountNav({ enabled }: { enabled: Array<keyof Texts["account"]["nav"]> }) {
+  const { account } = useTexts();
   const pathname = usePathname();
   const visible = items.filter((i) => enabled.includes(i.key));
   return (

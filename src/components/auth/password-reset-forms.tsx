@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -16,15 +16,16 @@ import {
   type ForgotPasswordValues,
   type ResetPasswordValues,
 } from "@/lib/auth/schemas";
-import { format, site } from "@/lib/i18n";
+import { format } from "@/lib/i18n";
 import { useHydrated } from "@/lib/use-hydrated";
 import { FormAlert } from "./auth-card";
 import { PasswordMeter } from "./password-meter";
 import { TextField } from "./text-field";
-
-const t = site.auth;
+import { useTexts } from "@/components/i18n/texts";
 
 export function ForgotPasswordForm() {
+  const { site } = useTexts();
+  const t = site.auth;
   const hydrated = useHydrated();
   const [captcha, setCaptcha] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -71,6 +72,8 @@ export function ForgotPasswordForm() {
 }
 
 export function ResetPasswordForm() {
+  const { site } = useTexts();
+  const t = site.auth;
   const hydrated = useHydrated();
   const params = useSearchParams();
   const token = params.get("token");

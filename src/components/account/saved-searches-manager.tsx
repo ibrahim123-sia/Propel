@@ -1,17 +1,17 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/i18n/navigation";
 import { notify } from "@/components/site/site-toaster";
 import { Button } from "@/components/ui/button";
 import { editSavedSearch, removeSavedSearch } from "@/features/account/actions";
 import type { SavedSearchView } from "@/features/account/queries";
 import { format } from "@/lib/i18n";
-import { account } from "@/lib/i18n/dictionaries/account";
-
-const t = account.searchesPage;
+import { useTexts } from "@/components/i18n/texts";
 
 /** A small outline of a drawn area. */
 function AreaThumb({ ring }: { ring: Array<[number, number]> }) {
+  const { account } = useTexts();
+  const t = account.searchesPage;
   const xs = ring.map((p) => p[0]);
   const ys = ring.map((p) => p[1]);
   const [minX, maxX, minY, maxY] = [
@@ -41,6 +41,8 @@ function AreaThumb({ ring }: { ring: Array<[number, number]> }) {
 
 /** Saved searches (12 §2): name, filters, area, alert frequency, new matches; edit, delete. */
 export function SavedSearchesManager({ searches }: { searches: SavedSearchView[] }) {
+  const { account } = useTexts();
+  const t = account.searchesPage;
   const router = useRouter();
   if (searches.length === 0) return <p className="text-text-muted">{t.empty}</p>;
   return (

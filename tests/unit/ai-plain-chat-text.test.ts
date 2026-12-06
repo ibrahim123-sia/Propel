@@ -9,7 +9,7 @@ describe("assistant answers in the chat", () => {
         "Here’s what the four matches look like:\n\n- **HD‑1396 – Marina Gate** – ready, AED 2,450,000\n- **HD‑1456** – ready\n\n\n## Next\nWhen would you like to move in?",
       ),
     ).toBe(
-      "Here’s what the four matches look like:\n\n• HD‑1396 – Marina Gate – ready, AED 2,450,000\n• HD‑1456 – ready\n\nNext\nWhen would you like to move in?",
+      "Here’s what the four matches look like:\n\n• HD-1396 – Marina Gate – ready, AED 2,450,000\n• HD-1456 – ready\n\nNext\nWhen would you like to move in?",
     );
   });
 

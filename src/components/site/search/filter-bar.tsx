@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/i18n/navigation";
 import { useId, useTransition } from "react";
 import { cn } from "cn";
 import { compactMoney, pluralType, searchChips, type SearchLabels } from "@/features/search/labels";
@@ -13,7 +13,7 @@ import {
 } from "@/features/search/params";
 import type { Rates } from "@/lib/currency-display";
 import { format } from "@/lib/i18n";
-import { search as t } from "@/lib/i18n/dictionaries/search";
+
 import type { CurrencyFormat } from "@/lib/money";
 import { areaUnitLabels, type AreaUnit } from "@/lib/units";
 import {
@@ -26,6 +26,7 @@ import {
   type FilterContext,
 } from "./filter-controls";
 import { LocationSearch } from "./location-search";
+import { useTexts } from "@/components/i18n/texts";
 
 /**
  * Search filter bar (06 §4.1-4.2): purpose tabs, location autocomplete, type / price / beds
@@ -48,6 +49,7 @@ export function FilterBar({
   areaUnit: AreaUnit;
   total: number;
 }) {
+  const { search: t } = useTexts();
   const router = useRouter();
   const [pending, start] = useTransition();
   const sortId = useId();

@@ -1,15 +1,17 @@
 "use client";
 
 import { XIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/i18n/navigation";
 import { useTransition } from "react";
 import { toggleCompareHome } from "@/features/account/actions";
-import { compare as t } from "@/lib/i18n/dictionaries/compare";
+
 import { patchMe } from "../account/me";
 import { notify } from "../site-toaster";
+import { useTexts } from "@/components/i18n/texts";
 
 /** Takes a home off the visitor's own comparison and redraws the table. */
 export function RemoveFromCompare({ id, label }: { id: string; label: string }) {
+  const { compare: t } = useTexts();
   const router = useRouter();
   const [pending, start] = useTransition();
   return (

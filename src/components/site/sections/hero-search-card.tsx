@@ -6,8 +6,9 @@ import { useId, useState } from "react";
 import { cn } from "cn";
 import { LocationSearch } from "@/components/site/search/location-search";
 import { parseSearch, searchHref } from "@/features/search/params";
-import { sectionsText as t } from "@/lib/i18n/dictionaries/home";
+
 import { compactAmount } from "@/lib/currency-display";
+import { useTexts } from "@/components/i18n/texts";
 
 type Tab = "buy" | "rent" | "off_plan";
 
@@ -31,6 +32,7 @@ export function HeroSearchCard({
   budgets: { sale: number[]; rent: number[] };
   currency: { code: string; decimals: number };
 }) {
+  const { sectionsText: t } = useTexts();
   const id = useId();
   // Rentals and off-plan can be switched off (Settings -> Modules).
   const rentals = useModuleOn("rentals");

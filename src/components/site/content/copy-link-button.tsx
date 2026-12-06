@@ -1,9 +1,10 @@
 "use client";
 
 import { toast } from "sonner";
-import { content } from "@/lib/i18n/dictionaries/content";
+import { useTexts } from "@/components/i18n/texts";
 
 export function CopyLinkButton({ url, className }: { url: string; className?: string }) {
+  const { content } = useTexts();
   const t = content.insights;
   return (
     <button

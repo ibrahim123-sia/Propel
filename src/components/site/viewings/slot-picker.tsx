@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { format } from "@/lib/i18n";
-import { viewings as t } from "@/lib/i18n/dictionaries/viewings";
+import { useTexts } from "@/components/i18n/texts";
 
 type SlotData = { timeZone: string; slots: string[] };
 
@@ -58,6 +58,7 @@ export function SlotPicker({
   reloadKey?: number;
   error?: string;
 }) {
+  const { viewings: t } = useTexts();
   const id = useId();
   const [data, setData] = useState<SlotData | null>(null);
   const [failed, setFailed] = useState(false);

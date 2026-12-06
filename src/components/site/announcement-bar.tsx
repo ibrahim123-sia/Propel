@@ -1,9 +1,10 @@
 import { ArrowRightIcon } from "lucide-react";
 import { getAnnouncement } from "@/features/website/site";
-import { site } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
 /** Optional bar above the header (08 §2), from Website -> Menus -> Announcement bar. */
 export async function AnnouncementBar() {
+  const { site } = await texts();
   const a = await getAnnouncement();
   if (!a) return null;
   return (

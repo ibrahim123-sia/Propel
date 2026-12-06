@@ -1,4 +1,6 @@
 import type { CardContext } from "@/components/site/listings/listing-card";
+import { listingTitles } from "@/features/translations/queries";
+import { currentLocale } from "@/lib/i18n/server";
 import { visitorCurrency } from "@/features/site/currency";
 
 /**
@@ -18,6 +20,8 @@ export async function withCurrency(ctx: SectionContext): Promise<CardContext> {
     distanceUnit: ctx.distanceUnit,
     visitorCurrency: code,
     rates,
+    locale: await currentLocale(),
+    titles: await listingTitles(),
   };
 }
 

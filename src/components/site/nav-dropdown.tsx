@@ -4,14 +4,16 @@ import { ChevronDownIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "cn";
 import type { SiteLink } from "@/features/menus/schema";
-import { format, site } from "@/lib/i18n";
+import { format } from "@/lib/i18n";
 import { MenuLink } from "./menu-link";
+import { useTexts } from "@/components/i18n/texts";
 
 /**
  * Header link with dropdown links (08 §2, disclosure pattern): the label stays a link, the
  * chevron button opens the list. Opens on hover too; Escape or leaving closes it.
  */
 export function NavDropdown({ link }: { link: SiteLink }) {
+  const { site } = useTexts();
   const [open, setOpen] = useState(false);
   const id = useId();
   const root = useRef<HTMLLIElement>(null);

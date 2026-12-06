@@ -485,3 +485,16 @@
 .section-dark .bg-surface:not([class*="text-"]) {
   color: var(--color-text);
 }
+
+/* Website pages in Arabic or Urdu (Phase 3.4): the Arabic face first for every text style,
+   the brand fonts after it for Latin words and numbers. Letter spacing breaks joined
+   Arabic letters, so it is off. */
+html:lang(ar),
+html:lang(ur) {
+  --font-body: var(--font-noto-arabic), var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-noto-arabic), var(--font-manrope), ui-sans-serif, system-ui, serif;
+}
+html:lang(ar) *,
+html:lang(ur) * {
+  letter-spacing: normal !important;
+}

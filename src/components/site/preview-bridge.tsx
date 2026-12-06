@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/i18n/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 /** Messages between the page builder (parent window) and its preview (this frame). */

@@ -1,8 +1,9 @@
 "use client";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { site } from "@/lib/i18n";
+
 import { useLoadOnDemand } from "@/lib/use-load-on-demand";
+import { useTexts } from "@/components/i18n/texts";
 
 // The menu (Radix menu and positioning) and the auth client load on the first click.
 const loadDropdown = () => import("./account-dropdown").then((m) => m.AccountDropdown);
@@ -25,6 +26,7 @@ export function AccountMenuClient({
   email: string;
   isAdmin: boolean;
 }) {
+  const { site } = useTexts();
   const [Dropdown, loadMenu] = useLoadOnDemand(loadDropdown);
   const trigger = (
     <button

@@ -19,9 +19,10 @@ import type { SearchOptions } from "@/features/search/page-data";
 import { commuteMinutes, searchQuery, type SearchFilters } from "@/features/search/params";
 import { displayPrice, type Rates } from "@/lib/currency-display";
 import { format } from "@/lib/i18n";
-import { search as t } from "@/lib/i18n/dictionaries/search";
+import type { SearchDictionary } from "@/lib/i18n/dictionaries/search";
 import type { CurrencyFormat } from "@/lib/money";
 import { areaUnitLabels, type AreaUnit } from "@/lib/units";
+import { useTexts } from "@/components/i18n/texts";
 
 export type FilterContext = {
   options: SearchOptions;
@@ -94,6 +95,7 @@ export function PriceFields({
   set: (patch: Partial<SearchFilters>) => void;
   ctx: FilterContext;
 }) {
+  const { search: t } = useTexts();
   return (
     <div className="flex gap-3">
       <NumberBox
@@ -123,6 +125,7 @@ export function BedsField({
   f: SearchFilters;
   set: (patch: Partial<SearchFilters>) => void;
 }) {
+  const { search: t } = useTexts();
   return (
     <fieldset>
       <legend className="mb-2 text-[12.5px] font-semibold text-ink">{t.filters.beds}</legend>
@@ -162,6 +165,7 @@ function BathsField({
   f: SearchFilters;
   set: (patch: Partial<SearchFilters>) => void;
 }) {
+  const { search: t } = useTexts();
   return (
     <fieldset>
       <legend className="mb-2 text-[12.5px] font-semibold text-ink">{t.filters.baths}</legend>
@@ -199,6 +203,7 @@ export function TypesField({
   set: (patch: Partial<SearchFilters>) => void;
   ctx: FilterContext;
 }) {
+  const { search: t } = useTexts();
   return (
     <fieldset>
       <legend className="mb-2 text-[12.5px] font-semibold text-ink">{t.filters.type}</legend>
@@ -261,7 +266,10 @@ function Choice<T extends string | number | null>({
   );
 }
 
-function handoverOptions(year: number): Array<{ value: string | null; label: string }> {
+function handoverOptions(
+  year: number,
+  t: SearchDictionary,
+): Array<{ value: string | null; label: string }> {
   const out: Array<{ value: string | null; label: string }> = [
     { value: null, label: t.filters.anyHandover },
   ];
@@ -283,6 +291,7 @@ function CommuteField({
   onChange: (commute: SearchFilters["commute"]) => void;
   places: FilterContext["options"]["places"];
 }) {
+  const { search: t } = useTexts();
   const placeId = useId();
   const types = [...new Set(places.map((p) => p.typeName))];
   const c = t.commute;
@@ -359,6 +368,7 @@ export function AllFilters({
   set: (patch: Partial<SearchFilters>) => void;
   ctx: FilterContext;
 }) {
+  const { search: t } = useTexts();
   const unit = areaUnitLabels[ctx.areaUnit];
   const keywordId = useId();
   const offPlan = f.completion === "off_plan";
@@ -524,7 +534,7 @@ export function AllFilters({
             label={t.filters.handover}
             value={f.handover}
             onChange={(handover) => set({ handover })}
-            options={handoverOptions(ctx.options.year)}
+            options={handoverOptions(ctx.options.year, t)}
           />
           <Choice
             label={t.filters.plan}
@@ -600,7 +610,7 @@ export function useDraftCount(draft: SearchFilters, enabled: boolean): number | 
   return enabled ? count : null;
 }
 
-export function showLabel(count: number | null): string {
+export function showLabel(count: number | null, t: SearchDictionary): string {
   if (count === null) return t.filters.counting;
   if (count === 0) return t.filters.showNone;
   if (count === 1) return t.filters.showOne;
@@ -621,6 +631,7 @@ export function FilterSheet({
   trigger: (props: { onClick: () => void; activeCount: number }) => ReactNode;
   activeCount: number;
 }) {
+  const { search: t } = useTexts();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(filters);
   const count = useDraftCount(draft, open);
@@ -684,7 +695,7 @@ export function FilterSheet({
                 onApply({ ...draft, page: 1 });
               }}
             >
-              {showLabel(count)}
+              {showLabel(count, t)}
             </Button>
           </SheetFooter>
         </SheetContent>
@@ -710,6 +721,7 @@ export function FilterPopover({
   children: (draft: SearchFilters, set: (patch: Partial<SearchFilters>) => void) => ReactNode;
   wide?: boolean;
 }) {
+  const { search: t } = useTexts();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(filters);
   const set = (patch: Partial<SearchFilters>) => setDraft((d) => ({ ...d, ...patch }));

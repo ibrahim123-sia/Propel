@@ -4,7 +4,7 @@ import { CheckIcon, LinkIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { track } from "@/components/site/visitor-tracker";
-import { calculators as t } from "@/lib/i18n/dictionaries/calculators";
+import { useTexts } from "@/components/i18n/texts";
 
 /**
  * Keeps the address bar in step with the inputs (so a reload or a copied address shows the
@@ -29,6 +29,7 @@ export function useCalculatorUrl(path: string, search: string, tool: string): vo
 
 /** "Copy share link" (11 §1): the calculator's address with every input in it. */
 export function ShareLink({ path, search }: { path: string; search: string }) {
+  const { calculators: t } = useTexts();
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   useEffect(() => {
     if (state === "idle") return;

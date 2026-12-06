@@ -6,10 +6,11 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { cn } from "cn";
 import { setHomeSaved } from "@/features/account/actions";
-import { account } from "@/lib/i18n/dictionaries/account";
+
 import { notify } from "../site-toaster";
 import { loadMe, patchMe, useMe } from "./me";
 import { setPending } from "./pending";
+import { useTexts } from "@/components/i18n/texts";
 
 const AuthPrompt = dynamic(() => import("./auth-prompt").then((m) => m.AuthPrompt), {
   ssr: false,
@@ -28,6 +29,7 @@ function SaveHomeButtonInner({
   label: string;
   variant?: "card" | "page";
 }) {
+  const { account } = useTexts();
   const me = useMe();
   const [prompt, setPrompt] = useState(false);
   const [busy, setBusy] = useState(false);

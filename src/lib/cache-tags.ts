@@ -32,6 +32,7 @@ export const tags = {
   testimonials: "testimonials",
   redirects: "redirects",
   sitemap: "sitemap",
+  translations: "translations",
   /** Price trend charts (area_price_stats, 11 §7). */
   priceStats: "price-stats",
 } as const;

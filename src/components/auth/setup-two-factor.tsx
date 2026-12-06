@@ -1,22 +1,23 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/i18n/navigation";
 import { useMemo, useState } from "react";
 import { renderSVG } from "uqr";
 import { Button } from "@/components/ui/button";
 import { authClient, authErrorKey } from "@/lib/auth/client";
-import { admin, site } from "@/lib/i18n";
+
 import { useHydrated } from "@/lib/use-hydrated";
 import { FormAlert } from "./auth-card";
 import { TextField } from "./text-field";
-
-const t = admin.twoFactorSetup;
+import { useTexts } from "@/components/i18n/texts";
 
 /**
  * Admin 2FA enrolment (03: admin accounts must use TOTP). The QR code is rendered in the
  * browser because the otpauth URI contains the secret.
  */
 export function SetupTwoFactor() {
+  const { site, admin } = useTexts();
+  const t = admin.twoFactorSetup;
   const router = useRouter();
   const hydrated = useHydrated();
   const [step, setStep] = useState<"password" | "scan" | "backup">("password");

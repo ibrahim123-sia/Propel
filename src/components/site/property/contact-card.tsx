@@ -4,11 +4,12 @@ import { PriceTag } from "@/components/site/price-tag";
 import type { PublicListing } from "@/features/listings/public";
 import { displayPrice } from "@/lib/currency-display";
 import { format } from "@/lib/i18n";
-import { property as t } from "@/lib/i18n/dictionaries/property";
+
 import { areaUnitLabels, perAreaFromSqm } from "@/lib/units";
 import { verifiedDate, type PageContext } from "./blocks";
 import { ContactActions, type ContactInfo } from "./contact-actions";
 import { InquiryForm } from "./inquiry-form";
+import { texts } from "@/lib/i18n/server";
 
 const listFormat = new Intl.ListFormat("en", { style: "long", type: "conjunction" });
 
@@ -16,7 +17,7 @@ const listFormat = new Intl.ListFormat("en", { style: "long", type: "conjunction
  * Sticky contact card (06 §5): price and price per area, the agent (or the agency), the
  * contact buttons, the inquiry form and the trust box.
  */
-export function ContactCard({
+export async function ContactCard({
   listing: l,
   ctx,
   info,
@@ -27,6 +28,7 @@ export function ContactCard({
   info: ContactInfo;
   agencyName: string;
 }) {
+  const { property: t } = await texts();
   const perArea =
     l.price != null && l.size
       ? displayPrice(

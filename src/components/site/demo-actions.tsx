@@ -1,13 +1,14 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/i18n/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { openChat } from "@/components/site/chat/open-chat";
-import { demo as t } from "@/lib/i18n/dictionaries/demo";
+import { useTexts } from "@/components/i18n/texts";
 
 /** "Open the admin demo" (one click, no password) and "Try the AI assistant". */
 export function DemoActions() {
+  const { demo: t } = useTexts();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);

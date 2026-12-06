@@ -1,0 +1,263 @@
+import "server-only";
+import { and, asc, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
+import type { DbOrTx } from "@/db/client";
+import { currentAgencyId } from "@/db/schema/_common";
+import { pages } from "@/db/schema/cms";
+import { areaGuides, faqs, menus, posts } from "@/db/schema/content";
+import { properties } from "@/db/schema/properties";
+import { contentTranslations } from "@/db/schema/translations";
+import {
+  menuLabels,
+  sectionTexts,
+  translatable,
+  type TranslatableType,
+  type TranslationValues,
+} from "./registry";
+
+/** Website -> Translations: what can be picked, its English and what is translated so far. */
+
+export type TranslationItem = { id: string; label: string; hint: string | null };
+
+const agency = () => currentAgencyId();
+
+/** Items of one kind, newest first, matching the search (at most 50). */
+export async function translationItems(
+  db: DbOrTx,
+  type: TranslatableType,
+  q: string,
+): Promise<TranslationItem[]> {
+  const like = `%${q.trim().replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
+  const has = q.trim().length > 0;
+  switch (type) {
+    case "property":
+      return (
+        await db
+          .select({ id: properties.id, title: properties.title, ref: properties.reference })
+          .from(properties)
+          .where(
+            and(
+              eq(properties.agencyId, agency()),
+              isNull(properties.deletedAt),
+              has
+                ? or(ilike(properties.title, like), ilike(properties.reference, like))
+                : undefined,
+            ),
+          )
+          .orderBy(desc(properties.updatedAt))
+          .limit(50)
+      ).map((r) => ({ id: r.id, label: r.title, hint: r.ref }));
+    case "post":
+      return (
+        await db
+          .select({ id: posts.id, title: posts.title, status: posts.status })
+          .from(posts)
+          .where(
+            and(
+              eq(posts.agencyId, agency()),
+              isNull(posts.deletedAt),
+              has ? ilike(posts.title, like) : undefined,
+            ),
+          )
+          .orderBy(desc(posts.updatedAt))
+          .limit(50)
+      ).map((r) => ({ id: r.id, label: r.title, hint: r.status }));
+    case "area_guide":
+      return (
+        await db
+          .select({ id: areaGuides.id, title: areaGuides.title, status: areaGuides.status })
+          .from(areaGuides)
+          .where(
+            and(
+              eq(areaGuides.agencyId, agency()),
+              isNull(areaGuides.deletedAt),
+              has ? ilike(areaGuides.title, like) : undefined,
+            ),
+          )
+          .orderBy(desc(areaGuides.updatedAt))
+          .limit(50)
+      ).map((r) => ({ id: r.id, label: r.title, hint: r.status }));
+    case "faq":
+      return (
+        await db
+          .select({ id: faqs.id, question: faqs.question, group: faqs.group })
+          .from(faqs)
+          .where(and(eq(faqs.agencyId, agency()), has ? ilike(faqs.question, like) : undefined))
+          .orderBy(asc(faqs.group), asc(faqs.sortOrder))
+          .limit(50)
+      ).map((r) => ({ id: r.id, label: r.question, hint: r.group }));
+    case "menu":
+      return (
+        await db
+          .select({ id: menus.id, title: menus.title, location: menus.location })
+          .from(menus)
+          .where(eq(menus.agencyId, agency()))
+          .orderBy(asc(menus.location))
+      ).map((r) => ({
+        id: r.id,
+        label: r.title || r.location.replace(/_/g, " "),
+        hint: r.location.replace(/_/g, " "),
+      }));
+    case "page":
+      return (
+        await db
+          .select({ id: pages.id, title: pages.title, slug: pages.slug })
+          .from(pages)
+          .where(
+            and(
+              eq(pages.agencyId, agency()),
+              isNull(pages.deletedAt),
+              has ? ilike(pages.title, like) : undefined,
+            ),
+          )
+          .orderBy(desc(pages.updatedAt))
+          .limit(50)
+      ).map((r) => ({ id: r.id, label: r.title, hint: `/${r.slug}` }));
+  }
+}
+
+/** The item's English, field by field (what a translation replaces). Null when it is gone. */
+export async function englishOf(
+  db: DbOrTx,
+  type: TranslatableType,
+  id: string,
+): Promise<TranslationValues | null> {
+  const own = <T extends { agencyId: unknown; id: unknown }>(t: T) =>
+    and(eq(t.agencyId as never, agency()), eq(t.id as never, id));
+  switch (type) {
+    case "property": {
+      const [r] = await db
+        .select({
+          title: properties.title,
+          descriptionHtml: properties.descriptionHtml,
+          highlights: properties.highlights,
+        })
+        .from(properties)
+        .where(own(properties));
+      return r
+        ? {
+            title: r.title,
+            descriptionHtml: r.descriptionHtml ?? "",
+            highlights: r.highlights.join("\n"),
+          }
+        : null;
+    }
+    case "post": {
+      const [r] = await db
+        .select({ title: posts.title, excerpt: posts.excerpt, bodyHtml: posts.bodyHtml })
+        .from(posts)
+        .where(own(posts));
+      return r ? { title: r.title, excerpt: r.excerpt ?? "", bodyHtml: r.bodyHtml ?? "" } : null;
+    }
+    case "area_guide": {
+      const [r] = await db
+        .select({ title: areaGuides.title, intro: areaGuides.intro, bodyHtml: areaGuides.bodyHtml })
+        .from(areaGuides)
+        .where(own(areaGuides));
+      return r ? { title: r.title, intro: r.intro ?? "", bodyHtml: r.bodyHtml ?? "" } : null;
+    }
+    case "faq": {
+      const [r] = await db
+        .select({ question: faqs.question, answerHtml: faqs.answerHtml })
+        .from(faqs)
+        .where(own(faqs));
+      return r ? { question: r.question, answerHtml: r.answerHtml } : null;
+    }
+    case "menu": {
+      const [r] = await db.select({ items: menus.items }).from(menus).where(own(menus));
+      return r ? { labels: menuLabels(r.items) } : null;
+    }
+    case "page": {
+      const [r] = await db
+        .select({ title: pages.title, sections: pages.sections })
+        .from(pages)
+        .where(own(pages));
+      return r ? { title: r.title, texts: sectionTexts(r.sections) } : null;
+    }
+  }
+}
+
+/** What is translated so far: language -> field -> value, with whether AI drafted it. */
+export async function savedTranslations(
+  db: DbOrTx,
+  type: TranslatableType,
+  id: string,
+): Promise<Record<string, { values: TranslationValues; aiFields: string[] }>> {
+  const rows = await db
+    .select({
+      locale: contentTranslations.locale,
+      field: contentTranslations.field,
+      value: contentTranslations.value,
+      source: contentTranslations.source,
+    })
+    .from(contentTranslations)
+    .where(
+      and(
+        eq(contentTranslations.agencyId, agency()),
+        eq(contentTranslations.entityType, type),
+        eq(contentTranslations.entityId, id),
+      ),
+    );
+  const out: Record<string, { values: TranslationValues; aiFields: string[] }> = {};
+  for (const r of rows) {
+    const entry = (out[r.locale] ??= { values: {}, aiFields: [] });
+    entry.values[r.field] = r.value;
+    if (r.source === "ai") entry.aiFields.push(r.field);
+  }
+  return out;
+}
+
+/** Saves one language of one item: empty fields are removed (the English shows again). */
+export async function writeTranslation(
+  db: DbOrTx,
+  input: {
+    type: TranslatableType;
+    id: string;
+    locale: string;
+    values: TranslationValues;
+    aiFields: string[];
+    actorId: string | null;
+  },
+): Promise<void> {
+  const fields = translatable[input.type].fields;
+  for (const [field, raw] of Object.entries(input.values)) {
+    if (!(field in fields)) continue;
+    const value =
+      typeof raw === "string"
+        ? raw.trim()
+        : Object.fromEntries(Object.entries(raw).filter(([, v]) => v.trim()));
+    const empty = typeof value === "string" ? !value : Object.keys(value).length === 0;
+    const where = and(
+      eq(contentTranslations.agencyId, agency()),
+      eq(contentTranslations.entityType, input.type),
+      eq(contentTranslations.entityId, input.id),
+      eq(contentTranslations.locale, input.locale),
+      eq(contentTranslations.field, field),
+    );
+    if (empty) {
+      await db.delete(contentTranslations).where(where);
+      continue;
+    }
+    const source = input.aiFields.includes(field) ? "ai" : "manual";
+    await db
+      .insert(contentTranslations)
+      .values({
+        entityType: input.type,
+        entityId: input.id,
+        locale: input.locale,
+        field,
+        value,
+        source,
+        createdBy: input.actorId,
+        updatedBy: input.actorId,
+      })
+      .onConflictDoUpdate({
+        target: [
+          contentTranslations.entityType,
+          contentTranslations.entityId,
+          contentTranslations.locale,
+          contentTranslations.field,
+        ],
+        set: { value, source, updatedBy: input.actorId, updatedAt: sql`now()` },
+      });
+  }
+}

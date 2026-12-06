@@ -16,6 +16,7 @@ export const admin = {
     testimonials: "Testimonials",
     faqs: "FAQs",
     menus: "Menus",
+    translations: "Translations",
     seo: "SEO",
     media: "Media",
     reports: "Reports",

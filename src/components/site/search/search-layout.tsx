@@ -13,9 +13,10 @@ import { cn } from "cn";
 import { ListingCard, type CardContext } from "@/components/site/listings/listing-card";
 import type { ListingCardData } from "@/features/listings/cards";
 import type { SearchFilters } from "@/features/search/params";
-import { search as t } from "@/lib/i18n/dictionaries/search";
+
 import { SearchMap } from "./search-map";
 import { getStored } from "@/lib/stored";
+import { useTexts } from "@/components/i18n/texts";
 
 const LIST_ONLY_KEY = "propel.search.listOnly";
 const STORAGE_EVENT = "propel:storage";
@@ -73,6 +74,7 @@ export function SearchLayout({
   zoom: number;
   ctx: CardContext;
 }) {
+  const { search: t } = useTexts();
   const listRef = useRef<HTMLDivElement>(null);
   const [listOnly, setListOnly] = useStoredFlag(LIST_ONLY_KEY);
   const [mapOpen, setMapOpen] = useState(false);
@@ -210,6 +212,7 @@ function SelectedCard({
   ctx: CardContext;
   onClose: () => void;
 }) {
+  const { search: t } = useTexts();
   return (
     <div className="absolute inset-x-3 bottom-3 z-10" role="region" aria-label={t.map.selected}>
       <div className="relative mx-auto max-w-md">

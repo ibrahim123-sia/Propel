@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { localizePage } from "@/features/translations/queries";
 import { Breadcrumb } from "@/components/site/breadcrumb";
 import { LandingChrome } from "@/components/site/landing-chrome";
 import { SiteChrome } from "@/components/site/site-chrome";
@@ -7,8 +8,8 @@ import { pageHeadings, type TocEntry } from "@/features/cms/headings";
 import type { PublicPage } from "@/features/cms/page-public";
 import { getSettings } from "@/features/settings/queries";
 import { siteOrigin } from "@/features/site/url";
-import { format, pages as pagesText } from "@/lib/i18n";
-import { cms } from "@/lib/i18n/dictionaries/cms";
+import { format } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
 const heroTypes = new Set(["hero_search", "hero_simple"]);
 
@@ -18,7 +19,7 @@ const heroTypes = new Set(["hero_search", "hero_simple"]);
  * h1 is the first hero's heading, or the page title when the page starts with something else.
  */
 export async function PageView({
-  page,
+  page: input,
   editable = false,
   banner,
 }: {
@@ -28,6 +29,8 @@ export async function PageView({
   /** Shown over the page, e.g. the preview link's notice. */
   banner?: ReactNode;
 }) {
+  // The builder's preview shows what was written; the site shows the page's language.
+  const page = editable ? input : await localizePage(input);
   const [market, general] = await Promise.all([getSettings("market"), getSettings("general")]);
   const ctx = { ...sectionContext(market), pageId: page.id };
   const { toc, bySection } = pageHeadings(page.sections);
@@ -74,7 +77,7 @@ export async function PageView({
   );
 }
 
-function LegalLayout({
+async function LegalLayout({
   page,
   toc,
   timeZone,
@@ -85,6 +88,7 @@ function LegalLayout({
   timeZone: string;
   children: ReactNode;
 }) {
+  const { pages: pagesText, cms } = await texts();
   const updated = page.publishedAt
     ? new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone }).format(
         new Date(page.publishedAt),
@@ -133,7 +137,14 @@ function LegalLayout({
 }
 
 /** The notice on a shared preview link (never on the published page). */
-export function PreviewBanner({ expiresAt, timeZone }: { expiresAt: string; timeZone: string }) {
+export async function PreviewBanner({
+  expiresAt,
+  timeZone,
+}: {
+  expiresAt: string;
+  timeZone: string;
+}) {
+  const { cms } = await texts();
   const until = new Intl.DateTimeFormat("en", {
     dateStyle: "medium",
     timeStyle: "short",

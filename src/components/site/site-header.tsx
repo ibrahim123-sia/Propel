@@ -2,7 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { getSiteMenus } from "@/features/menus/site";
 import { getPublicMedia } from "@/features/media/queries";
 import { getSettings } from "@/features/settings/queries";
-import { site } from "@/lib/i18n";
+
 import { Button } from "@/components/ui/button";
 import { AccountMenu } from "./account-menu";
 import { CurrencyMenu } from "./currency-menu";
@@ -11,6 +11,9 @@ import { MobileMenu } from "./mobile-menu";
 import { MenuLink } from "./menu-link";
 import { NavDropdown } from "./nav-dropdown";
 import { StickyHeader } from "./sticky-header";
+import { localePath } from "@/lib/i18n/locales";
+import { currentLocale, texts } from "@/lib/i18n/server";
+import { LanguageSwitcher } from "./language-switcher";
 
 /**
  * Public header (02 §5): logo left, main menu centre, account + primary action right;
@@ -19,6 +22,8 @@ import { StickyHeader } from "./sticky-header";
  * links); the primary button and the currencies come from settings. Nothing is hard-coded.
  */
 export async function SiteHeader({ actions }: { actions?: ReactNode }) {
+  const { site } = await texts();
+  const locale = await currentLocale();
   const [general, market, menus, modules] = await Promise.all([
     getSettings("general"),
     getSettings("market"),
@@ -30,7 +35,8 @@ export async function SiteHeader({ actions }: { actions?: ReactNode }) {
   const choice = market.visitorCurrencies.some((c) => c.code !== market.baseCurrency.code);
   const logo = await getPublicMedia(general.logoLightId);
   const { label, href } = general.headerButton;
-  const button = label && href ? { label, href } : null;
+  const button = label && href ? { label, href: localePath(locale, href) } : null;
+  const languages = general.languages;
 
   return (
     <StickyHeader>
@@ -55,6 +61,11 @@ export async function SiteHeader({ actions }: { actions?: ReactNode }) {
 
         <div className="flex items-center gap-2">
           {actions}
+          {languages.length > 0 && (
+            <div className="hidden sm:block">
+              <LanguageSwitcher languages={languages} label={site.header.language} />
+            </div>
+          )}
           {/* Cookies (currency, session) are read in their own boundaries: the rest stays static. */}
           {choice && (
             <div className="hidden sm:block">
@@ -79,10 +90,21 @@ export async function SiteHeader({ actions }: { actions?: ReactNode }) {
             agencyName={general.agencyName}
             button={button}
             extras={
-              choice ? (
-                <Suspense fallback={null}>
-                  <CurrencyMenu variant="list" />
-                </Suspense>
+              choice || languages.length > 0 ? (
+                <>
+                  {languages.length > 0 && (
+                    <LanguageSwitcher
+                      languages={languages}
+                      label={site.header.language}
+                      variant="list"
+                    />
+                  )}
+                  {choice && (
+                    <Suspense fallback={null}>
+                      <CurrencyMenu variant="list" />
+                    </Suspense>
+                  )}
+                </>
               ) : null
             }
           />

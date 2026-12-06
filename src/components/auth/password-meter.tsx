@@ -1,15 +1,9 @@
 "use client";
 
 import { cn } from "cn";
-import { site } from "@/lib/i18n";
-import { passwordStrength } from "@/lib/password-strength";
 
-const labels = [
-  site.auth.passwordStrength.weak,
-  site.auth.passwordStrength.fair,
-  site.auth.passwordStrength.good,
-  site.auth.passwordStrength.strong,
-];
+import { passwordStrength } from "@/lib/password-strength";
+import { useTexts } from "@/components/i18n/texts";
 
 /** Strength bar for the sign-up and reset forms (12 §1). */
 export function PasswordMeter({
@@ -19,7 +13,9 @@ export function PasswordMeter({
   password: string;
   context?: string[];
 }) {
+  const { site } = useTexts();
   if (!password) return null;
+  const s = site.auth.passwordStrength;
   const score = passwordStrength(password, context);
   return (
     <div className="flex items-center gap-3" aria-live="polite">
@@ -36,7 +32,9 @@ export function PasswordMeter({
           />
         ))}
       </div>
-      <span className="text-[13px] font-medium text-text-muted">{labels[score]}</span>
+      <span className="text-[13px] font-medium text-text-muted">
+        {[s.weak, s.fair, s.good, s.strong][score]}
+      </span>
     </div>
   );
 }

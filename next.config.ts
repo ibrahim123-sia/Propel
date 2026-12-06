@@ -27,6 +27,9 @@ const nextConfig: NextConfig = {
   // Separate build folder for the e2e server, so it can run next to `pnpm dev`.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   experimental: {
+    // Several root layouts (the site under [lang], the admin): unmatched addresses get
+    // app/global-not-found.tsx.
+    globalNotFound: true,
     // The e2e dev server always starts cold: a restored dev cache next to files edited since
     // (e.g. by the formatter) sent the browser into an endless reload loop.
     turbopackFileSystemCacheForDev: process.env.NEXT_DIST_DIR !== ".next-e2e",

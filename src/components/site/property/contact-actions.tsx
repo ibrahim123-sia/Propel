@@ -6,9 +6,10 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { LazyDialog } from "@/components/ui/lazy-dialog";
 import type { InquiryKind } from "@/features/inquiries/schema";
-import { property as t } from "@/lib/i18n/dictionaries/property";
+
 import { BrochureButton } from "../brochure/brochure-button";
 import { TrackedContactLink } from "../tracked-contact-link";
+import { useTexts } from "@/components/i18n/texts";
 
 // The forms load when someone opens "Book a tour" or "Request a callback", not with the page.
 const InquiryForm = dynamic(() => import("./inquiry-form").then((m) => m.InquiryForm), {
@@ -32,11 +33,11 @@ export type ContactInfo = {
   agentName: string;
 };
 
-const titles: Record<InquiryKind, string> = {
-  inquiry: t.form.inquiryTitle,
-  tour: t.form.tourTitle,
-  callback: t.form.callbackTitle,
-};
+const titleKey = {
+  inquiry: "inquiryTitle",
+  tour: "tourTitle",
+  callback: "callbackTitle",
+} as const satisfies Record<InquiryKind, string>;
 
 /** True once when the address asks for the booking (?tour=1); the parameter is then removed. */
 export function takeTourParam(): boolean {
@@ -49,12 +50,13 @@ export function takeTourParam(): boolean {
 
 /** One dialog for "Book a tour" and "Request a callback" (the tour flow proper is Phase 6). */
 export function useInquiryDialog(info: ContactInfo) {
+  const { property: t } = useTexts();
   const [kind, setKind] = useState<InquiryKind | null>(null);
   const dialog = (
     <LazyDialog
       open={kind !== null}
       onOpenChange={(o) => !o && setKind(null)}
-      title={kind ? titles[kind] : ""}
+      title={kind ? t.form[titleKey[kind]] : ""}
       description={info.reference}
     >
       {kind === "tour" && <BookingForm propertyId={info.propertyId} agentName={info.agentName} />}
@@ -74,6 +76,7 @@ export function useInquiryDialog(info: ContactInfo) {
 
 /** Buttons in the sticky contact card (06 §5): tour, WhatsApp, call, callback, brochure. */
 export function ContactActions({ info }: { info: ContactInfo }) {
+  const { property: t } = useTexts();
   const { open, dialog } = useInquiryDialog(info);
   const [showNumber, setShowNumber] = useState(false);
   // "Book tour" on a chat card links here with ?tour=1: open the booking straight away.
@@ -145,6 +148,7 @@ export function ContactActions({ info }: { info: ContactInfo }) {
 
 /** Phone bottom bar (02 §5 property page): Book a tour and WhatsApp, always in reach. */
 export function ContactBottomBar({ info }: { info: ContactInfo }) {
+  const { property: t } = useTexts();
   const { open, dialog } = useInquiryDialog(info);
   return (
     <div

@@ -1,11 +1,12 @@
 import { SearchIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { Button } from "@/components/ui/button";
 import { getPopularAreas } from "@/features/site/areas";
-import { pages, site } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
 /** The helpful 404 (06 §1): a search box and the agency's popular areas. */
 export async function NotFoundContent() {
+  const { pages, site } = await texts();
   const areas = await getPopularAreas();
   const t = pages.notFound;
   return (

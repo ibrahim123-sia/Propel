@@ -10,13 +10,14 @@ import {
   SearchIcon,
   XIcon,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/i18n/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "cn";
 import type { Suggestion } from "@/features/search/suggest";
 import { format } from "@/lib/i18n";
-import { search as t } from "@/lib/i18n/dictionaries/search";
+
 import { getStored } from "@/lib/stored";
+import { useTexts } from "@/components/i18n/texts";
 
 const RECENT_KEY = "propel.search.recent";
 const kinds = ["location", "building", "project", "developer", "listing"] as const;
@@ -65,6 +66,7 @@ export function LocationSearch({
   onRemove: (value: string) => void;
   className?: string;
 }) {
+  const { search: t } = useTexts();
   const router = useRouter();
   const inputId = useId();
   const listId = useId();
