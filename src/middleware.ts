@@ -38,7 +38,16 @@ const onWorkers = () =>
 const PUBLIC_ADMIN_PATHS = ["/admin/two-factor"];
 
 /** Top-level folders that are not site pages (route handlers and files): never rewritten. */
-const NOT_SITE = new Set(["admin", "api", "go", "sitemaps", "media", "og", "_next"]);
+const NOT_SITE = new Set(["admin", "api", "go", "sitemaps", "media", "og", "_next", ".well-known"]);
+/** Files served from public/ or by app routes at the top level (never rewritten). */
+const TOP_FILES = new Set([
+  "/favicon.ico",
+  "/offline.html",
+  "/sw.js",
+  "/manifest.webmanifest",
+  "/robots.txt",
+  "/sitemap.xml",
+]);
 
 /** Longest sign-in (customers, 30 days): the moved session cookie lasts at least as long. */
 const LEGACY_SESSION_MAX_AGE = 30 * 24 * 60 * 60;
@@ -84,8 +93,8 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
   const { pathname, search } = request.nextUrl;
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
   const first = pathname.split("/")[1] ?? "";
-  // Site pages, as opposed to the admin, route handlers and files ("/sw.js", "/offline.html").
-  const isSite = !NOT_SITE.has(first) && !/\.[a-z0-9]+$/i.test(pathname);
+  // Site pages, as opposed to the admin, route handlers and top-level files ("/sw.js").
+  const isSite = !NOT_SITE.has(first) && !TOP_FILES.has(pathname);
   const { locale, path } = isSite
     ? splitLocale(pathname)
     : { locale: defaultLocale, path: pathname };
