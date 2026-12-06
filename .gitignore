@@ -15,6 +15,7 @@
 /.next/
 /.next-e2e/
 /.next-buildcheck/
+/.next-*/
 /out/
 
 # cloudflare / opennext
