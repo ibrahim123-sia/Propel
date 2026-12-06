@@ -1,4 +1,5 @@
 import "server-only";
+import { localePath, type SiteLocale } from "@/lib/i18n/locales";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { DbOrTx } from "@/db/client";
 import { currentAgencyId } from "@/db/schema/_common";
@@ -407,14 +408,39 @@ const escapeXml = (s: string) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
 
-export function urlsetXml(urls: SitemapUrl[], origin: string): string {
+/**
+ * A sitemap file. With other website languages on, every address is listed once per language,
+ * each with hreflang links to all of them (English is also x-default), so search engines show
+ * the right language (Phase 3.4).
+ */
+export function urlsetXml(
+  urls: SitemapUrl[],
+  origin: string,
+  languages: readonly SiteLocale[] = [],
+): string {
+  const abs = (path: string) => escapeXml(new URL(path, `${origin}/`).toString());
+  const all: SiteLocale[] = ["en", ...languages.filter((l) => l !== "en")];
   const body = urls
-    .map((u) => {
-      const loc = escapeXml(new URL(u.path, `${origin}/`).toString());
-      return `<url><loc>${loc}</loc>${u.lastModified ? `<lastmod>${u.lastModified}</lastmod>` : ""}</url>`;
+    .flatMap((u) => {
+      const lastmod = u.lastModified ? `<lastmod>${u.lastModified}</lastmod>` : "";
+      if (all.length === 1) return [`<url><loc>${abs(u.path)}</loc>${lastmod}</url>`];
+      const links =
+        all
+          .map(
+            (l) =>
+              `<xhtml:link rel="alternate" hreflang="${l}" href="${abs(localePath(l, u.path))}"/>`,
+          )
+          .join("") + `<xhtml:link rel="alternate" hreflang="x-default" href="${abs(u.path)}"/>`;
+      return all.map(
+        (l) => `<url><loc>${abs(localePath(l, u.path))}</loc>${lastmod}${links}</url>`,
+      );
     })
     .join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
+  const ns =
+    all.length > 1
+      ? ' xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml"'
+      : ' xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset${ns}>\n${body}\n</urlset>\n`;
 }
 
 export function sitemapIndexXml(
