@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useState, useSyncExternalStore } from "react";
 import { LazyDialog } from "@/components/ui/lazy-dialog";
 import type { BrochureKind } from "@/features/brochure/types";
-import { brochure as t } from "@/lib/i18n/dictionaries/brochure";
+import { useTexts } from "@/components/i18n/texts";
 
 // The gate's form loads when someone opens it, not with the page.
 const GateForm = dynamic(() => import("./brochure-gate-form").then((m) => m.BrochureGateForm), {
@@ -39,6 +39,7 @@ export function BrochureButton({
   subject: string;
   className?: string;
 }) {
+  const { brochure: t } = useTexts();
   const asked = useSyncExternalStore(subscribe, askedInUrl, () => false);
   const [chosen, setOpen] = useState<boolean | null>(null);
   const open = chosen ?? (gated && asked);

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "@/components/i18n/link";
 import { RecentHomes } from "@/components/account/recent-homes";
 import { getDb } from "@/db/client";
@@ -5,13 +6,18 @@ import { accountCardContext } from "@/features/account/card-context";
 import { savedSearchesOf, upcomingTours } from "@/features/account/queries";
 import { savedIds } from "@/features/account/store";
 import { requireCustomerPage } from "@/lib/auth/guards";
-import { account, format } from "@/lib/i18n";
+import { format } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
-export const metadata = { title: account.nav.overview };
+export async function generateMetadata(): Promise<Metadata> {
+  const { account } = await texts();
+  return { title: account.nav.overview };
+}
 export const instant = false;
 
 /** Overview (12 §2): greeting, upcoming tours, new matches, recently viewed. */
 export default async function AccountOverviewPage() {
+  const { account } = await texts();
   const user = await requireCustomerPage();
   const db = await getDb();
   const t = account.overview;

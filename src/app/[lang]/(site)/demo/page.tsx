@@ -1,12 +1,18 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DemoActions } from "@/components/site/demo-actions";
-import { demo as t } from "@/lib/i18n/dictionaries/demo";
-import { env } from "@/lib/env";
 
-export const metadata = { title: t.title, robots: { index: false } };
+import { env } from "@/lib/env";
+import { texts } from "@/lib/i18n/server";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { demo: t } = await texts();
+  return { title: t.title, robots: { index: false } };
+}
 
 /** The demo's front door for agency owners (16 §3). Only on the demo deployment (DEMO_MODE). */
-export default function DemoPage() {
+export default async function DemoPage() {
+  const { demo: t } = await texts();
   if (!env().DEMO_MODE) notFound();
   return (
     <section className="container-site flex max-w-3xl flex-col gap-8 py-12 md:py-20">

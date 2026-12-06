@@ -10,10 +10,9 @@ import { Button } from "@/components/ui/button";
 import { emailRoiReport } from "@/features/tools/calculator-actions";
 import { roiReportSchema, type RoiReportInput } from "@/features/tools/calculator-schema";
 import { format } from "@/lib/i18n";
-import { calculators as c } from "@/lib/i18n/dictionaries/calculators";
-import { useHydrated } from "@/lib/use-hydrated";
 
-const t = c.roi.report;
+import { useHydrated } from "@/lib/use-hydrated";
+import { useTexts } from "@/components/i18n/texts";
 
 /** "Email me this report" (11 §2): checked here and on the server; honeypot and Turnstile. */
 export function RoiReportForm({
@@ -23,6 +22,8 @@ export function RoiReportForm({
   calculation: RoiReportInput["calculation"];
   onDone: () => void;
 }) {
+  const { calculators: c } = useTexts();
+  const t = c.roi.report;
   const hydrated = useHydrated();
   const id = useId();
   const [captcha, setCaptcha] = useState<string | null>(null);

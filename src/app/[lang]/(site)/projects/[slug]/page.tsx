@@ -26,11 +26,12 @@ import { htmlToText } from "@/features/site/seo";
 import { siteOrigin, siteUrl } from "@/features/site/url";
 import { formatFor } from "@/features/properties/format";
 import type { Rates } from "@/lib/currency-display";
-import { format, pages, site } from "@/lib/i18n";
+import { format } from "@/lib/i18n";
 import { Icon } from "@/lib/icons";
 import { formatArea, formatDistance, formatDuration, type AreaUnit } from "@/lib/units";
 import { redirectIfMoved } from "@/features/seo/serve";
 import { shareImage } from "@/features/og/cards";
+import { texts } from "@/lib/i18n/server";
 
 /** Per request: the slug (and the visitor's currency cookie) decide what renders; data is cached. */
 export const instant = false;
@@ -45,6 +46,7 @@ const dateFormat = new Intl.DateTimeFormat("en", {
 export async function generateMetadata(
   props: PageProps<"/[lang]/projects/[slug]">,
 ): Promise<Metadata> {
+  const { site } = await texts();
   const { slug } = await props.params;
   const p = await getPublicProject(slug);
   if (!p) {
@@ -97,6 +99,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 
 /** /projects/[slug] (06 §6). Only published projects; others are a 404. */
 export default async function ProjectPage(props: PageProps<"/[lang]/projects/[slug]">) {
+  const { pages } = await texts();
   const { slug } = await props.params;
   const p = await getPublicProject(slug);
   if (!p) {

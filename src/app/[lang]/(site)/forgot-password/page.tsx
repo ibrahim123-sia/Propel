@@ -1,11 +1,16 @@
+import type { Metadata } from "next";
 import Link from "@/components/i18n/link";
 import { AuthCard } from "@/components/auth/auth-card";
 import { ForgotPasswordForm } from "@/components/auth/password-reset-forms";
-import { site } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
-export const metadata = { title: site.auth.forgotTitle, robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await texts();
+  return { title: site.auth.forgotTitle, robots: { index: false } };
+}
 
-export default function ForgotPasswordPage() {
+export default async function ForgotPasswordPage() {
+  const { site } = await texts();
   return (
     <section className="container-site py-12 md:py-20">
       <AuthCard

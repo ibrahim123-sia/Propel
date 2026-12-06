@@ -3,9 +3,10 @@ import { getPriceTrends, type PriceTrends } from "@/features/price-trends/querie
 import type { Series, StatPoint } from "@/features/price-trends/series";
 import { getSettings } from "@/features/settings/queries";
 import { format } from "@/lib/i18n";
-import { priceTrends as t } from "@/lib/i18n/dictionaries/price-trends";
+
 import { formatMoney, type CurrencyFormat } from "@/lib/money";
 import { areaUnitLabels, perAreaFromSqm, type AreaUnit } from "@/lib/units";
+import { texts } from "@/lib/i18n/server";
 
 const monthLabel = (period: string) =>
   new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }).format(
@@ -115,7 +116,7 @@ function Chart({
   );
 }
 
-function PurposeTrend({
+async function PurposeTrend({
   purpose,
   data,
   area,
@@ -126,6 +127,7 @@ function PurposeTrend({
   area: string;
   units: Units;
 }) {
+  const { priceTrends: t } = await texts();
   const unitLabel = areaUnitLabels[units.unit];
   const what =
     purpose === "rent"
@@ -276,6 +278,7 @@ export async function PriceTrendsSection({
   small?: boolean;
   id?: string;
 }) {
+  const { priceTrends: t } = await texts();
   const [trends, market] = await Promise.all([
     getPriceTrends(locationId, typeSlug),
     getSettings("market"),

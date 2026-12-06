@@ -2,7 +2,7 @@
 
 import { useActionState, useId } from "react";
 import { subscribeFromFooter, type FooterSignupState } from "@/features/newsletter/actions";
-import { newsletter as t } from "@/lib/i18n/dictionaries/newsletter";
+import { useTexts } from "@/components/i18n/texts";
 
 const initial: FooterSignupState = { status: "idle", message: "" };
 
@@ -11,6 +11,7 @@ const initial: FooterSignupState = { status: "idle", message: "" };
  * blog posts (06 §9, on the page background). Works before hydration.
  */
 export function FooterSignup({ place = "footer" }: { place?: "footer" | "blog" }) {
+  const { newsletter: t } = useTexts();
   const id = useId();
   const [state, action, pending] = useActionState(subscribeFromFooter, initial);
   const dark = place === "footer";

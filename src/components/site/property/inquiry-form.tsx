@@ -10,8 +10,9 @@ import { sendListingInquiry } from "@/features/inquiries/actions";
 import { checkInquiry } from "@/features/inquiries/check";
 import type { InquiryInput, InquiryKind } from "@/features/inquiries/schema";
 import { format } from "@/lib/i18n";
-import { property as t } from "@/lib/i18n/dictionaries/property";
+
 import { useHydrated } from "@/lib/use-hydrated";
+import { useTexts } from "@/components/i18n/texts";
 
 type Values = InquiryInput;
 
@@ -41,6 +42,7 @@ export function InquiryForm({
   kind: InquiryKind;
   onDone?: () => void;
 }) {
+  const { property: t } = useTexts();
   const hydrated = useHydrated();
   const honeypotId = useId();
   const [captcha, setCaptcha] = useState<string | null>(null);

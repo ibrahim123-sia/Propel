@@ -1,10 +1,17 @@
 import { MediaImage } from "@/components/site/media-image";
 import type { GuideCardData } from "@/features/area-guides/public";
 import { format } from "@/lib/i18n";
-import { content } from "@/lib/i18n/dictionaries/content";
+import { texts } from "@/lib/i18n/server";
 
 /** An area guide on /areas: cover, name, intro and the homes on the site there now. */
-export function GuideCard({ guide: g, priority }: { guide: GuideCardData; priority?: boolean }) {
+export async function GuideCard({
+  guide: g,
+  priority,
+}: {
+  guide: GuideCardData;
+  priority?: boolean;
+}) {
+  const { content } = await texts();
   const t = content.areas;
   const counts = [
     g.counts.sale

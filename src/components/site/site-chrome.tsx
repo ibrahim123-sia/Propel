@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { getSettings } from "@/features/settings/queries";
-import { site } from "@/lib/i18n";
+
 import { ChatLauncher } from "./chat/chat-launcher";
 import { AnnouncementBar } from "./announcement-bar";
 import { CookieBanner } from "./cookie-banner";
@@ -11,6 +11,7 @@ import { VisitorTracker } from "./visitor-tracker";
 import { CompareTray } from "./account/compare-tray";
 import { SiteModulesProvider } from "./site-modules";
 import { SiteStructuredData } from "./site-structured-data";
+import { texts } from "@/lib/i18n/server";
 
 /**
  * Everything around a public page: skip link, announcement bar, header, footer,
@@ -24,6 +25,7 @@ export async function SiteChrome({
   /** The page's settings turn the chat button off (06 §2). */
   hideChat?: boolean;
 }) {
+  const { site } = await texts();
   const legal = await getSettings("legal");
   const ai = await getSettings("ai");
   const modules = await getSettings("modules");

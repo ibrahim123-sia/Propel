@@ -17,11 +17,12 @@ import {
 } from "@/features/tools/calculator-params";
 import { downPaymentPct, mortgage, roundTo } from "@/features/tools/math";
 import { format } from "@/lib/i18n";
-import { calculators as t } from "@/lib/i18n/dictionaries/calculators";
+
 import { formatMoney, type CurrencyFormat } from "@/lib/money";
 import { StackedColumns } from "./charts";
 import { CalcMoney, CalcNumber, ResultTile } from "./fields";
 import { ShareLink, useCalculatorUrl } from "./share-link";
+import { useTexts } from "@/components/i18n/texts";
 
 // The form (React Hook Form, Zod, Turnstile) loads when someone opens it, not with the page.
 const PreApprovalForm = dynamic(
@@ -44,6 +45,7 @@ export function MortgageCalculator({
   /** Labels for the pre-approval form, from Settings -> Market. */
   incomeBands: string[];
 }) {
+  const { calculators: t } = useTexts();
   const [s, setS] = useState(initial);
   const [open, setOpen] = useState(false);
   const set = (patch: Partial<MortgageState>) => setS((prev) => ({ ...prev, ...patch }));

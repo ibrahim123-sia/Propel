@@ -16,11 +16,11 @@ export const sectionsText = {
   },
   listings: { viewAll: "View all" },
   areas: {
-    forSale: (n: number) => `${n} for sale`,
-    toRent: (n: number) => `${n} to rent`,
+    forSale: "{n} for sale",
+    toRent: "{n} to rent",
     noHomes: "New homes coming soon",
   },
-  projects: { handover: "Handover", from: "from", progress: (n: number) => `${n}% built` },
+  projects: { handover: "Handover", from: "from", progress: "{n}% built" },
   tools: {
     label: "Tools",
     items: {

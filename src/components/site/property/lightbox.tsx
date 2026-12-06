@@ -5,9 +5,10 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "cn";
 import { format } from "@/lib/i18n";
-import { property as t } from "@/lib/i18n/dictionaries/property";
+
 import { mediaSrcSet, mediaVariant } from "@/lib/media-src";
 import { videoEmbedUrl } from "@/lib/video";
+import { useTexts } from "@/components/i18n/texts";
 
 export type LightboxTab = "photos" | "plans" | "video" | "tour";
 
@@ -27,6 +28,7 @@ function Slides({
   index: number;
   onIndex: (i: number) => void;
 }) {
+  const { property: t } = useTexts();
   const track = useRef<HTMLDivElement>(null);
   // Scroll the chosen slide into view (keyboard, buttons, opening at a photo).
   useEffect(() => {
@@ -126,6 +128,7 @@ export function Lightbox({
   index: number;
   onClose: () => void;
 }) {
+  const { property: t } = useTexts();
   const [tab, setTab] = useState<LightboxTab>(initialTab);
   const [photo, setPhoto] = useState(initialTab === "photos" ? initialIndex : 0);
   const [plan, setPlan] = useState(initialTab === "plans" ? initialIndex : 0);

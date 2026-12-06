@@ -3,16 +3,20 @@ import { Breadcrumb } from "@/components/site/breadcrumb";
 import { MediaImage } from "@/components/site/media-image";
 import { listPublicAgents } from "@/features/agents/public";
 import { siteOrigin } from "@/features/site/url";
-import { pages } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: pages.agents.title,
-  description: pages.agents.intro,
-  alternates: { canonical: "/agents" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { pages } = await texts();
+  return {
+    title: pages.agents.title,
+    description: pages.agents.intro,
+    alternates: { canonical: "/agents" },
+  };
+}
 
 /** /agents (06 §8): the team grid. */
 export default async function AgentsPage() {
+  const { pages } = await texts();
   const t = pages.agents;
   const agents = await listPublicAgents();
   return (

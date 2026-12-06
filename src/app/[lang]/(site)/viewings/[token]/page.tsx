@@ -5,13 +5,17 @@ import { getDb } from "@/db/client";
 import { loadSettings } from "@/features/settings/queries";
 import { viewingByToken } from "@/features/viewings/manage";
 import { viewingTimes } from "@/features/viewings/notify";
-import { viewings as t } from "@/lib/i18n/dictionaries/viewings";
+import { texts } from "@/lib/i18n/server";
 
 export const instant = false;
-export const metadata: Metadata = { title: t.manage.title, robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { viewings: t } = await texts();
+  return { title: t.manage.title, robots: { index: false } };
+}
 
 /** A viewing's private page (09 §5): what and when, and move or cancel without a login. */
 export default async function ViewingPage(props: PageProps<"/[lang]/viewings/[token]">) {
+  const { viewings: t } = await texts();
   const { token } = await props.params;
   const db = await getDb();
   const row = await viewingByToken(db, token);

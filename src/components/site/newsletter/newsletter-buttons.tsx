@@ -7,7 +7,7 @@ import {
   confirmNewsletterAction,
   unsubscribeNewsletterAction,
 } from "@/features/newsletter/actions";
-import { newsletter as t } from "@/lib/i18n/dictionaries/newsletter";
+import { useTexts } from "@/components/i18n/texts";
 
 /**
  * The button on a confirmation or unsubscribe page. A click, not the link itself, does it:
@@ -16,6 +16,7 @@ import { newsletter as t } from "@/lib/i18n/dictionaries/newsletter";
 export function NewsletterButton(
   props: { kind: "confirm"; token: string } | { kind: "unsubscribe"; id: string; token: string },
 ) {
+  const { newsletter: t } = useTexts();
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   if (result) return <FormAlert tone={result.ok ? "success" : "error"}>{result.text}</FormAlert>;

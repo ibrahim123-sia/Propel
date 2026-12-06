@@ -7,16 +7,20 @@ import { getSettings } from "@/features/settings/queries";
 import { siteOrigin } from "@/features/site/url";
 import { typicalSale } from "@/features/tools/calculator-data";
 import { parseRoiParams } from "@/features/tools/calculator-params";
-import { calculators as t } from "@/lib/i18n/dictionaries/calculators";
+import { texts } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: t.roi.metaTitle,
-  description: t.roi.metaDescription,
-  alternates: { canonical: "/tools/rental-returns" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { calculators: t } = await texts();
+  return {
+    title: t.roi.metaTitle,
+    description: t.roi.metaDescription,
+    alternates: { canonical: "/tools/rental-returns" },
+  };
+}
 
 /** /tools/rental-returns (11 §2). The heading is static; the inputs come from the link. */
-export default function RentalReturnsPage(props: PageProps<"/[lang]/tools/rental-returns">) {
+export default async function RentalReturnsPage(props: PageProps<"/[lang]/tools/rental-returns">) {
+  const { calculators: t } = await texts();
   return (
     <div className="section-y">
       <div className="container-site flex flex-col gap-8">

@@ -1,13 +1,18 @@
+import type { Metadata } from "next";
 import { NotificationsForm } from "@/components/account/profile-forms";
 import { getDb } from "@/db/client";
 import { loadPreferences } from "@/features/account/profile";
 import { requireCustomerPage } from "@/lib/auth/guards";
-import { account } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
-export const metadata = { title: account.nav.notifications };
+export async function generateMetadata(): Promise<Metadata> {
+  const { account } = await texts();
+  return { title: account.nav.notifications };
+}
 export const instant = false;
 
 export default async function NotificationsPage() {
+  const { account } = await texts();
   const user = await requireCustomerPage();
   const prefs = await loadPreferences(await getDb(), user.id);
   return (

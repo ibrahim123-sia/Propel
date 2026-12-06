@@ -4,7 +4,7 @@ import { PreviewBridge } from "@/components/site/preview-bridge";
 import { SiteChrome } from "@/components/site/site-chrome";
 import { getPreviewPage } from "@/features/cms/page-public";
 import { getSettings } from "@/features/settings/queries";
-import { cms } from "@/lib/i18n/dictionaries/cms";
+import { texts } from "@/lib/i18n/server";
 
 /**
  * A page's draft behind a signed link (08 §1 "Preview link, expires in 7 days"). Never
@@ -15,6 +15,7 @@ export const instant = false;
 export async function generateMetadata(
   props: PageProps<"/[lang]/preview/[token]">,
 ): Promise<Metadata> {
+  const { cms } = await texts();
   const { token } = await props.params;
   const page = await getPreviewPage(token);
   return {
@@ -24,6 +25,7 @@ export async function generateMetadata(
 }
 
 export default async function PreviewPage(props: PageProps<"/[lang]/preview/[token]">) {
+  const { cms } = await texts();
   const [{ token }, query] = await Promise.all([props.params, props.searchParams]);
   const edit = query.edit === "1";
   const page = await getPreviewPage(token);

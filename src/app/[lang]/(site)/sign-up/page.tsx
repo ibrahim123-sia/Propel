@@ -1,12 +1,17 @@
+import type { Metadata } from "next";
 import Link from "@/components/i18n/link";
 import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { SignUpForm } from "@/components/auth/sign-up-form";
-import { site } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
-export const metadata = { title: site.auth.signUpTitle, robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await texts();
+  return { title: site.auth.signUpTitle, robots: { index: false } };
+}
 
-export default function SignUpPage() {
+export default async function SignUpPage() {
+  const { site } = await texts();
   return (
     <section className="container-site py-12 md:py-20">
       <AuthCard

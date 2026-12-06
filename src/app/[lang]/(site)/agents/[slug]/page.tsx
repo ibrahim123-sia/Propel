@@ -9,8 +9,9 @@ import { getPublicMedia } from "@/features/media/queries";
 import { getSettings } from "@/features/settings/queries";
 import { cardContext } from "@/features/site/card-context";
 import { siteOrigin, siteUrl } from "@/features/site/url";
-import { format, pages, site } from "@/lib/i18n";
+import { format } from "@/lib/i18n";
 import { redirectIfMoved } from "@/features/seo/serve";
+import { texts } from "@/lib/i18n/server";
 
 /** Per request: the slug (and the visitor's currency cookie) decide what renders; data is cached. */
 export const instant = false;
@@ -18,6 +19,7 @@ export const instant = false;
 export async function generateMetadata(
   props: PageProps<"/[lang]/agents/[slug]">,
 ): Promise<Metadata> {
+  const { site } = await texts();
   const { slug } = await props.params;
   const a = await getPublicAgent(slug);
   if (!a) {
@@ -43,6 +45,7 @@ export async function generateMetadata(
 
 /** /agents/[slug] (06 §8): photo, languages, areas, bio, contact buttons, active listings. */
 export default async function AgentPage(props: PageProps<"/[lang]/agents/[slug]">) {
+  const { pages } = await texts();
   const { slug } = await props.params;
   const a = await getPublicAgent(slug);
   if (!a) {

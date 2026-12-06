@@ -1,11 +1,16 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { ResetPasswordForm } from "@/components/auth/password-reset-forms";
-import { site } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
-export const metadata = { title: site.auth.resetTitle, robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await texts();
+  return { title: site.auth.resetTitle, robots: { index: false } };
+}
 
-export default function ResetPasswordPage() {
+export default async function ResetPasswordPage() {
+  const { site } = await texts();
   return (
     <section className="container-site py-12 md:py-20">
       <AuthCard title={site.auth.resetTitle}>

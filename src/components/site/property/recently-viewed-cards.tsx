@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import { ListingCard, type CardContext } from "@/components/site/listings/listing-card";
 import type { ListingCardData } from "@/features/listings/cards";
-import { property as t } from "@/lib/i18n/dictionaries/property";
+import { useTexts } from "@/components/i18n/texts";
 
 /** The recently viewed cards, loaded only when the section comes near the screen. */
 export function RecentlyViewedCards({ ids, ctx }: { ids: string[]; ctx: CardContext }) {
+  const { property: t } = useTexts();
   const [cards, setCards] = useState<ListingCardData[]>([]);
   useEffect(() => {
     const ctl = new AbortController();

@@ -1,7 +1,7 @@
 import { MediaImage } from "@/components/site/media-image";
 import type { PostCardData } from "@/features/blog/public";
 import { format } from "@/lib/i18n";
-import { content } from "@/lib/i18n/dictionaries/content";
+import { texts } from "@/lib/i18n/server";
 
 /** "21 October 2026" in the agency's time zone. */
 export function postDate(iso: string, timeZone: string): string {
@@ -20,7 +20,7 @@ export function postDate(iso: string, timeZone: string): string {
 }
 
 /** A post in a list (06 §9): cover, category, title, excerpt, date and reading time. */
-export function PostCard({
+export async function PostCard({
   post: p,
   timeZone,
   priority,
@@ -31,6 +31,7 @@ export function PostCard({
   priority?: boolean;
   headingLevel?: 2 | 3;
 }) {
+  const { content } = await texts();
   const t = content.insights;
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (

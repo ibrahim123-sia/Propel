@@ -2,10 +2,11 @@
 
 import { PrinterIcon, Share2Icon } from "lucide-react";
 import { notify } from "../site-toaster";
-import { property as t } from "@/lib/i18n/dictionaries/property";
+import { useTexts } from "@/components/i18n/texts";
 
 /** Share (the phone's share sheet, else copy the link) and Print (06 §5.2). */
 export function SharePrint({ title, url }: { title: string; url: string }) {
+  const { property: t } = useTexts();
   const button =
     "inline-flex h-10 items-center gap-2 rounded-full border border-ink/15 bg-surface px-4 text-[14px] font-semibold text-ink hover:border-ink/40";
   return (

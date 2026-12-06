@@ -14,10 +14,9 @@ import {
   type PreApprovalInput,
 } from "@/features/tools/calculator-schema";
 import { format } from "@/lib/i18n";
-import { calculators as c } from "@/lib/i18n/dictionaries/calculators";
-import { useHydrated } from "@/lib/use-hydrated";
 
-const t = c.mortgage.preApproval;
+import { useHydrated } from "@/lib/use-hydrated";
+import { useTexts } from "@/components/i18n/texts";
 const select =
   "h-11 w-full rounded-input border border-input bg-surface px-3 text-[15px] text-ink aria-invalid:border-danger";
 
@@ -33,6 +32,8 @@ export function PreApprovalForm({
   listingRef: string | null;
   onDone: () => void;
 }) {
+  const { calculators: c } = useTexts();
+  const t = c.mortgage.preApproval;
   const hydrated = useHydrated();
   const id = useId();
   const [captcha, setCaptcha] = useState<string | null>(null);

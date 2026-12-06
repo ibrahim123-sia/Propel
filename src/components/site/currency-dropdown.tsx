@@ -9,7 +9,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { pages } from "@/lib/i18n";
+import { useTexts } from "@/components/i18n/texts";
 
 /** The header currency menu; loaded on the first click, so it opens at once. */
 export function CurrencyDropdown({
@@ -23,6 +23,7 @@ export function CurrencyDropdown({
   options: Array<{ code: string; label: string }>;
   onChoose: (code: string) => void;
 }) {
+  const { pages } = useTexts();
   const t = pages.currency;
   return (
     <DropdownMenu defaultOpen>

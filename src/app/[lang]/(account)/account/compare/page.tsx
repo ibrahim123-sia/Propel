@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "@/components/i18n/link";
 import { CompareButton } from "@/components/site/account/compare-button";
 import { ListingCard } from "@/components/site/listings/listing-card";
@@ -5,15 +6,18 @@ import { getDb } from "@/db/client";
 import { accountCardContext } from "@/features/account/card-context";
 import { compareCardsOf } from "@/features/account/queries";
 import { requireCustomerPage } from "@/lib/auth/guards";
-import { account } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
-export const metadata = { title: account.nav.compare };
+export async function generateMetadata(): Promise<Metadata> {
+  const { account } = await texts();
+  return { title: account.nav.compare };
+}
 export const instant = false;
-
-const t = account.comparePage;
 
 /** Compare (12 §2): the homes picked to compare, with the way to the side-by-side table. */
 export default async function ComparePage() {
+  const { account } = await texts();
+  const t = account.comparePage;
   const user = await requireCustomerPage();
   const [cards, ctx] = [await compareCardsOf(await getDb(), user.id), await accountCardContext()];
   return (

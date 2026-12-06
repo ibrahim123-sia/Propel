@@ -5,8 +5,9 @@ import { cn } from "cn";
 import type { PoiCategory } from "@/db/schema/master-data";
 import type { PublicListing } from "@/features/listings/public";
 import { format } from "@/lib/i18n";
-import { property as t } from "@/lib/i18n/dictionaries/property";
+
 import { formatDistance, formatDuration, type DistanceUnit } from "@/lib/units";
+import { useTexts } from "@/components/i18n/texts";
 
 const order: PoiCategory[] = ["schools", "health", "shopping", "transport", "leisure", "other"];
 
@@ -23,6 +24,7 @@ export function NearbyList({
   distanceUnit: DistanceUnit;
   icons: Record<string, ReactNode>;
 }) {
+  const { property: t } = useTexts();
   const [category, setCategory] = useState<PoiCategory | null>(null);
   if (places.length === 0)
     return <p className="text-[14.5px] text-text-muted">{t.location.empty}</p>;

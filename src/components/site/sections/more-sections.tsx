@@ -29,13 +29,14 @@ import { getPublicMedia } from "@/features/media/queries";
 import { getSettings } from "@/features/settings/queries";
 import { sanitizeHtml } from "@/lib/html-sanitize";
 import { format } from "@/lib/i18n";
-import { cms } from "@/lib/i18n/dictionaries/cms";
+
 import { renderRichText } from "@/lib/rich-text";
 import { videoEmbedUrl, videoThumbnailUrl } from "@/lib/video";
 import { PageForm } from "./page-form";
 import { Carousel, CustomHtmlScripts, SectionMap, VideoFacade } from "./section-clients";
 import { Buttons, withCurrency, type SectionContext } from "./section-parts";
 import { SectionHeading, SectionShell } from "./section-shell";
+import { texts } from "@/lib/i18n/server";
 
 /** Renderers of the section types added with the page builder (08 §1). Server components. */
 
@@ -56,6 +57,7 @@ const initials = (name: string) =>
     .join("");
 
 export async function SearchEmbed({ s, ctx }: { s: Of<"search_embed">; ctx: SectionContext }) {
+  const { cms } = await texts();
   const [{ cards, total, href }, cardCtx] = await Promise.all([
     searchEmbedCards(s.props),
     withCurrency(ctx),
@@ -123,7 +125,8 @@ export async function TextImage({ s, headingIds }: { s: Of<"text_image">; headin
   );
 }
 
-function Stars({ n }: { n: number }) {
+async function Stars({ n }: { n: number }) {
+  const { cms } = await texts();
   return (
     <p
       role="img"
@@ -254,6 +257,7 @@ export async function Faq({ s, schema }: { s: Of<"faq">; schema: boolean }) {
 }
 
 export async function Team({ s }: { s: Of<"team"> }) {
+  const { cms } = await texts();
   const agents = await teamTiles(s.props);
   if (agents.length === 0) return null;
   return (
@@ -353,6 +357,7 @@ export async function DeveloperLogos({ s }: { s: Of<"developer_logos"> }) {
 const postDate = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
 
 export async function BlogPosts({ s }: { s: Of<"blog_posts"> }) {
+  const { cms } = await texts();
   const list = await postCards(s.props);
   if (list.length === 0) return null;
   return (
@@ -413,6 +418,7 @@ export async function BlogPosts({ s }: { s: Of<"blog_posts"> }) {
 }
 
 export async function ContactBlock({ s, ctx }: { s: Of<"contact_block">; ctx: SectionContext }) {
+  const { cms } = await texts();
   const [contact, integrations] = await Promise.all([
     getSettings("contact"),
     getSettings("integrations"),
@@ -612,6 +618,7 @@ const masonryCols = {
 };
 
 export async function Gallery({ s }: { s: Of<"gallery"> }) {
+  const { cms } = await texts();
   const files = await Promise.all(s.props.images.map((img) => getPublicMedia(img.mediaId)));
   const images = s.props.images.flatMap((img, i) =>
     files[i] ? [{ ...img, file: files[i]!, alt: img.alt || files[i]!.alt }] : [],
@@ -681,6 +688,7 @@ export async function Gallery({ s }: { s: Of<"gallery"> }) {
 }
 
 export async function MapSection({ s }: { s: Of<"map"> }) {
+  const { cms } = await texts();
   const [market, contact, integrations, data] = await Promise.all([
     getSettings("market"),
     getSettings("contact"),

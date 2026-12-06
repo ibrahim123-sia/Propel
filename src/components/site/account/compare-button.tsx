@@ -5,12 +5,14 @@ import { ColumnsIcon } from "lucide-react";
 import { useState } from "react";
 import { cn } from "cn";
 import { toggleCompareHome } from "@/features/account/actions";
-import { account } from "@/lib/i18n/dictionaries/account";
+
 import { notify } from "../site-toaster";
 import { loadMe, patchMe, useMe } from "./me";
+import { useTexts } from "@/components/i18n/texts";
 
 /** "Add to compare" (up to 4); works for guests too (kept by the visitor id). */
 function CompareButtonInner({ propertyId, label }: { propertyId: string; label: string }) {
+  const { account } = useTexts();
   const me = useMe();
   const [busy, setBusy] = useState(false);
   const inSet = Boolean(me?.compare.includes(propertyId));

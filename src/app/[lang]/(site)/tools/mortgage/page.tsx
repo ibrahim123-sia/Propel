@@ -7,17 +7,22 @@ import { getSettings } from "@/features/settings/queries";
 import { siteOrigin } from "@/features/site/url";
 import { typicalSale } from "@/features/tools/calculator-data";
 import { incomeBandLabels, parseMortgageParams } from "@/features/tools/calculator-params";
-import { calculators as t } from "@/lib/i18n/dictionaries/calculators";
-import { formatMoney } from "@/lib/money";
 
-export const metadata: Metadata = {
-  title: t.mortgage.metaTitle,
-  description: t.mortgage.metaDescription,
-  alternates: { canonical: "/tools/mortgage" },
-};
+import { formatMoney } from "@/lib/money";
+import { texts } from "@/lib/i18n/server";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { calculators: t } = await texts();
+  return {
+    title: t.mortgage.metaTitle,
+    description: t.mortgage.metaDescription,
+    alternates: { canonical: "/tools/mortgage" },
+  };
+}
 
 /** /tools/mortgage (11 §1). The heading is static; the inputs come from the link. */
-export default function MortgagePage(props: PageProps<"/[lang]/tools/mortgage">) {
+export default async function MortgagePage(props: PageProps<"/[lang]/tools/mortgage">) {
+  const { calculators: t } = await texts();
   return (
     <div className="section-y">
       <div className="container-site flex flex-col gap-8">
@@ -42,6 +47,7 @@ async function Calculator({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const { calculators: t } = await texts();
   const [params, market, typical] = await Promise.all([
     searchParams,
     getSettings("market"),

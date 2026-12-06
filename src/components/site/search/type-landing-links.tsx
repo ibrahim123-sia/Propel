@@ -1,6 +1,6 @@
 import { typeLandingLinks } from "@/features/seo/landing-links";
 import { format } from "@/lib/i18n";
-import { search as t } from "@/lib/i18n/dictionaries/search";
+import { texts } from "@/lib/i18n/server";
 
 /** "Old Harbour by property type": links to the area's type landings with enough homes. */
 export async function TypeLandingLinks({
@@ -10,6 +10,7 @@ export async function TypeLandingLinks({
   location: { slug: string; name: string };
   purpose: "sale" | "rent";
 }) {
+  const { search: t } = await texts();
   const links = await typeLandingLinks(location.slug, purpose);
   if (links.length === 0) return null;
   const root = purpose === "rent" ? "/rent" : "/buy";

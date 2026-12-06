@@ -22,7 +22,7 @@ import { siteUrl } from "@/features/site/url";
 import { getCurrentUser } from "@/lib/auth/guards";
 import { displayPrice, toBaseMinor, type Rates } from "@/lib/currency-display";
 import { format } from "@/lib/i18n";
-import { compare as t } from "@/lib/i18n/dictionaries/compare";
+
 import {
   areaUnitLabels,
   formatArea,
@@ -32,17 +32,22 @@ import {
   type AreaUnit,
   type DistanceUnit,
 } from "@/lib/units";
+import { texts } from "@/lib/i18n/server";
+import type { Texts } from "@/lib/i18n/texts";
 
 /** Per visitor: their own picks (cookie or account), or the ids of a shared link. */
 export const instant = false;
 
-export const metadata: Metadata = {
-  title: t.title,
-  description: t.metaDescription,
-  // Personal and endlessly combinable: never indexed, and not in the sitemap.
-  robots: { index: false, follow: true },
-  alternates: { canonical: "/tools/compare" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { compare: t } = await texts();
+  return {
+    title: t.title,
+    description: t.metaDescription,
+    // Personal and endlessly combinable: never indexed, and not in the sitemap.
+    robots: { index: false, follow: true },
+    alternates: { canonical: "/tools/compare" },
+  };
+}
 
 const longDate = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" });
 
@@ -51,12 +56,14 @@ function handoverText(value: string): string {
   return m ? `Q${Math.ceil(Number(m[2]) / 3)} ${m[1]}` : value;
 }
 
+type CompareText = Texts["compare"];
+
 type Ctx = { code: string; rates: Rates; areaUnit: AreaUnit; distanceUnit: DistanceUnit };
 
 const money = (amount: number, i: CompareItem, ctx: Ctx) =>
   displayPrice(amount, i.currency, ctx.code, ctx.rates).text;
 
-function priceText(i: CompareItem, ctx: Ctx): string {
+function priceText(i: CompareItem, ctx: Ctx, t: CompareText): string {
   if (i.price == null) return t.priceOnRequest;
   const amount = money(i.price, i, ctx);
   if (i.priceFrom) return format(t.from, { price: amount });
@@ -93,7 +100,7 @@ function sizeText(i: CompareItem, unit: AreaUnit): string {
   return formatArea(i.sizeMin, unit);
 }
 
-function place(p: NearestPlace | null, unit: DistanceUnit): ReactNode {
+function place(p: NearestPlace | null, unit: DistanceUnit, t: CompareText): ReactNode {
   if (!p) return "—";
   const time =
     p.seconds != null
@@ -127,6 +134,7 @@ async function ownIds(): Promise<{ ids: string[]; accountEmail: string | null }>
  * On phones the table scrolls sideways with the row names kept in view.
  */
 export default async function ComparePage(props: PageProps<"/[lang]/tools/compare">) {
+  const { compare: t } = await texts();
   const search = await props.searchParams;
   const shared = search.ids !== undefined;
   const own = shared ? null : await ownIds();
@@ -176,7 +184,7 @@ export default async function ComparePage(props: PageProps<"/[lang]/tools/compar
   );
 
   const rows: Row[] = [
-    { key: "price", label: t.rows.price, cells: items.map((i) => priceText(i, ctx)) },
+    { key: "price", label: t.rows.price, cells: items.map((i) => priceText(i, ctx, t)) },
     {
       key: "pricePerArea",
       label: format(t.rows.pricePerArea, { unit }),
@@ -245,19 +253,19 @@ export default async function ComparePage(props: PageProps<"/[lang]/tools/compar
       key: "school",
       label: t.rows.school,
       best: "school",
-      cells: items.map((i) => place(i.nearest.school, ctx.distanceUnit)),
+      cells: items.map((i) => place(i.nearest.school, ctx.distanceUnit, t)),
     },
     {
       key: "transport",
       label: t.rows.transport,
       best: "transport",
-      cells: items.map((i) => place(i.nearest.transport, ctx.distanceUnit)),
+      cells: items.map((i) => place(i.nearest.transport, ctx.distanceUnit, t)),
     },
     {
       key: "shopping",
       label: t.rows.shopping,
       best: "shopping",
-      cells: items.map((i) => place(i.nearest.shopping, ctx.distanceUnit)),
+      cells: items.map((i) => place(i.nearest.shopping, ctx.distanceUnit, t)),
     },
     ...facilityNames.map((name) => ({
       key: `facility:${name}`,

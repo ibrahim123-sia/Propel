@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter as useNextRouter } from "next/navigation";
+import { usePathname as useNextPathname, useRouter as useNextRouter } from "next/navigation";
 import { useMemo } from "react";
-import { localePath } from "@/lib/i18n/locales";
+import { localePath, splitLocale } from "@/lib/i18n/locales";
 import { useLocale } from "./locale-provider";
 
 /** useRouter whose push, replace and prefetch keep the page's language (see ./link.tsx). */
@@ -21,4 +21,9 @@ export function useRouter() {
     }),
     [router, locale],
   );
+}
+
+/** The page's path without its language prefix ("/ar/account" -> "/account"). */
+export function usePathname(): string {
+  return splitLocale(useNextPathname()).path;
 }

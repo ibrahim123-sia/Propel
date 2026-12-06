@@ -5,8 +5,9 @@ import { FormAlert } from "@/components/auth/auth-card";
 import { Button } from "@/components/ui/button";
 import { cancelViewingAction, rescheduleViewingAction } from "@/features/viewings/actions";
 import { format } from "@/lib/i18n";
-import { viewings as t } from "@/lib/i18n/dictionaries/viewings";
+
 import { SlotPicker } from "./slot-picker";
+import { useTexts } from "@/components/i18n/texts";
 
 const longTime = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", {
@@ -19,6 +20,7 @@ const longTime = (iso: string) =>
 
 /** Move or cancel a viewing from its private link (09 §5, no login needed). */
 export function ManageViewing({ token, bookUrl }: { token: string; bookUrl: string }) {
+  const { viewings: t } = useTexts();
   const [mode, setMode] = useState<"idle" | "move" | "cancel">("idle");
   const [start, setStart] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
