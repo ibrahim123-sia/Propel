@@ -259,9 +259,10 @@ only allows in Developer Mode.
 6. AI: pick the provider and backup in Settings → Integrations and paste their keys there, or
    set them as Worker secrets (`wrangler secret put GROQ_API_KEY --env staging`). The search
    index uses Workers AI (the `AI` binding), chosen in the same screen.
-7. Public demo only: set `DEMO_MODE=true` and `DEMO_PASSWORD` on the Worker, and the secrets
-   listed at the top of [`.github/workflows/demo-reset.yml`](.github/workflows/demo-reset.yml)
-   (the demo database, an R2 API token for the media bucket, the app URL and its secrets).
+7. Public demo only: set `DEMO_MODE=true` on the host, and the secrets listed at the top of
+   [`.github/workflows/demo-reset.yml`](.github/workflows/demo-reset.yml) (the demo database,
+   `DEMO_PASSWORD`, R2 S3 keys or a Cloudflare API token with R2 edit for the media bucket, the
+   app URL and its secrets). Client installs never get these secrets, so they never reset.
    The workflow then reseeds the demo every night; "Switch demo market" on the System page
    picks the preset for the next run.
 

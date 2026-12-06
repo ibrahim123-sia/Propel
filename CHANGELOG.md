@@ -136,6 +136,14 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
 
 ### Fixed
 
+- Website assistant: dashes models put inside words (U+2010-U+2013, e.g. "HD‑1396") become "-" in
+  saved and streamed answers, so references and booking links work; web addresses in chat show as
+  links ("Manage your booking", "Open link") instead of long raw text. Cards under an answer follow
+  the purpose the visitor asked for and the latest search (no rentals under a buy request).
+- Admin sessions end after the set hours unused (refreshed hourly while in use), not after the set
+  hours since signing in.
+- The nightly demo reset can write media with a Cloudflare API token (no S3 keys), removes the
+  previous demo's files so the bucket does not grow, and has an hour to finish.
 - Viewing booking by the assistant: free times come day by day with the reason a day has none
   (closed, holiday, too soon, fully booked, past the booking window), nearest to the visitor's
   preferred time, and the same weekday a week later when the day asked is over. The assistant

@@ -62,6 +62,8 @@ const serverEnvSchema = z.object({
   /** Workers AI as a chat provider (features/ai/workers-ai.ts): token with "Workers AI: Read". */
   CLOUDFLARE_ACCOUNT_ID: z.string().trim().optional(),
   CLOUDFLARE_AI_TOKEN: z.string().trim().optional(),
+  /** Scripts outside the Worker (the nightly demo reset): R2 through the API when no S3 keys. */
+  CLOUDFLARE_API_TOKEN: z.string().trim().optional(),
   ANTHROPIC_API_KEY: z.string().trim().optional(),
 
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().default("1x00000000000000000000AA"),

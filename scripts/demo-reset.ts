@@ -5,7 +5,9 @@ import { demoPresets, isDemoPresetKey, type DemoPresetKey } from "../src/db/seed
 import { seedPreset } from "../src/db/seed/run";
 import { backfillEmbeddings } from "../src/features/ai/embeddings";
 import { DEMO_TAGS, nextDemoPreset } from "../src/features/demo/reset";
+import { sql } from "drizzle-orm";
 import { env } from "../src/lib/env";
+import { getStorage } from "../src/lib/storage";
 
 /**
  * `pnpm demo:reset [--preset=haven-dune|us-demo]` (16 §2-3): puts the public demo back to the
@@ -37,6 +39,10 @@ try {
   const preset = demoPresets[key];
   const started = Date.now();
   console.log(`[demo] resetting to "${key}"…`);
+  // The files of today's demo, removed once the new demo is in (the bucket must not grow nightly).
+  const oldFiles = (await db.execute<{ r2_key: string }>(sql`select r2_key from media`)).rows.map(
+    (r) => r.r2_key,
+  );
   const passwords = Object.fromEntries(
     [...preset.admins.map((a) => a.email), ...preset.customers.map((c) => c.email)].map((e) => [
       e,
@@ -48,6 +54,18 @@ try {
     passwords,
     onProgress: (step) => console.log(`  ${step}…`),
   });
+  const storage = await getStorage();
+  let removed = 0;
+  for (const key of oldFiles) {
+    try {
+      await storage.delete([key]);
+      await storage.deletePrefix(`variants/${key}/`);
+      removed++;
+    } catch (err) {
+      console.warn(`[demo] could not delete ${key}: ${(err as Error).message}`);
+    }
+  }
+  console.log(`[demo] removed ${removed} files of the previous demo`);
   const indexed = await backfillEmbeddings(db);
   console.log(
     `[demo] "${key}" loaded in ${Math.round((Date.now() - started) / 1000)} s: ${counts.properties ?? 0} listings, ${indexed.indexed} indexed`,

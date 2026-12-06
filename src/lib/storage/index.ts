@@ -74,6 +74,17 @@ export async function getStorage(): Promise<StorageDriver> {
         }),
       );
     }
+    // No S3 keys but a Cloudflare API token (scripts, e.g. the nightly demo reset): the REST API.
+    if (!isWorkersRuntime() && e.CLOUDFLARE_ACCOUNT_ID && e.CLOUDFLARE_API_TOKEN) {
+      const { r2ApiBucket } = await import("./r2-api");
+      return r2Storage(
+        r2ApiBucket({
+          accountId: e.CLOUDFLARE_ACCOUNT_ID,
+          bucket: e.R2_BUCKET,
+          apiToken: e.CLOUDFLARE_API_TOKEN,
+        }),
+      );
+    }
     return r2Storage(await mediaBucket());
   }
   const { fsStorage } = await import("./fs");
