@@ -152,13 +152,23 @@ export async function addIncoming(
     });
     await db.update(leads).set({ lastActivityAt: input.at }).where(eq(leads.id, conv.leadId));
     // A person is handling this one (the assistant answers its own): their phones hear of it.
-    if (conv.status !== "ai")
-      await notifyAdminsByPush(db, "leadReplied", {
-        title: "A lead replied",
-        body: (input.body || "New message").slice(0, 140),
-        url: `/admin/inbox?c=${conv.id}`,
-        tag: `conv-${conv.id}`,
-      }).catch(() => 0);
+    if (conv.status !== "ai") {
+      const [owner] = await db
+        .select({ agentId: leads.agentId })
+        .from(leads)
+        .where(eq(leads.id, conv.leadId));
+      await notifyAdminsByPush(
+        db,
+        "leadReplied",
+        {
+          title: "A lead replied",
+          body: (input.body || "New message").slice(0, 140),
+          url: `/admin/inbox?c=${conv.id}`,
+          tag: `conv-${conv.id}`,
+        },
+        owner?.agentId ?? null,
+      ).catch(() => 0);
+    }
   }
   return msg!.id;
 }

@@ -47,6 +47,8 @@ function customer(email: string, name = "Sam Visitor"): SessionUser {
     readOnly: false,
     twoFactorEnabled: false,
     adminTheme: "light",
+    adminRole: "owner",
+    agentId: null,
   };
 }
 

@@ -11,7 +11,7 @@ export async function GET(request: Request): Promise<Response> {
   const back = (query: string) =>
     Response.redirect(new URL(`/admin/setup/agents?${query}`, url.origin), 303);
   try {
-    await requireAdmin({ write: true });
+    await requireAdmin({ write: true, area: "admin" });
   } catch {
     return Response.redirect(new URL("/sign-in", url.origin), 303);
   }

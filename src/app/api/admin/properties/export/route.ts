@@ -15,7 +15,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function GET(request: Request): Promise<Response> {
   let actor;
   try {
-    actor = (await requireAdmin()).actor;
+    actor = (await requireAdmin({ area: "reports" })).actor;
   } catch (err) {
     if (err instanceof AuthError)
       return new Response("Please sign in again, then export.", {

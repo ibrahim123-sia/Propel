@@ -8,7 +8,7 @@ import { loadSettings } from "@/features/settings/queries";
 import { offTools } from "@/features/modules/registry";
 import { sha256Hex } from "@/lib/crypto";
 import { hit } from "@/lib/rate-limit";
-import { can, toSessionUser, type AdminContext } from "@/lib/permissions";
+import { can, canUse, toSessionUser, type AdminContext } from "@/lib/permissions";
 import { AiActionError, confirmAction, proposeAction } from "../actions";
 import { adminReadTools } from "../assistant/admin-read-tools";
 import { adminWriteTools } from "../assistant/admin-write-tools";
@@ -57,7 +57,12 @@ export async function authenticateToken(
     );
   if (!row) return { error: "This token is not valid (wrong, revoked or expired)." };
   const user = toSessionUser(row.user as unknown as Record<string, unknown>);
-  if (user.role !== "admin" || !user.isActive || !can(user.role, "admin.assistant"))
+  if (
+    user.role !== "admin" ||
+    !user.isActive ||
+    !can(user.role, "admin.assistant") ||
+    !canUse(user.adminRole, "assistant")
+  )
     return { error: "This token's account cannot use Propel over MCP." };
   await db.update(apiTokens).set({ lastUsedAt: now }).where(eq(apiTokens.id, row.token.id));
   return {

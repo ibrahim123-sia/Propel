@@ -1,4 +1,5 @@
 import "server-only";
+import { crmScope } from "@/features/crm/scope";
 import { and, asc, count, desc, eq, gte, inArray, isNull, lte, sql, type SQL } from "drizzle-orm";
 import { getDb, type DbOrTx } from "@/db/client";
 import { currentAgencyId } from "@/db/schema/_common";
@@ -82,6 +83,9 @@ export async function leadConditions(
   const [market, general] = [await loadSettings("market", db), await loadSettings("general", db)];
   const tz = general.timeZone;
   const where: SQL[] = [eq(leads.agencyId, agency), isNull(leads.mergedIntoId)];
+  // An agent's list (and its export and board) holds their own leads only.
+  const scope = await crmScope();
+  if (scope) where.push(eq(leads.agentId, scope.agentId));
   if (f.q) {
     const digits = f.q.replace(/\D/g, "");
     const parts: SQL[] = [

@@ -10,31 +10,35 @@ import { writeAudit } from "@/lib/audit";
 import { saveViewSchema } from "./schema";
 
 /** Saves the table's current filters under a name (replacing a view with the same name). */
-export const saveView = adminAction(saveViewSchema, { write: true }, async (input, ctx) => {
-  const db = await getDb();
-  return db.transaction(async (tx) => {
-    const [row] = await tx
-      .insert(savedViews)
-      .values({ ...input, createdBy: ctx.user.id, updatedBy: ctx.user.id })
-      .onConflictDoUpdate({
-        target: [savedViews.agencyId, savedViews.tableId, savedViews.name],
-        set: { query: input.query, updatedBy: ctx.user.id },
-      })
-      .returning();
-    await writeAudit(tx, {
-      actor: ctx.actor,
-      action: "saved_view.save",
-      entityType: "saved_view",
-      entityId: row!.id,
-      after: { tableId: row!.tableId, name: row!.name, query: row!.query },
+export const saveView = adminAction(
+  saveViewSchema,
+  { write: true, area: "any" },
+  async (input, ctx) => {
+    const db = await getDb();
+    return db.transaction(async (tx) => {
+      const [row] = await tx
+        .insert(savedViews)
+        .values({ ...input, createdBy: ctx.user.id, updatedBy: ctx.user.id })
+        .onConflictDoUpdate({
+          target: [savedViews.agencyId, savedViews.tableId, savedViews.name],
+          set: { query: input.query, updatedBy: ctx.user.id },
+        })
+        .returning();
+      await writeAudit(tx, {
+        actor: ctx.actor,
+        action: "saved_view.save",
+        entityType: "saved_view",
+        entityId: row!.id,
+        after: { tableId: row!.tableId, name: row!.name, query: row!.query },
+      });
+      return { id: row!.id, name: row!.name, query: row!.query };
     });
-    return { id: row!.id, name: row!.name, query: row!.query };
-  });
-});
+  },
+);
 
 export const deleteView = adminAction(
   z.object({ id: z.uuid() }),
-  { write: true },
+  { write: true, area: "any" },
   async ({ id }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {

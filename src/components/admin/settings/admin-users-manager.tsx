@@ -31,7 +31,9 @@ import {
   resetAdminTwoFactor,
   revokeApiToken,
   setAdminActive,
+  setAdminRole,
 } from "@/features/admin-users/manage";
+import type { AdminRole } from "@/db/schema/auth";
 import type { AdminRow, ApiTokenRow } from "@/features/admin-users/queries";
 import type { ActionResult } from "@/lib/action-result";
 
@@ -60,14 +62,22 @@ export function AdminUsersManager({
   tokens,
   currentUserId,
   readOnly,
+  agents,
 }: {
   admins: AdminRow[];
   tokens: ApiTokenRow[];
   currentUserId: string;
   readOnly: boolean;
+  /** Agent profiles an agent login can be linked to (Setup -> Agents). */
+  agents: Array<{ id: string; name: string }>;
 }) {
   const router = useRouter();
-  const [inviting, setInviting] = useState<{ name: string; email: string } | null>(null);
+  const [inviting, setInviting] = useState<{
+    name: string;
+    email: string;
+    adminRole: AdminRole;
+    agentId: string | null;
+  } | null>(null);
   const [inviteErrors, setInviteErrors] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
   const inviteForm = useId();
@@ -83,10 +93,16 @@ export function AdminUsersManager({
     <div className="flex flex-col gap-6">
       <FormSection
         title="Admins"
-        description="Every admin can use the whole portal. Each one signs in with a password and two-step verification."
+        description="Owner: everything. Manager: everything but security, integrations and admin users. Agent: their own leads, chats and viewings, and listings. Marketing: the website, campaigns and media. Everyone signs in with a password and two-step verification."
         actions={
           !readOnly && (
-            <Button type="button" size="sm" onClick={() => setInviting({ name: "", email: "" })}>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() =>
+                setInviting({ name: "", email: "", adminRole: "manager", agentId: null })
+              }
+            >
               <UserPlusIcon /> Invite an admin
             </Button>
           )
@@ -98,6 +114,9 @@ export function AdminUsersManager({
               <tr className="border-b border-border text-[12px] text-text-muted">
                 <th scope="col" className="py-2 pe-3 text-start font-semibold">
                   Admin
+                </th>
+                <th scope="col" className="px-3 py-2 text-start font-semibold">
+                  Role
                 </th>
                 <th scope="col" className="px-3 py-2 text-start font-semibold">
                   Status
@@ -123,6 +142,18 @@ export function AdminUsersManager({
                         {self && <span className="font-normal text-text-muted">(you)</span>}
                       </p>
                       <p className="text-text-muted">{a.email}</p>
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <RoleCell
+                        admin={a}
+                        agents={agents}
+                        disabled={readOnly || a.readOnly || busy}
+                        onChange={async (adminRole, agentId) => {
+                          setBusy(true);
+                          await run(setAdminRole({ id: a.id, adminRole, agentId }), "Role saved");
+                          setBusy(false);
+                        }}
+                      />
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="flex flex-wrap gap-1">
@@ -209,6 +240,25 @@ export function AdminUsersManager({
                 onChange={(email) => setInviting((v) => v && { ...v, email })}
                 error={inviteErrors.email?.[0]}
               />
+              <SelectField
+                label="Role"
+                value={inviting.adminRole}
+                onChange={(adminRole) =>
+                  setInviting((v) => v && { ...v, adminRole: adminRole as AdminRole })
+                }
+                options={roleOptions}
+              />
+              {inviting.adminRole === "agent" && (
+                <SelectField
+                  label="Agent profile (their leads)"
+                  value={inviting.agentId ?? ""}
+                  onChange={(agentId) =>
+                    setInviting((v) => v && { ...v, agentId: agentId || null })
+                  }
+                  placeholder="Choose the agent"
+                  options={agents.map((g) => ({ value: g.id, label: g.name }))}
+                />
+              )}
             </form>
           )}
           <DialogFooter>
@@ -545,5 +595,47 @@ function ApiTokens({
         </DialogContent>
       </Dialog>
     </FormSection>
+  );
+}
+
+const roleOptions: Array<{ value: AdminRole; label: string }> = [
+  { value: "owner", label: "Owner" },
+  { value: "manager", label: "Manager" },
+  { value: "agent", label: "Agent" },
+  { value: "marketing", label: "Marketing" },
+];
+
+/** An admin's role, and for an agent the profile whose leads are theirs. */
+function RoleCell({
+  admin,
+  agents,
+  disabled,
+  onChange,
+}: {
+  admin: AdminRow;
+  agents: Array<{ id: string; name: string }>;
+  disabled: boolean;
+  onChange: (role: AdminRole, agentId: string | null) => Promise<void>;
+}) {
+  return (
+    <div className="flex min-w-40 flex-col gap-1.5">
+      <SelectField
+        label="Role"
+        value={admin.adminRole}
+        disabled={disabled}
+        onChange={(role) => void onChange(role as AdminRole, admin.agentId)}
+        options={roleOptions}
+      />
+      {admin.adminRole === "agent" && (
+        <SelectField
+          label="Agent profile"
+          value={admin.agentId ?? ""}
+          disabled={disabled}
+          placeholder="Link an agent profile"
+          onChange={(agentId) => void onChange("agent", agentId || null)}
+          options={agents.map((g) => ({ value: g.id, label: g.name }))}
+        />
+      )}
+    </div>
   );
 }

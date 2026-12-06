@@ -1,4 +1,4 @@
-import type { UserRole } from "@/db/schema/auth";
+import type { AdminRole, UserRole } from "@/db/schema/auth";
 import type { AuditActor } from "@/lib/audit";
 
 /**
@@ -28,6 +28,31 @@ export function can(role: Role, permission: Permission): boolean {
   return (permissions[permission] as readonly Role[]).includes(role);
 }
 
+/**
+ * Parts of the admin and which admin roles may use them (checked on every admin page and
+ * action). "crm" is scoped for agents: their own leads, contacts, conversations and viewings.
+ */
+export const adminAreas = {
+  /** Personal things every admin may do: theme, their phone notifications, sign out. */
+  any: ["owner", "manager", "agent", "marketing"],
+  crm: ["owner", "manager", "agent"],
+  listings: ["owner", "manager", "agent"],
+  media: ["owner", "manager", "agent", "marketing"],
+  website: ["owner", "manager", "marketing"],
+  reports: ["owner", "manager"],
+  setup: ["owner", "manager"],
+  settings: ["owner", "manager"],
+  /** Security, integrations, admin users, audit log, API tokens. */
+  admin: ["owner"],
+  /** The admin AI assistant and MCP: they read across the agency. */
+  assistant: ["owner", "manager"],
+} as const satisfies Record<string, readonly AdminRole[]>;
+export type AdminArea = keyof typeof adminAreas;
+
+export function canUse(role: AdminRole, area: AdminArea): boolean {
+  return (adminAreas[area] as readonly AdminRole[]).includes(role);
+}
+
 export type SessionUser = {
   id: string;
   name: string;
@@ -40,6 +65,10 @@ export type SessionUser = {
   readOnly: boolean;
   twoFactorEnabled: boolean;
   adminTheme: "light" | "dark";
+  /** Admins: owner, manager, agent or marketing. */
+  adminRole: AdminRole;
+  /** An agent's own profile (their leads); null for other roles. */
+  agentId: string | null;
 };
 
 export type AuthErrorCode =
@@ -74,6 +103,11 @@ export type AdminCheck = {
   sensitive?: boolean;
   /** The 2FA setup screen itself must be reachable before 2FA is on. */
   allowWithoutTwoFactor?: boolean;
+  /**
+   * The part of the admin this belongs to; roles outside it are refused. Unset means the
+   * settings area (owner and manager), so nothing new is open to agents by accident.
+   */
+  area?: AdminArea;
 };
 
 export type SecurityPolicy = {
@@ -82,6 +116,8 @@ export type SecurityPolicy = {
   reauthMinutes: number;
   /** DEMO_MODE: false shuts the read-only demo viewer out (agency installs never have one). */
   demoMode?: boolean;
+  /** Roles that must use two-step verification when it is required (default: all). */
+  require2faRoles?: readonly AdminRole[];
 };
 
 /** Pure decision used by requireAdmin(); unit-tested without a request. */
@@ -98,8 +134,11 @@ export function checkAdmin(
   const age = now.getTime() - signedInAt.getTime();
   if (age > policy.adminSessionHours * 3_600_000) return "SESSION_EXPIRED";
   // The shared demo viewer cannot set up two-step verification (it would lock others out).
-  if (policy.require2fa && !user.twoFactorEnabled && !check.allowWithoutTwoFactor && !user.readOnly)
+  const needs2fa =
+    policy.require2fa && (policy.require2faRoles ?? [user.adminRole]).includes(user.adminRole);
+  if (needs2fa && !user.twoFactorEnabled && !check.allowWithoutTwoFactor && !user.readOnly)
     return "TWO_FACTOR_REQUIRED";
+  if (!canUse(user.adminRole, check.area ?? "settings")) return "FORBIDDEN";
   if (check.write && user.readOnly) return "READ_ONLY";
   if (check.sensitive && age > policy.reauthMinutes * 60_000) return "REAUTH_REQUIRED";
   return null;
@@ -118,5 +157,11 @@ export function toSessionUser(raw: Record<string, unknown>): SessionUser {
     readOnly: raw.readOnly === true,
     twoFactorEnabled: raw.twoFactorEnabled === true,
     adminTheme: raw.adminTheme === "dark" ? "dark" : "light",
+    adminRole: (["owner", "manager", "agent", "marketing"] as const).includes(
+      raw.adminRole as AdminRole,
+    )
+      ? (raw.adminRole as AdminRole)
+      : "owner",
+    agentId: typeof raw.agentId === "string" && raw.agentId ? raw.agentId : null,
   };
 }

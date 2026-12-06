@@ -313,6 +313,10 @@ export const leadsSchema = z.object({
     .default("listing_agent"),
   duplicateMatching: z.enum(["email", "phone", "both"]).default("both"),
   followUpAfterDays: z.number().int().min(0).max(90).default(3),
+  /** Agents see every lead, not only their own (roles). */
+  agentsSeeAllLeads: z.boolean().default(false),
+  /** Agents may edit their own listings (all are visible to them). */
+  agentsEditListings: z.boolean().default(true),
   /**
    * Automatic follow-up sequence: up to 5 steps after a lead goes quiet (days counted from the
    * lead's last message), each on WhatsApp (else email) with a message template. It stops when
@@ -754,6 +758,10 @@ export const legalSchema = z.object({
 /* 12. Admin users and security ---------------------------------------------- */
 export const securitySchema = z.object({
   require2fa: z.boolean().default(true),
+  /** Which admin roles must use two-step verification when it is required. */
+  require2faRoles: z
+    .array(z.enum(["owner", "manager", "agent", "marketing"]))
+    .default(["owner", "manager", "agent", "marketing"]),
   adminSessionHours: z.number().int().min(1).max(72).default(12),
   customerSessionDays: z.number().int().min(1).max(90).default(30),
   googleSignIn: z.boolean().default(false),

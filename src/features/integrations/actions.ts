@@ -19,7 +19,7 @@ async function statusOf(key: (typeof secretKeys)[number]) {
 /** Saves a key encrypted (04 §8). It is never sent back: the screen shows it masked. */
 export const saveIntegrationKey = adminAction(
   z.object({ key: z.enum(secretKeys), value: z.string().trim().min(1, "Paste the key").max(4000) }),
-  { write: true, sensitive: true },
+  { write: true, sensitive: true, area: "admin" },
   async ({ key, value }, ctx) => {
     const db = await getDb();
     await db.transaction((tx) => setSecret(tx, key, value, ctx.actor));
@@ -29,7 +29,7 @@ export const saveIntegrationKey = adminAction(
 
 export const removeIntegrationKey = adminAction(
   z.object({ key: z.enum(secretKeys) }),
-  { write: true, sensitive: true },
+  { write: true, sensitive: true, area: "admin" },
   async ({ key }, ctx) => {
     const db = await getDb();
     await db.transaction((tx) => deleteSecret(tx, key, ctx.actor));
@@ -43,7 +43,7 @@ export const removeIntegrationKey = adminAction(
  */
 export const generateIntegrationKey = adminAction(
   z.object({ key: z.enum(generatableSecrets) }),
-  { write: true, sensitive: true },
+  { write: true, sensitive: true, area: "admin" },
   async ({ key }, ctx) => {
     const value = randomToken(40);
     const db = await getDb();
@@ -54,7 +54,7 @@ export const generateIntegrationKey = adminAction(
 
 export const testIntegration = adminAction(
   z.object({ name: z.enum(testableIntegrations) }),
-  { write: true },
+  { write: true, area: "admin" },
   async ({ name }) => {
     const result = await runCheck(name);
     const all = await listSecretStatus();

@@ -11,7 +11,7 @@ export const findListings = adminAction(
     q: z.string().trim().max(100).default(""),
     ids: z.array(z.uuid()).max(50).default([]),
   }),
-  {},
+  { area: "media" },
   async ({ q, ids }) => {
     const db = await getDb();
     return ids.length ? listingOptionsById(db, ids) : searchListingOptions(db, q);

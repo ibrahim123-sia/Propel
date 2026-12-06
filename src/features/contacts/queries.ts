@@ -1,4 +1,5 @@
 import "server-only";
+import { contactInScope, crmScope } from "@/features/crm/scope";
 import { and, asc, count, desc, eq, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 import type { DbOrTx } from "@/db/client";
 import { currentAgencyId } from "@/db/schema/_common";
@@ -44,7 +45,8 @@ export async function listContacts(
   params: TableParams<ContactSort>,
   db: DbOrTx,
 ): Promise<{ rows: ContactRow[]; total: number }> {
-  const where = and(...searchWhere(params.q));
+  // An agent sees the contacts of their own leads (roles).
+  const where = and(...searchWhere(params.q), contactInScope(await crmScope(), contacts.id));
   const column =
     params.sort.id === "name"
       ? sql`lower(${contacts.name})`
@@ -88,7 +90,13 @@ export async function loadContactPage(db: DbOrTx, id: string) {
   const [contact] = await db
     .select()
     .from(contacts)
-    .where(and(eq(contacts.id, id), eq(contacts.agencyId, agency)));
+    .where(
+      and(
+        eq(contacts.id, id),
+        eq(contacts.agencyId, agency),
+        contactInScope(await crmScope(), contacts.id),
+      ),
+    );
   if (!contact) return null;
   const leadRows = await db
     .select({

@@ -1,5 +1,6 @@
 "use client";
 
+import { inviteAdmin } from "@/features/admin-users/manage";
 import { CalendarIcon, PlusIcon, UserRoundIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
@@ -28,7 +29,8 @@ type Editing = { id: string | null; data: AgentInput; row: AgentRow | null };
 
 /**
  * Setup -> Agents (03, 07 §1): agent profiles shown on the site and used for assignment.
- * Agents do not log in; their notifications go to the email and WhatsApp set here.
+ * An agent can get their own login ("Invite to sign in": role agent, their leads only);
+ * notifications go to the email and WhatsApp set here.
  */
 export function AgentsManager({
   agents: initial,
@@ -216,6 +218,24 @@ export function AgentsManager({
                       router.refresh();
                     }}
                   />
+                )}
+                {editing?.id && editing.data.email && (
+                  <Button
+                    variant="ghost"
+                    onClick={async () => {
+                      // The agent's own login, linked to this profile (owners only).
+                      const res = await inviteAdmin({
+                        name: editing.data.name,
+                        email: editing.data.email!,
+                        adminRole: "agent",
+                        agentId: editing.id,
+                      });
+                      if (!res.ok) return toast.error(res.error);
+                      toast.success(`Sign-in invite sent to ${editing.data.email}`);
+                    }}
+                  >
+                    Invite to sign in
+                  </Button>
                 )}
               </div>
               <div className="flex gap-2">

@@ -13,7 +13,7 @@ import { newShortCode, sitePath, utmLinkInputSchema } from "./links";
 /** Admin -> Campaigns: save a UTM link (09 §2). New links get a unique short code. */
 export const saveUtmLink = adminAction(
   z.object({ id: z.uuid().nullable(), data: utmLinkInputSchema }),
-  { write: true },
+  { write: true, area: "website" },
   async ({ id, data }, ctx) => {
     const basePath = sitePath(data.baseUrl, siteOrigin());
     if (!basePath)
@@ -77,7 +77,7 @@ export const saveUtmLink = adminAction(
 
 export const deleteUtmLink = adminAction(
   z.object({ id: z.uuid() }),
-  { write: true },
+  { write: true, area: "website" },
   async ({ id }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {

@@ -111,7 +111,9 @@ export const adminNav: AdminNavGroup[] = [
 
 /** The menu without the pages of modules that are off (Settings -> Modules). */
 export function enabledNav(hidden: readonly string[] = []): AdminNavGroup[] {
-  const isHidden = (href: string) => hidden.some((h) => href === h || href.startsWith(`${h}/`));
+  // The dashboard (/admin) hides only itself, not every page under it.
+  const isHidden = (href: string) =>
+    hidden.some((h) => href === h || (h !== "/admin" && href.startsWith(`${h}/`)));
   return adminNav
     .map((g) => ({ ...g, items: g.items.filter((i) => i.enabled && !isHidden(i.href)) }))
     .filter((g) => g.items.length > 0);

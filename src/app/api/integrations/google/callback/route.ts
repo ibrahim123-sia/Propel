@@ -14,7 +14,7 @@ export async function GET(request: Request): Promise<Response> {
     Response.redirect(new URL(`/admin/setup/agents?${query}`, url.origin), 303);
   let actor;
   try {
-    actor = (await requireAdmin({ write: true })).actor;
+    actor = (await requireAdmin({ write: true, area: "admin" })).actor;
   } catch {
     return Response.redirect(new URL("/sign-in", url.origin), 303);
   }

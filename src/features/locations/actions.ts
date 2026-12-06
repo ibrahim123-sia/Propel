@@ -18,7 +18,7 @@ import { locationInputSchema, validParentLevel, wouldCycle } from "./schema";
 
 export const saveLocation = adminAction(
   z.object({ id: z.uuid().nullable(), data: locationInputSchema }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ id, data }, ctx) => {
     const db = await getDb();
     const nodes = await listLocationNodes(db);
@@ -122,7 +122,7 @@ export const saveLocation = adminAction(
 
 export const deleteLocation = adminAction(
   z.object({ id: z.uuid() }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ id }, ctx) => {
     const db = await getDb();
     const before = await getLocationForAdmin(id, db);
@@ -159,7 +159,7 @@ export const deleteLocation = adminAction(
 
 export const reorderLocations = adminAction(
   z.object({ parentId: z.uuid().nullable(), ids: z.array(z.uuid()).min(1).max(1000) }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ parentId, ids }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {
@@ -188,12 +188,14 @@ export const reorderLocations = adminAction(
 );
 
 /** Address search for the pin picker (Google Geocoding when a key is configured). */
-export const geocodeAddress = adminAction(z.string().trim().min(2).max(200), {}, async (query) =>
-  geocodeQuery(query),
+export const geocodeAddress = adminAction(
+  z.string().trim().min(2).max(200),
+  { area: "setup" },
+  async (query) => geocodeQuery(query),
 );
 
 /** Full record for the editor (geometry included), loaded when a node is selected. */
-export const getLocationDetail = adminAction(z.uuid(), {}, async (id) => {
+export const getLocationDetail = adminAction(z.uuid(), { area: "setup" }, async (id) => {
   const db = await getDb();
   const row = await getLocationForAdmin(id, db);
   if (!row) throw new ActionError("This location no longer exists.", "NOT_FOUND");

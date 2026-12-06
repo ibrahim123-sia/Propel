@@ -2,7 +2,7 @@ import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { getDb, type DbOrTx } from "@/db/client";
 import { currentAgencyId } from "@/db/schema/_common";
-import { apiTokens, users } from "@/db/schema/auth";
+import { apiTokens, users, type AdminRole } from "@/db/schema/auth";
 
 export type AdminRow = {
   id: string;
@@ -11,6 +11,8 @@ export type AdminRow = {
   isActive: boolean;
   readOnly: boolean;
   twoFactorEnabled: boolean;
+  adminRole: AdminRole;
+  agentId: string | null;
   lastLoginAt: string | null;
   createdAt: string;
   invitedByName: string | null;
@@ -37,6 +39,8 @@ export async function listAdmins(db?: DbOrTx): Promise<AdminRow[]> {
     isActive: u.isActive,
     readOnly: u.readOnly,
     twoFactorEnabled: u.twoFactorEnabled,
+    adminRole: u.adminRole,
+    agentId: u.agentId,
     lastLoginAt: u.lastLoginAt?.toISOString() ?? null,
     createdAt: u.createdAt.toISOString(),
     invitedByName,

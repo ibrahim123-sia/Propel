@@ -1,5 +1,6 @@
 "use server";
 
+import { assertViewingInScope } from "@/features/crm/scope";
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import { adminAction } from "@/lib/actions";
@@ -28,8 +29,10 @@ async function instantOf(db: Awaited<ReturnType<typeof getDb>>, w: z.infer<typeo
 
 export const setViewingStatusAction = adminAction(
   z.object({ id: z.uuid(), status: z.enum(["confirmed", "done", "no_show", "cancelled"]) }),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ id, status }, ctx) => {
+    // An agent only handles their own viewings (roles).
+    await assertViewingInScope(await getDb(), id);
     const row = await setViewingStatus(await getDb(), { id, status, actor: ctx.actor });
     return { id: row.id, status: row.status };
   },
@@ -42,8 +45,10 @@ export const moveViewingAction = adminAction(
     agentId: z.uuid().nullable().optional(),
     force: z.boolean().default(false),
   }),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ id, when: w, agentId, force }, ctx) => {
+    // An agent only handles their own viewings (roles).
+    await assertViewingInScope(await getDb(), id);
     const db = await getDb();
     const start = await instantOf(db, w);
     await moveViewing(db, { id, start, agentId, force, actor: ctx.actor });
@@ -53,8 +58,10 @@ export const moveViewingAction = adminAction(
 
 export const saveViewingNotesAction = adminAction(
   z.object({ id: z.uuid(), notes: z.string().trim().max(2000) }),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ id, notes }, ctx) => {
+    // An agent only handles their own viewings (roles).
+    await assertViewingInScope(await getDb(), id);
     await saveViewingNotes(await getDb(), { id, notes, actor: ctx.actor });
     return { id };
   },
@@ -90,7 +97,7 @@ export const createViewingAction = adminAction(
           message: "Enter a phone number or an email address",
         });
     }),
-  { write: true },
+  { write: true, area: "crm" },
   async (input, ctx) => {
     const db = await getDb();
     const start = await instantOf(db, input.when);
@@ -129,7 +136,7 @@ export const saveOverrideAction = adminAction(
       if (!v.blocked && !v.hours?.length)
         ctx.addIssue({ code: "custom", path: ["hours"], message: "Add the hours for that day" });
     }),
-  { write: true },
+  { write: true, area: "crm" },
   async (input, ctx) => {
     const row = await saveOverride(await getDb(), { ...input, actor: ctx.actor });
     return { id: row.id };
@@ -138,7 +145,7 @@ export const saveOverrideAction = adminAction(
 
 export const deleteOverrideAction = adminAction(
   z.object({ id: z.uuid() }),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ id }, ctx) => {
     await deleteOverride(await getDb(), id, ctx.actor);
     return { id };

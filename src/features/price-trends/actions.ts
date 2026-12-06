@@ -29,7 +29,7 @@ async function toStored(median: number, purpose: "sale" | "rent") {
 /** Every figure for a location, newest first, in the market's units (Setup -> Locations). */
 export const listPriceFigures = adminAction(
   z.strictObject({ locationId: z.uuid() }),
-  {},
+  { area: "setup" },
   async ({ locationId }): Promise<PriceFigureRow[]> => {
     const db = await getDb();
     const market = await loadSettings("market", db);
@@ -65,7 +65,7 @@ export const listPriceFigures = adminAction(
 /** Adds or changes an admin-entered monthly figure (audited). */
 export const savePriceFigure = adminAction(
   priceFigureSchema,
-  { write: true },
+  { write: true, area: "setup" },
   async (input, ctx) => {
     const db = await getDb();
     const agency = currentAgencyId();
@@ -168,7 +168,7 @@ export const savePriceFigure = adminAction(
 /** Deletes an admin-entered figure (agency data comes back with the next monthly run). */
 export const deletePriceFigure = adminAction(
   z.strictObject({ id: z.uuid() }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ id }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {

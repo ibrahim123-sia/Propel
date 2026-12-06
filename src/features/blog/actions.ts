@@ -17,36 +17,40 @@ import { categoryInputSchema, newPostSchema, postInputSchema, tagNameSchema } fr
 import { categorySlug, postSlug, revalidatePost } from "./write";
 
 /** "New post" (08 §3): a draft with this title, by the admin who made it; the editor opens next. */
-export const createPost = adminAction(newPostSchema, { write: true }, async ({ title }, ctx) => {
-  const db = await getDb();
-  const created = await db.transaction(async (tx) => {
-    const [row] = await tx
-      .insert(posts)
-      .values({
-        title,
-        slug: await postSlug(tx, title, null),
-        authorUserId: ctx.user.id,
-        createdBy: ctx.user.id,
-        updatedBy: ctx.user.id,
-      })
-      .returning();
-    await writeAudit(tx, {
-      actor: ctx.actor,
-      action: "post.create",
-      entityType: "post",
-      entityId: row!.id,
-      after: { title: row!.title, slug: row!.slug },
+export const createPost = adminAction(
+  newPostSchema,
+  { write: true, area: "website" },
+  async ({ title }, ctx) => {
+    const db = await getDb();
+    const created = await db.transaction(async (tx) => {
+      const [row] = await tx
+        .insert(posts)
+        .values({
+          title,
+          slug: await postSlug(tx, title, null),
+          authorUserId: ctx.user.id,
+          createdBy: ctx.user.id,
+          updatedBy: ctx.user.id,
+        })
+        .returning();
+      await writeAudit(tx, {
+        actor: ctx.actor,
+        action: "post.create",
+        entityType: "post",
+        entityId: row!.id,
+        after: { title: row!.title, slug: row!.slug },
+      });
+      return row!;
     });
-    return row!;
-  });
-  revalidatePost(created.id);
-  return { id: created.id };
-});
+    revalidatePost(created.id);
+    return { id: created.id };
+  },
+);
 
 /** The post editor's save (autosave every 10 s and the Save button). */
 export const savePost = adminAction(
   z.object({ id: z.uuid(), data: postInputSchema, expectedUpdatedAt: z.iso.datetime() }),
-  { write: true },
+  { write: true, area: "website" },
   async ({ id, data, expectedUpdatedAt }, ctx) => {
     const db = await getDb();
     const result = await db.transaction((tx) =>
@@ -60,7 +64,7 @@ export const savePost = adminAction(
 /** Publish now, schedule or unpublish. */
 export const setPostPublishing = adminAction(
   publishingSchema,
-  { write: true },
+  { write: true, area: "website" },
   async (input, ctx) => {
     const db = await getDb();
     const result = await db.transaction((tx) =>
@@ -73,7 +77,7 @@ export const setPostPublishing = adminAction(
 
 export const deletePost = adminAction(
   z.object({ id: z.uuid() }),
-  { write: true },
+  { write: true, area: "website" },
   async ({ id }, ctx) => {
     const db = await getDb();
     await db.transaction((tx) => deletePostRecord(tx, id, { actor: ctx.actor }));
@@ -87,7 +91,7 @@ export const deletePost = adminAction(
 /** Add or edit a category; a changed slug keeps the old category page working (301). */
 export const saveCategory = adminAction(
   z.object({ id: z.uuid().nullable(), data: categoryInputSchema }),
-  { write: true },
+  { write: true, area: "website" },
   async ({ id, data }, ctx) => {
     const db = await getDb();
     const saved = await db.transaction(async (tx) => {
@@ -159,7 +163,7 @@ export const saveCategory = adminAction(
 /** The order of the category tabs on /insights. */
 export const reorderCategories = adminAction(
   z.object({ ids: z.array(z.uuid()).min(1).max(200) }),
-  { write: true },
+  { write: true, area: "website" },
   async ({ ids }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {
@@ -183,7 +187,7 @@ export const reorderCategories = adminAction(
 /** Deleting a category leaves its posts without one (they stay published). */
 export const deleteCategory = adminAction(
   z.object({ id: z.uuid() }),
-  { write: true },
+  { write: true, area: "website" },
   async ({ id }, ctx) => {
     const db = await getDb();
     const result = await db.transaction(async (tx) => {
@@ -218,7 +222,7 @@ export const deleteCategory = adminAction(
 /** Rename a tag; renaming it to another tag's name merges the two. */
 export const renameTag = adminAction(
   z.object({ id: z.uuid(), name: tagNameSchema }),
-  { write: true },
+  { write: true, area: "website" },
   async ({ id, name }, ctx) => {
     const db = await getDb();
     const result = await db.transaction(async (tx) => {
@@ -278,7 +282,7 @@ export const renameTag = adminAction(
 /** Delete tags; posts simply lose them. */
 export const deleteTags = adminAction(
   z.object({ ids: z.array(z.uuid()).min(1).max(500) }),
-  { write: true },
+  { write: true, area: "website" },
   async ({ ids }, ctx) => {
     const db = await getDb();
     const removed = await db.transaction(async (tx) => {

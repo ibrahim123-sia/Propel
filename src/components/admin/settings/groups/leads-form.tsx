@@ -96,6 +96,24 @@ export function LeadsSettingsForm({ initial, readOnly }: { initial: Leads; readO
           </FormSection>
 
           <FormSection
+            title="Agents"
+            description="Agents sign in with their own login (Settings -> Admin users) and work their own leads, conversations and viewings."
+          >
+            <SwitchField
+              label="Agents can see all leads"
+              description="Off: each agent sees only the leads assigned to them."
+              checked={value.agentsSeeAllLeads}
+              onChange={(agentsSeeAllLeads) => set({ agentsSeeAllLeads })}
+            />
+            <SwitchField
+              label="Agents can edit their own listings"
+              description="They always see every listing; this lets them change the ones they are the agent for."
+              checked={value.agentsEditListings}
+              onChange={(agentsEditListings) => set({ agentsEditListings })}
+            />
+          </FormSection>
+
+          <FormSection
             title="Automatic follow-ups"
             description="When a lead goes quiet, Propel writes to them for you: on WhatsApp (an approved template outside the 24-hour window), else by email. It stops when they reply, someone on the team writes, the stage moves to Viewing, Offer, Won or Lost, a viewing is booked, or they opt out (STOP or the link in the email). Nothing is sent between 21:00 and 09:00."
           >

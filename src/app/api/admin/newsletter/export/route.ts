@@ -10,7 +10,7 @@ export async function GET(request: Request): Promise<Response> {
   let actor;
   try {
     // Personal data: the read-only demo viewer can look but not take a copy.
-    actor = (await requireAdmin({ write: true })).actor;
+    actor = (await requireAdmin({ write: true, area: "reports" })).actor;
   } catch (err) {
     if (err instanceof AuthError && err.code === "READ_ONLY")
       return new Response("The read-only demo cannot export personal data.", {

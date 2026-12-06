@@ -17,7 +17,7 @@ export const updateSetupChecklist = adminAction(
       closed: z.boolean().optional(),
     })
     .strict(),
-  { write: true },
+  { write: true, area: "settings" },
   async (input, ctx) => {
     const db = await getDb();
     const current = await loadSettings("setup", db);

@@ -13,7 +13,7 @@ import { lngLatSchema as lngLat, poiInputSchema } from "./schema";
 
 export const savePoi = adminAction(
   z.object({ id: z.uuid().nullable(), data: poiInputSchema }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ id, data }, ctx) => {
     const db = await getDb();
     const values = {
@@ -60,7 +60,7 @@ export const savePoi = adminAction(
 
 export const setPoisActive = adminAction(
   z.object({ ids: z.array(z.uuid()).min(1).max(500), active: z.boolean() }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ ids, active }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {
@@ -82,7 +82,7 @@ export const setPoisActive = adminAction(
 /** Hard delete. Listing distances that used a place are removed with it (re-computed later). */
 export const deletePois = adminAction(
   z.object({ ids: z.array(z.uuid()).min(1).max(500) }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ ids }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {
@@ -118,7 +118,7 @@ export const searchGooglePlaces = adminAction(
     center: lngLat,
     radiusM: z.number().int().min(100).max(50_000),
   }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ poiTypeId, center, radiusM }) => {
     const db = await getDb();
     await assertImportAllowed(db);
@@ -178,7 +178,7 @@ export const importGooglePlaces = adminAction(
       .min(1)
       .max(60),
   }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ poiTypeId, places }, ctx) => {
     const db = await getDb();
     await assertImportAllowed(db);

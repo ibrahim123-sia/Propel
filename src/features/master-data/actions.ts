@@ -45,7 +45,7 @@ async function findRow(
 /** Create or update one item. Slugs (property types) are generated and kept unique. */
 export const saveMasterItem = adminAction(
   z.object({ kind: kindSchema, id: z.uuid().nullable(), data: z.unknown() }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ kind, id, data }, ctx) => {
     const parsed = masterSchemas[kind].safeParse(data);
     if (!parsed.success) {
@@ -130,7 +130,7 @@ export const saveMasterItem = adminAction(
 /** Drag-to-reorder: stores the new order. */
 export const reorderMasterItems = adminAction(
   z.object({ kind: kindSchema, ids: z.array(z.uuid()).min(1).max(500) }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ kind, ids }, ctx) => {
     const db = await getDb();
     const table = genericTable(kind);
@@ -156,7 +156,7 @@ export const reorderMasterItems = adminAction(
 /** Safe delete (07 §1): blocked while anything still uses the item. */
 export const deleteMasterItem = adminAction(
   z.object({ kind: kindSchema, id: z.uuid() }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ kind, id }, ctx) => {
     const db = await getDb();
     const before = await findRow(kind, id);
@@ -187,7 +187,7 @@ export const deleteMasterItem = adminAction(
 /** "Merge into…": moves every reference to the target, then deletes the source. */
 export const mergeMasterItem = adminAction(
   z.object({ kind: kindSchema, fromId: z.uuid(), toId: z.uuid() }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ kind, fromId, toId }, ctx) => {
     if (fromId === toId)
       throw new ActionError("Choose a different item to merge into.", "SAME_ITEM");

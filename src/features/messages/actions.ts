@@ -23,7 +23,7 @@ const where = (channel: "email" | "whatsapp", key: string) =>
 /** Settings -> Message templates: the agency's own wording (or turned off) for one message. */
 export const saveMessageTemplate = adminAction(
   templateSaveSchema,
-  { write: true },
+  { write: true, area: "settings" },
   async ({ key, channel, subject, body, isActive }, ctx) => {
     const db = await getDb();
     const def = (templateDefaults as Record<string, TemplateDefault>)[key]!;
@@ -71,7 +71,7 @@ export const saveMessageTemplate = adminAction(
 /** Back to the built-in wording (and on again). */
 export const resetMessageTemplate = adminAction(
   templateKeySchema,
-  { write: true },
+  { write: true, area: "settings" },
   async ({ key, channel }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {
@@ -95,7 +95,7 @@ export const resetMessageTemplate = adminAction(
  */
 export const saveWhatsappMapping = adminAction(
   whatsappMappingSchema,
-  { write: true, sensitive: true },
+  { write: true, sensitive: true, area: "settings" },
   async ({ key, name, language, variables }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {

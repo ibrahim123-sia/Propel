@@ -16,7 +16,7 @@ import { applyLeadAgent } from "./stage";
 /** Add lead (09 §1 #19): walk-ins, phone calls and referrals, through the same pipeline. */
 export const createManualLead = adminAction(
   manualLeadSchema,
-  { write: true },
+  { write: true, area: "settings" },
   async (input, ctx) => {
     const db = await getDb();
     const lead = await captureLead(db, {
@@ -72,7 +72,7 @@ export const importLeadRows = adminAction(
       fileName: z.string().trim().max(120).default(""),
     })
     .strict(),
-  { write: true },
+  { write: true, area: "settings" },
   async ({ columns, rows, fileName }, ctx) => {
     const problems = leadMappingProblems(columns);
     if (problems.length) throw new ActionError(problems[0]!, "MAPPING");

@@ -31,7 +31,7 @@ function assertStillComplete(before: Kind[], after: Kind[]) {
 
 export const saveLeadStage = adminAction(
   z.object({ id: z.uuid().nullable(), data: leadStageInputSchema }),
-  { write: true },
+  { write: true, area: "settings" },
   async ({ id, data }, ctx) => {
     const db = await getDb();
     const saved = await db.transaction(async (tx) => {
@@ -89,7 +89,7 @@ export const saveLeadStage = adminAction(
 
 export const reorderLeadStages = adminAction(
   z.object({ ids: z.array(z.uuid()).min(1).max(50) }),
-  { write: true },
+  { write: true, area: "settings" },
   async ({ ids }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {
@@ -117,7 +117,7 @@ export const reorderLeadStages = adminAction(
  */
 export const deleteLeadStage = adminAction(
   z.object({ id: z.uuid(), moveTo: z.uuid().nullable() }),
-  { write: true },
+  { write: true, area: "settings" },
   async ({ id, moveTo }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {
@@ -160,7 +160,7 @@ export const deleteLeadStage = adminAction(
 /** Fills an empty pipeline with the default stages (fresh installs). */
 export const createDefaultLeadStages = adminAction(
   z.object({}).strict(),
-  { write: true },
+  { write: true, area: "settings" },
   async (_, ctx) => {
     const db = await getDb();
     const created = await db.transaction(async (tx) => {

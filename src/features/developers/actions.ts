@@ -32,7 +32,7 @@ function revalidate(id: string) {
 
 export const saveDeveloper = adminAction(
   z.object({ id: z.uuid().nullable(), data: developerInputSchema }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ id, data }, ctx) => {
     const db = await getDb();
     const saved = await db.transaction(async (tx) => {
@@ -117,7 +117,7 @@ export const saveDeveloper = adminAction(
 /** Safe delete (07 §1): refused while projects use the developer. */
 export const deleteDeveloper = adminAction(
   z.object({ id: z.uuid() }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ id }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {
@@ -151,7 +151,7 @@ export const deleteDeveloper = adminAction(
  */
 export const mergeDeveloper = adminAction(
   z.object({ fromId: z.uuid(), intoId: z.uuid() }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ fromId, intoId }, ctx) => {
     if (fromId === intoId) throw new ActionError("Choose a different developer.", "VALIDATION");
     const db = await getDb();

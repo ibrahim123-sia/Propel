@@ -21,6 +21,14 @@ import { agencyColumn, idColumn, timestamps } from "./_common";
 export const userRoles = ["admin", "customer"] as const;
 export type UserRole = (typeof userRoles)[number];
 
+/**
+ * What an admin may do (Settings -> Admin users): the owner everything; a manager all but
+ * security, integrations and admin users; an agent their own leads, conversations and viewings
+ * plus listings; marketing the website, campaigns and media.
+ */
+export const adminRoles = ["owner", "manager", "agent", "marketing"] as const;
+export type AdminRole = (typeof adminRoles)[number];
+
 export type NotifyPrefs = {
   email?: Partial<
     Record<"newMatch" | "priceDrop" | "statusChange" | "tours" | "newsletter", boolean>
@@ -44,6 +52,10 @@ export const users = pgTable(
     isActive: boolean().notNull().default(true),
     /** Demo-only flag (16-seed-and-demo.md §3): can open every admin screen, writes are blocked. Not a role. */
     readOnly: boolean().notNull().default(false),
+    /** Admins only: their role in the agency (existing admins are owners). */
+    adminRole: text({ enum: adminRoles }).notNull().default("owner"),
+    /** An agent's login: the agent profile whose leads, chats and viewings are theirs. */
+    agentId: uuid(),
     twoFactorEnabled: boolean().notNull().default(false),
     adminTheme: text({ enum: ["light", "dark"] })
       .notNull()

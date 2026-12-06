@@ -195,12 +195,17 @@ async function notifyTeam(
     numbers.push(ctx.agent.whatsapp);
   await whatsappNotices(db, key, numbers, vars, `wa:${eventId}`);
   if (isNew)
-    await notifyAdminsByPush(db, "newLead", {
-      title: `New lead: ${ctx.contact.name}`,
-      body: [vars.source, vars.reference].filter(Boolean).join(" · "),
-      url: `/admin/leads/${ctx.lead.id}`,
-      tag: `lead-${ctx.lead.id}`,
-    }).catch(() => 0);
+    await notifyAdminsByPush(
+      db,
+      "newLead",
+      {
+        title: `New lead: ${ctx.contact.name}`,
+        body: [vars.source, vars.reference].filter(Boolean).join(" · "),
+        url: `/admin/leads/${ctx.lead.id}`,
+        tag: `lead-${ctx.lead.id}`,
+      },
+      ctx.lead.agentId,
+    ).catch(() => 0);
   return sendTemplate(
     db,
     key,

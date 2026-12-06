@@ -13,16 +13,20 @@ const csvText = z.string().min(1, "Choose a CSV file").max(4_000_000, "That file
 const column = z.number().int().min(0).max(200).nullable();
 
 /** The header, a guessed column mapping and a few rows, before anything is imported. */
-export const previewPortalCsv = adminAction(z.object({ csv: csvText }), {}, async ({ csv }) => {
-  const { headers, rows } = readPortalCsv(csv);
-  if (headers.length === 0) throw new ActionError("This file has no header row.", "VALIDATION");
-  return {
-    headers,
-    mapping: guessPortalMapping(headers),
-    sample: rows.slice(0, 5),
-    total: rows.length,
-  };
-});
+export const previewPortalCsv = adminAction(
+  z.object({ csv: csvText }),
+  { area: "settings" },
+  async ({ csv }) => {
+    const { headers, rows } = readPortalCsv(csv);
+    if (headers.length === 0) throw new ActionError("This file has no header row.", "VALIDATION");
+    return {
+      headers,
+      mapping: guessPortalMapping(headers),
+      sample: rows.slice(0, 5),
+      total: rows.length,
+    };
+  },
+);
 
 /** Portal leads from a CSV export (13 §1): each row through the lead pipeline, deduped. */
 export const importPortalCsv = adminAction(
@@ -37,7 +41,7 @@ export const importPortalCsv = adminAction(
       message: column,
     }),
   }),
-  { write: true },
+  { write: true, area: "settings" },
   async (input, ctx) => {
     if (input.mapping.email === null && input.mapping.phone === null)
       throw new ActionError("Choose the email or the phone column.", "VALIDATION");

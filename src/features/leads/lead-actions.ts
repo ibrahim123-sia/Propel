@@ -1,5 +1,6 @@
 "use server";
 
+import { assertLeadsInScope } from "@/features/crm/scope";
 import { and, eq, isNull } from "drizzle-orm";
 import { createElement } from "react";
 import { z } from "zod";
@@ -35,8 +36,10 @@ async function openLead(db: Awaited<ReturnType<typeof getDb>>, id: string) {
 /** The lead's contact details (09 §4 left column). */
 export const updateLeadContact = adminAction(
   z.object({ id: z.uuid(), data: contactInputSchema }).strict(),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ id, data }, ctx) => {
+    // An agent only touches their own leads (roles).
+    await assertLeadsInScope(await getDb(), [id]);
     const db = await getDb();
     const lead = await openLead(db, id);
     const market = await loadSettings("market", db);
@@ -95,8 +98,10 @@ export const updateLeadContact = adminAction(
 /** What they are looking for (09 §4, 05 §10); a budget typed here counts as theirs. */
 export const updateLeadRequirements = adminAction(
   z.object({ id: z.uuid(), data: requirementsInputSchema }).strict(),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ id, data }, ctx) => {
+    // An agent only touches their own leads (roles).
+    await assertLeadsInScope(await getDb(), [id]);
     const db = await getDb();
     const lead = await openLead(db, id);
     const market = await loadSettings("market", db);
@@ -161,8 +166,10 @@ async function addEvent(
 
 export const addLeadNote = adminAction(
   z.object({ id: z.uuid(), body: z.string().trim().min(1, "Write the note").max(5000) }).strict(),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ id, body }, ctx) => {
+    // An agent only touches their own leads (roles).
+    await assertLeadsInScope(await getDb(), [id]);
     const db = await getDb();
     await openLead(db, id);
     const event = await addEvent(db, id, "note", body, {}, ctx);
@@ -186,8 +193,10 @@ export const logLeadCall = adminAction(
       body: z.string().trim().max(5000).default(""),
     })
     .strict(),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ id, outcome, body }, ctx) => {
+    // An agent only touches their own leads (roles).
+    await assertLeadsInScope(await getDb(), [id]);
     const db = await getDb();
     await openLead(db, id);
     const event = await addEvent(db, id, "call", body || null, { outcome }, ctx);
@@ -212,8 +221,10 @@ export const sendLeadEmail = adminAction(
       body: z.string().trim().min(1, "Write the message").max(10_000),
     })
     .strict(),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ id, subject, body }, ctx) => {
+    // An agent only touches their own leads (roles).
+    await assertLeadsInScope(await getDb(), [id]);
     const db = await getDb();
     const lead = await openLead(db, id);
     const [contact] = await db.select().from(contacts).where(eq(contacts.id, lead.contactId));
@@ -267,8 +278,10 @@ export const addLeadTask = adminAction(
       agentId: z.uuid().nullable().default(null),
     })
     .strict(),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ id, title, dueAt, agentId }, ctx) => {
+    // An agent only touches their own leads (roles).
+    await assertLeadsInScope(await getDb(), [id]);
     const db = await getDb();
     const lead = await openLead(db, id);
     const taskId = await db.transaction(async (tx) => {
@@ -300,8 +313,16 @@ export const addLeadTask = adminAction(
 /** Ticks a task off (a task_done entry on the timeline) or opens it again. */
 export const completeLeadTask = adminAction(
   z.object({ taskId: z.uuid(), done: z.boolean() }).strict(),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ taskId, done }, ctx) => {
+    // An agent only touches their own leads (roles).
+    const [owner] = await (
+      await getDb()
+    )
+      .select({ leadId: leadTasks.leadId })
+      .from(leadTasks)
+      .where(eq(leadTasks.id, taskId));
+    if (owner) await assertLeadsInScope(await getDb(), [owner.leadId]);
     const db = await getDb();
     const [task] = await db
       .select()
@@ -340,8 +361,10 @@ export const completeLeadTask = adminAction(
 
 export const rescoreLead = adminAction(
   z.object({ id: z.uuid() }).strict(),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ id }) => {
+    // An agent only touches their own leads (roles).
+    await assertLeadsInScope(await getDb(), [id]);
     const db = await getDb();
     await openLead(db, id);
     const result = await refreshLeadScore(db, id);

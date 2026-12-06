@@ -16,7 +16,7 @@ export const mergeContactsAction = adminAction(
       pick: z.partialRecord(z.enum(mergeableContactFields), pick).default({}),
     })
     .strict(),
-  { write: true },
+  { write: true, area: "settings" },
   async ({ keepId, otherId, pick }, ctx) => {
     const db = await getDb();
     await db.transaction((tx) => mergeContacts(tx, { keepId, otherId, pick, actor: ctx.actor }));

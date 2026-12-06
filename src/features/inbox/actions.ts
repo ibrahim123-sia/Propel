@@ -1,5 +1,6 @@
 "use server";
 
+import { assertConversationInScope } from "@/features/crm/scope";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { currentAgencyId } from "@/db/schema/_common";
@@ -33,33 +34,41 @@ import {
 import { sendOutgoing } from "./store";
 
 /** A typed reply on the conversation's channel (09 §6). */
-export const replyToConversation = adminAction(replySchema, { write: true }, async (input, ctx) => {
-  const db = await getDb();
-  const res = await db.transaction(async (tx) => {
-    const sent = await sendOutgoing(tx, {
-      conversationId: input.conversationId,
-      text: input.text,
-      sender: "admin",
-      adminId: ctx.user.id,
-      now: new Date(),
+export const replyToConversation = adminAction(
+  replySchema,
+  { write: true, area: "crm" },
+  async (input, ctx) => {
+    // An agent only works their own leads' conversations (roles).
+    await assertConversationInScope(await getDb(), input.conversationId);
+    const db = await getDb();
+    const res = await db.transaction(async (tx) => {
+      const sent = await sendOutgoing(tx, {
+        conversationId: input.conversationId,
+        text: input.text,
+        sender: "admin",
+        adminId: ctx.user.id,
+        now: new Date(),
+      });
+      await writeAudit(tx, {
+        actor: ctx.actor,
+        action: "conversation.reply",
+        entityType: "conversation",
+        entityId: input.conversationId,
+        after: { messageId: sent.messageId },
+      });
+      return sent;
     });
-    await writeAudit(tx, {
-      actor: ctx.actor,
-      action: "conversation.reply",
-      entityType: "conversation",
-      entityId: input.conversationId,
-      after: { messageId: sent.messageId },
-    });
-    return sent;
-  });
-  return res;
-});
+    return res;
+  },
+);
 
 /** Outside the 24-hour window: an approved template with its variables (13 §1). */
 export const sendTemplateReply = adminAction(
   templateReplySchema,
-  { write: true },
+  { write: true, area: "crm" },
   async (input, ctx) => {
+    // An agent only works their own leads' conversations (roles).
+    await assertConversationInScope(await getDb(), input.conversationId);
     const db = await getDb();
     const { whatsapp } = await loadSettings("integrations", db);
     const mapping = whatsapp.templates[input.key];
@@ -103,24 +112,30 @@ export const sendTemplateReply = adminAction(
 );
 
 /** Live listings for the "listing card" picker. */
-export const searchListingsForCards = adminAction(listingSearchSchema, {}, async ({ q }) => {
-  const db = await getDb();
-  const market = await loadSettings("market", db);
-  const formats = currencyFormats(market);
-  const rows = await findListingsForCards(db, q);
-  return rows.map((r) => ({
-    id: r.id,
-    reference: r.reference,
-    title: r.title,
-    price: priceLabel(r, formats),
-  }));
-});
+export const searchListingsForCards = adminAction(
+  listingSearchSchema,
+  { area: "crm" },
+  async ({ q }) => {
+    const db = await getDb();
+    const market = await loadSettings("market", db);
+    const formats = currencyFormats(market);
+    const rows = await findListingsForCards(db, q);
+    return rows.map((r) => ({
+      id: r.id,
+      reference: r.reference,
+      title: r.title,
+      price: priceLabel(r, formats),
+    }));
+  },
+);
 
 /** A listing card (photo, title, price, link) or its brochure link, on any channel (09 §6). */
 export const sendListingMessage = adminAction(
   listingMessageSchema,
-  { write: true },
+  { write: true, area: "crm" },
   async (input, ctx) => {
+    // An agent only works their own leads' conversations (roles).
+    await assertConversationInScope(await getDb(), input.conversationId);
     const db = await getDb();
     const [listing] = await findListingsForCards(db, "", input.propertyId);
     if (!listing) throw new ActionError("This listing is no longer live.", "NOT_FOUND");
@@ -166,8 +181,10 @@ export const sendListingMessage = adminAction(
 /** Take over (the assistant stops), hand back, close, reopen, mark read (09 §6). */
 export const updateConversation = adminAction(
   conversationStatusSchema,
-  { write: true },
+  { write: true, area: "crm" },
   async ({ id, action }, ctx) => {
+    // An agent only works their own leads' conversations (roles).
+    await assertConversationInScope(await getDb(), id);
     const db = await getDb();
     const [conv] = await db
       .select()
@@ -206,7 +223,7 @@ export const updateConversation = adminAction(
  */
 export const flagAssistantAnswer = adminAction(
   answerFlagSchema,
-  { write: true },
+  { write: true, area: "crm" },
   async ({ messageId, flagged, note }, ctx) => {
     const db = await getDb();
     const [m] = await db
@@ -235,7 +252,7 @@ export const flagAssistantAnswer = adminAction(
 /** Approve, edit or reject a draft the assistant was not allowed to send (09 §6). */
 export const decideApproval = adminAction(
   approvalDecisionSchema,
-  { write: true },
+  { write: true, area: "crm" },
   async (input, ctx) => {
     const db = await getDb();
     return db.transaction(async (tx) => {
@@ -286,52 +303,56 @@ export const decideApproval = adminAction(
   },
 );
 
-export const saveQuickReply = adminAction(quickReplySchema, { write: true }, async (input, ctx) => {
-  const db = await getDb();
-  return db.transaction(async (tx) => {
-    if (input.id) {
-      const [before] = await tx
-        .select()
-        .from(quickReplies)
-        .where(and(eq(quickReplies.id, input.id), eq(quickReplies.agencyId, currentAgencyId())));
-      if (!before) throw new ActionError("This quick reply no longer exists.", "NOT_FOUND");
-      await tx
-        .update(quickReplies)
-        .set({ title: input.title, body: input.body, updatedBy: ctx.user.id })
-        .where(eq(quickReplies.id, input.id));
+export const saveQuickReply = adminAction(
+  quickReplySchema,
+  { write: true, area: "crm" },
+  async (input, ctx) => {
+    const db = await getDb();
+    return db.transaction(async (tx) => {
+      if (input.id) {
+        const [before] = await tx
+          .select()
+          .from(quickReplies)
+          .where(and(eq(quickReplies.id, input.id), eq(quickReplies.agencyId, currentAgencyId())));
+        if (!before) throw new ActionError("This quick reply no longer exists.", "NOT_FOUND");
+        await tx
+          .update(quickReplies)
+          .set({ title: input.title, body: input.body, updatedBy: ctx.user.id })
+          .where(eq(quickReplies.id, input.id));
+        await writeAudit(tx, {
+          actor: ctx.actor,
+          action: "quick_reply.update",
+          entityType: "quick_reply",
+          entityId: input.id,
+          before: { title: before.title, body: before.body },
+          after: { title: input.title, body: input.body },
+        });
+        return { id: input.id };
+      }
+      const [{ next }] = (
+        await tx.execute<{ next: number }>(
+          sql`select coalesce(max(sort_order), -1)::int + 1 as next from quick_replies where agency_id = ${currentAgencyId()}`,
+        )
+      ).rows as [{ next: number }];
+      const [created] = await tx
+        .insert(quickReplies)
+        .values({ title: input.title, body: input.body, sortOrder: next, createdBy: ctx.user.id })
+        .returning({ id: quickReplies.id });
       await writeAudit(tx, {
         actor: ctx.actor,
-        action: "quick_reply.update",
+        action: "quick_reply.create",
         entityType: "quick_reply",
-        entityId: input.id,
-        before: { title: before.title, body: before.body },
+        entityId: created!.id,
         after: { title: input.title, body: input.body },
       });
-      return { id: input.id };
-    }
-    const [{ next }] = (
-      await tx.execute<{ next: number }>(
-        sql`select coalesce(max(sort_order), -1)::int + 1 as next from quick_replies where agency_id = ${currentAgencyId()}`,
-      )
-    ).rows as [{ next: number }];
-    const [created] = await tx
-      .insert(quickReplies)
-      .values({ title: input.title, body: input.body, sortOrder: next, createdBy: ctx.user.id })
-      .returning({ id: quickReplies.id });
-    await writeAudit(tx, {
-      actor: ctx.actor,
-      action: "quick_reply.create",
-      entityType: "quick_reply",
-      entityId: created!.id,
-      after: { title: input.title, body: input.body },
+      return { id: created!.id };
     });
-    return { id: created!.id };
-  });
-});
+  },
+);
 
 export const deleteQuickReply = adminAction(
   conversationStatusSchema.pick({ id: true }),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ id }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {
@@ -354,7 +375,7 @@ export const deleteQuickReply = adminAction(
 
 export const reorderQuickReplies = adminAction(
   reorderSchema,
-  { write: true },
+  { write: true, area: "crm" },
   async ({ ids }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {

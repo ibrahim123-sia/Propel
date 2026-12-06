@@ -24,7 +24,7 @@ import { homeSummary } from "./format";
  */
 export const createDraftFromListingRequest = adminAction(
   z.strictObject({ id: z.uuid() }),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ id }, ctx) => {
     const db = await getDb();
     const agency = currentAgencyId();

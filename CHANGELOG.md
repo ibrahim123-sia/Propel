@@ -17,6 +17,16 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
 
 ### Added
 
+- Staff roles (Settings -> Admin users): owner (everything), manager (all but security,
+  integrations and admin users), agent (their own leads, contacts, conversations and viewings,
+  all listings, their own listings editable when allowed) and marketing (website, campaigns,
+  media). Enforced on the server for every admin page (by address), action (by area), export,
+  the admin assistant and MCP (owners and managers only). An agent's login links to their agent
+  profile ("Invite to sign in" in Setup -> Agents); agents and marketing start at their inbox or
+  the website instead of the dashboard, and see only their menu. Settings: agents can see all
+  leads (off), agents can edit their own listings (on), and which roles must use two-step
+  verification. Push notifications reach agents for their own leads only. Existing admins are
+  owners (migration 0023 adds the columns; nothing removed).
 - First-run setup checklist on the dashboard: agency details, market, languages, branding,
   contact and hours, modules, agents, listings, integrations, assistant and follow-ups, legal
   pages and two-step verification, ticked from the data, each linking to its screen; steps can be

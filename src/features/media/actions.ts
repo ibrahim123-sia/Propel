@@ -44,7 +44,7 @@ async function findMedia(id: string) {
  */
 export const createUpload = adminAction(
   uploadRequestSchema,
-  { write: true },
+  { write: true, area: "media" },
   async (input, ctx) => {
     const db = await getDb();
     const general = await loadSettings("general", db);
@@ -137,7 +137,7 @@ export const createUpload = adminAction(
 /** Polled by the uploader until processing ends. */
 export const getMediaStatuses = adminAction(
   z.object({ ids: z.array(z.uuid()).min(1).max(100) }),
-  {},
+  { area: "media" },
   async ({ ids }) => {
     const db = await getDb();
     const rows = await db
@@ -150,7 +150,7 @@ export const getMediaStatuses = adminAction(
 
 export const updateMediaDetails = adminAction(
   z.object({ id: z.uuid(), data: mediaDetailsSchema }),
-  { write: true },
+  { write: true, area: "media" },
   async ({ id, data }, ctx) => {
     const before = await findMedia(id);
     const db = await getDb();
@@ -176,7 +176,7 @@ export const updateMediaDetails = adminAction(
 /** Crop presets (07 §8): stored as fractions of the image, so they survive any resize. */
 export const saveMediaCrops = adminAction(
   z.object({ id: z.uuid(), crops: cropsSchema }),
-  { write: true },
+  { write: true, area: "media" },
   async ({ id, crops }, ctx) => {
     const row = await findMedia(id);
     if (row.kind !== "image" || !row.width || !row.height || row.mime === "image/svg+xml") {
@@ -212,7 +212,7 @@ export const saveMediaCrops = adminAction(
 
 export const moveMedia = adminAction(
   z.object({ ids: z.array(z.uuid()).min(1).max(500), folder: folderSchema }),
-  { write: true },
+  { write: true, area: "media" },
   async ({ ids, folder }, ctx) => {
     const db = await getDb();
     const moved = await db.transaction(async (tx) => {
@@ -239,7 +239,7 @@ export const moveMedia = adminAction(
  */
 export const deleteMedia = adminAction(
   z.object({ ids: z.array(z.uuid()).min(1).max(500) }),
-  { write: true },
+  { write: true, area: "media" },
   async ({ ids }, ctx) => {
     const db = await getDb();
     const { removed, skipped } = await db.transaction(async (tx) => {
@@ -292,12 +292,16 @@ export const deleteMedia = adminAction(
 );
 
 /** Details panel: the file plus everywhere it is used. */
-export const getMediaDetail = adminAction(z.object({ id: z.uuid() }), {}, async ({ id }) => {
-  const row = await findMedia(id);
-  const db = await getDb();
-  const uses = (await mediaUsage(db, [id])).get(id) ?? [];
-  return { item: toMediaItem(row), uses, formatLabel: labelFor(row.mime) };
-});
+export const getMediaDetail = adminAction(
+  z.object({ id: z.uuid() }),
+  { area: "media" },
+  async ({ id }) => {
+    const row = await findMedia(id);
+    const db = await getDb();
+    const uses = (await mediaUsage(db, [id])).get(id) ?? [];
+    return { item: toMediaItem(row), uses, formatLabel: labelFor(row.mime) };
+  },
+);
 
 function labelFor(mime: string): string {
   const format = formatFromName(`x.${mime.split("/")[1]?.replace("svg+xml", "svg") ?? ""}`);
@@ -312,7 +316,7 @@ export const searchMedia = adminAction(
     type: z.enum(["image", "document"]).nullable().default(null),
     page: z.number().int().min(1).max(1000).default(1),
   }),
-  {},
+  { area: "media" },
   async (input) => {
     const db = await getDb();
     const sp: Record<string, string> = { q: input.q, page: String(input.page), size: "30" };
@@ -335,7 +339,7 @@ export const searchMedia = adminAction(
 /** Media ids the picker shows as selected may have been deleted since. */
 export const filterExistingMedia = adminAction(
   z.object({ ids: z.array(z.uuid()).max(100) }),
-  {},
+  { area: "media" },
   async ({ ids }) => {
     if (ids.length === 0) return [];
     const db = await getDb();

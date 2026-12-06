@@ -18,7 +18,7 @@ export const subscribeToPush = adminAction(
       userAgent: z.string().max(300).nullable().default(null),
     })
     .strict(),
-  { write: true },
+  { write: true, area: "any" },
   async (input, ctx) => {
     const db = await getDb();
     await db
@@ -46,7 +46,7 @@ export const subscribeToPush = adminAction(
 /** This browser stops getting web push. */
 export const unsubscribeFromPush = adminAction(
   z.object({ endpoint: z.url().max(2000) }).strict(),
-  { write: true },
+  { write: true, area: "any" },
   async ({ endpoint }, ctx) => {
     const db = await getDb();
     await db
@@ -72,7 +72,7 @@ export const savePushPreferences = adminAction(
       >,
     )
     .strict(),
-  { write: true },
+  { write: true, area: "any" },
   async (choice, ctx) => {
     const db = await getDb();
     const [row] = await db

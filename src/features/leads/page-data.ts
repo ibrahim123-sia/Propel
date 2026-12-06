@@ -1,4 +1,5 @@
 import "server-only";
+import { crmScope } from "@/features/crm/scope";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { DbOrTx } from "@/db/client";
 import { currentAgencyId } from "@/db/schema/_common";
@@ -113,6 +114,9 @@ export async function loadLeadPage(db: DbOrTx, id: string, now: Date = new Date(
     .from(leads)
     .where(and(eq(leads.id, id), eq(leads.agencyId, agency)));
   if (!lead) return null;
+  // Another agent's lead is not found for an agent.
+  const scope = await crmScope();
+  if (scope && lead.agentId !== scope.agentId) return null;
   const [contact] = await db.select().from(contacts).where(eq(contacts.id, lead.contactId));
   if (!contact) return null;
   const market = await loadSettings("market", db);

@@ -23,7 +23,7 @@ export const importPropertyRows = adminAction(
       .min(1)
       .max(50),
   }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ columns, rows }, ctx) => {
     const problems = mappingProblems(columns);
     if (problems.length) throw new ActionError(problems[0]!, "MAPPING");

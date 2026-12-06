@@ -1,4 +1,5 @@
 import "server-only";
+import { conversationInScope, crmScope } from "@/features/crm/scope";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { DbOrTx } from "@/db/client";
 import { currentAgencyId } from "@/db/schema/_common";
@@ -47,6 +48,12 @@ export async function listConversations(
   filter: InboxFilter,
 ): Promise<ConversationListItem[]> {
   const where = [sql`c.agency_id = ${currentAgencyId()}`];
+  // An agent's inbox: conversations of their own leads (roles).
+  const scope = await crmScope();
+  if (scope)
+    where.push(
+      sql`exists (select 1 from leads sl where sl.id = c.lead_id and sl.agent_id = ${scope.agentId})`,
+    );
   if (filter.status === "open") where.push(sql`c.status <> 'closed'`);
   else if (filter.status !== "all") where.push(sql`c.status = ${filter.status}`);
   if (filter.channel !== "all") where.push(sql`c.channel = ${filter.channel}`);
@@ -120,6 +127,16 @@ export async function loadConversation(db: DbOrTx, id: string) {
     .from(conversations)
     .where(and(eq(conversations.id, id), eq(conversations.agencyId, currentAgencyId())));
   if (!conv) return null;
+  // Another agent's conversation is not found for an agent.
+  const scope = await crmScope();
+  if (scope) {
+    if (!conv.leadId) return null;
+    const [own] = await db
+      .select({ id: leads.id })
+      .from(leads)
+      .where(and(eq(leads.id, conv.leadId), eq(leads.agentId, scope.agentId)));
+    if (!own) return null;
+  }
   const [contact] = conv.contactId
     ? await db.select().from(contacts).where(eq(contacts.id, conv.contactId))
     : [];
@@ -250,7 +267,13 @@ export async function listApprovals(db: DbOrTx) {
     .from(approvalQueue)
     .innerJoin(conversations, eq(conversations.id, approvalQueue.conversationId))
     .leftJoin(contacts, eq(contacts.id, conversations.contactId))
-    .where(and(eq(approvalQueue.agencyId, currentAgencyId()), eq(approvalQueue.status, "pending")))
+    .where(
+      and(
+        eq(approvalQueue.agencyId, currentAgencyId()),
+        eq(approvalQueue.status, "pending"),
+        conversationInScope(await crmScope()),
+      ),
+    )
     .orderBy(asc(approvalQueue.createdAt));
   return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
 }
@@ -267,11 +290,17 @@ export type QuickReply = Awaited<ReturnType<typeof listQuickReplies>>[number];
 
 /** Badges for the inbox tabs. */
 export async function inboxCounts(db: DbOrTx) {
+  const scope = await crmScope();
+  const mine = (column: string) =>
+    scope
+      ? sql`and exists (select 1 from leads sl where sl.id = ${sql.raw(column)} and sl.agent_id = ${scope.agentId})`
+      : sql``;
   const res = await db.execute<{ needs_human: number; unread: number; approvals: number }>(sql`
     select
-      (select count(*)::int from conversations where agency_id = ${currentAgencyId()} and status = 'needs_human') as needs_human,
-      (select count(*)::int from conversations where agency_id = ${currentAgencyId()} and status <> 'closed' and unread_count > 0) as unread,
-      (select count(*)::int from approval_queue where agency_id = ${currentAgencyId()} and status = 'pending') as approvals`);
+      (select count(*)::int from conversations c where c.agency_id = ${currentAgencyId()} and c.status = 'needs_human' ${mine("c.lead_id")}) as needs_human,
+      (select count(*)::int from conversations c where c.agency_id = ${currentAgencyId()} and c.status <> 'closed' and c.unread_count > 0 ${mine("c.lead_id")}) as unread,
+      (select count(*)::int from approval_queue a join conversations c on c.id = a.conversation_id
+        where a.agency_id = ${currentAgencyId()} and a.status = 'pending' ${mine("c.lead_id")}) as approvals`);
   const r = res.rows[0]!;
   return {
     needsHuman: Number(r.needs_human),

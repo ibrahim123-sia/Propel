@@ -34,6 +34,32 @@ export function SecuritySettingsForm({
               checked={value.require2fa}
               onChange={(require2fa) => set({ require2fa })}
             />
+            {value.require2fa && (
+              <div className="flex flex-col gap-2">
+                <p className="text-[13px] font-medium text-ink">Required for</p>
+                {(["owner", "manager", "agent", "marketing"] as const).map((role) => (
+                  <SwitchField
+                    key={role}
+                    label={
+                      {
+                        owner: "Owners",
+                        manager: "Managers",
+                        agent: "Agents",
+                        marketing: "Marketing",
+                      }[role]
+                    }
+                    checked={value.require2faRoles.includes(role)}
+                    onChange={(on) =>
+                      set({
+                        require2faRoles: on
+                          ? [...value.require2faRoles, role]
+                          : value.require2faRoles.filter((r) => r !== role),
+                      })
+                    }
+                  />
+                ))}
+              </div>
+            )}
             <NumberField
               label="Admin session length"
               suffix="hours"

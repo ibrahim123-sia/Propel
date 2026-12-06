@@ -26,7 +26,7 @@ async function find(db: DbOrTx, id: string) {
 /** Add or edit a question (08 §5); a new one goes to the end of its group. */
 export const saveFaq = adminAction(
   z.object({ id: z.uuid().nullable(), data: faqInputSchema }),
-  { write: true },
+  { write: true, area: "website" },
   async ({ id, data }, ctx) => {
     const db = await getDb();
     const saved = await db.transaction(async (tx) => {
@@ -89,7 +89,7 @@ export const saveFaq = adminAction(
 
 export const setFaqPublished = adminAction(
   z.object({ id: z.uuid(), published: z.boolean() }),
-  { write: true },
+  { write: true, area: "website" },
   async ({ id, published }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {
@@ -116,7 +116,7 @@ export const setFaqPublished = adminAction(
 /** The order within one group (drag to reorder). */
 export const reorderFaqs = adminAction(
   z.object({ group: z.enum(faqGroups), ids: z.array(z.uuid()).min(1).max(500) }),
-  { write: true },
+  { write: true, area: "website" },
   async ({ group, ids }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {
@@ -146,7 +146,7 @@ export const reorderFaqs = adminAction(
 
 export const deleteFaq = adminAction(
   z.object({ id: z.uuid() }),
-  { write: true },
+  { write: true, area: "website" },
   async ({ id }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {

@@ -83,191 +83,224 @@ const settingsOf = (r: PageRow) => ({
 });
 
 /** "New page": title and a starting layout; it opens in the editor next. */
-export const createPage = adminAction(newPageSchema, { write: true }, async (input, ctx) => {
-  const db = await getDb();
-  const row = await db.transaction(async (tx) => {
-    const sections = starterSections(input.starter, input.title);
-    const [created] = await tx
-      .insert(pages)
-      .values({
-        title: input.title,
-        slug: await freshSlug(tx, input.title, null),
-        template:
-          input.starter === "legal" ? "legal" : input.starter === "landing" ? "landing" : "default",
-        status: "draft",
-        sections: [],
-        draftSections: sections,
-        draftUpdatedAt: new Date(),
-        createdBy: ctx.user.id,
-        updatedBy: ctx.user.id,
-      })
-      .returning();
-    await writeAudit(tx, {
-      actor: ctx.actor,
-      action: "page.create",
-      entityType: "page",
-      entityId: created!.id,
-      after: { title: created!.title, slug: created!.slug, template: created!.template },
+export const createPage = adminAction(
+  newPageSchema,
+  { write: true, area: "website" },
+  async (input, ctx) => {
+    const db = await getDb();
+    const row = await db.transaction(async (tx) => {
+      const sections = starterSections(input.starter, input.title);
+      const [created] = await tx
+        .insert(pages)
+        .values({
+          title: input.title,
+          slug: await freshSlug(tx, input.title, null),
+          template:
+            input.starter === "legal"
+              ? "legal"
+              : input.starter === "landing"
+                ? "landing"
+                : "default",
+          status: "draft",
+          sections: [],
+          draftSections: sections,
+          draftUpdatedAt: new Date(),
+          createdBy: ctx.user.id,
+          updatedBy: ctx.user.id,
+        })
+        .returning();
+      await writeAudit(tx, {
+        actor: ctx.actor,
+        action: "page.create",
+        entityType: "page",
+        entityId: created!.id,
+        after: { title: created!.title, slug: created!.slug, template: created!.template },
+      });
+      return created!;
     });
-    return created!;
-  });
-  revalidatePage(row.id);
-  return { id: row.id, slug: row.slug };
-});
+    revalidatePage(row.id);
+    return { id: row.id, slug: row.slug };
+  },
+);
 
 /** "Duplicate": a draft copy with the same sections and SEO text, under a new address. */
-export const duplicatePage = adminAction(pageRefSchema, { write: true }, async ({ id }, ctx) => {
-  const db = await getDb();
-  const row = await db.transaction(async (tx) => {
-    const source = await pageForWrite(tx, id, null);
-    const title = `${source.title} (copy)`.slice(0, 120);
-    const [created] = await tx
-      .insert(pages)
-      .values({
-        title,
-        slug: await freshSlug(tx, title, null),
-        template: source.template,
-        status: "draft",
-        sections: [],
-        draftSections: workingSections(source),
-        draftUpdatedAt: new Date(),
-        seoTitle: source.seoTitle,
-        seoDescription: source.seoDescription,
-        ogImageId: source.ogImageId,
-        noindex: source.noindex,
-        hideChat: source.hideChat,
-        createdBy: ctx.user.id,
-        updatedBy: ctx.user.id,
-      })
-      .returning();
-    await writeAudit(tx, {
-      actor: ctx.actor,
-      action: "page.duplicate",
-      entityType: "page",
-      entityId: created!.id,
-      after: { title: created!.title, slug: created!.slug, from: source.id },
+export const duplicatePage = adminAction(
+  pageRefSchema,
+  { write: true, area: "website" },
+  async ({ id }, ctx) => {
+    const db = await getDb();
+    const row = await db.transaction(async (tx) => {
+      const source = await pageForWrite(tx, id, null);
+      const title = `${source.title} (copy)`.slice(0, 120);
+      const [created] = await tx
+        .insert(pages)
+        .values({
+          title,
+          slug: await freshSlug(tx, title, null),
+          template: source.template,
+          status: "draft",
+          sections: [],
+          draftSections: workingSections(source),
+          draftUpdatedAt: new Date(),
+          seoTitle: source.seoTitle,
+          seoDescription: source.seoDescription,
+          ogImageId: source.ogImageId,
+          noindex: source.noindex,
+          hideChat: source.hideChat,
+          createdBy: ctx.user.id,
+          updatedBy: ctx.user.id,
+        })
+        .returning();
+      await writeAudit(tx, {
+        actor: ctx.actor,
+        action: "page.duplicate",
+        entityType: "page",
+        entityId: created!.id,
+        after: { title: created!.title, slug: created!.slug, from: source.id },
+      });
+      await syncMediaUsage(tx, pageMediaIds(created!));
+      return created!;
     });
-    await syncMediaUsage(tx, pageMediaIds(created!));
-    return created!;
-  });
-  revalidatePage(row.id);
-  return { id: row.id, slug: row.slug };
-});
+    revalidatePage(row.id);
+    return { id: row.id, slug: row.slug };
+  },
+);
 
 /** "Move to trash": off the site at once; restore or delete it for good from the trash. */
-export const trashPage = adminAction(pageRefSchema, { write: true }, async ({ id }, ctx) => {
-  const db = await getDb();
-  await db.transaction(async (tx) => {
-    const row = await pageForWrite(tx, id, null);
-    if (row.isHome)
-      throw new ActionError("This is the home page. Set another page as home first.", "IN_USE");
-    const legal = await legalUse(tx, id);
-    if (legal)
-      throw new ActionError(
-        `This page is the ${legal} in Settings -> Legal. Choose another page there first.`,
-        "IN_USE",
-      );
-    await tx
-      .update(pages)
-      .set({ deletedAt: new Date(), publishAt: null, updatedBy: ctx.user.id })
-      .where(eq(pages.id, id));
-    await writeAudit(tx, {
-      actor: ctx.actor,
-      action: "page.trash",
-      entityType: "page",
-      entityId: id,
-      before: { title: row.title, slug: row.slug, status: row.status },
+export const trashPage = adminAction(
+  pageRefSchema,
+  { write: true, area: "website" },
+  async ({ id }, ctx) => {
+    const db = await getDb();
+    await db.transaction(async (tx) => {
+      const row = await pageForWrite(tx, id, null);
+      if (row.isHome)
+        throw new ActionError("This is the home page. Set another page as home first.", "IN_USE");
+      const legal = await legalUse(tx, id);
+      if (legal)
+        throw new ActionError(
+          `This page is the ${legal} in Settings -> Legal. Choose another page there first.`,
+          "IN_USE",
+        );
+      await tx
+        .update(pages)
+        .set({ deletedAt: new Date(), publishAt: null, updatedBy: ctx.user.id })
+        .where(eq(pages.id, id));
+      await writeAudit(tx, {
+        actor: ctx.actor,
+        action: "page.trash",
+        entityType: "page",
+        entityId: id,
+        before: { title: row.title, slug: row.slug, status: row.status },
+      });
+      await syncMediaUsage(tx, pageMediaIds(row));
     });
-    await syncMediaUsage(tx, pageMediaIds(row));
-  });
-  revalidatePage(id);
-  return { id };
-});
+    revalidatePage(id);
+    return { id };
+  },
+);
 
 /** Back from the trash as a draft: publishing it again is a separate, deliberate step. */
-export const restorePage = adminAction(pageRefSchema, { write: true }, async ({ id }, ctx) => {
-  const db = await getDb();
-  await db.transaction(async (tx) => {
-    const row = await loadPageRow(tx, id);
-    if (!row || !row.deletedAt)
-      throw new ActionError("This page is not in the trash.", "NOT_FOUND");
-    await tx
-      .update(pages)
-      .set({ deletedAt: null, status: "draft", publishAt: null, updatedBy: ctx.user.id })
-      .where(eq(pages.id, id));
-    await writeAudit(tx, {
-      actor: ctx.actor,
-      action: "page.restore",
-      entityType: "page",
-      entityId: id,
-      after: { title: row.title, slug: row.slug, status: "draft" },
+export const restorePage = adminAction(
+  pageRefSchema,
+  { write: true, area: "website" },
+  async ({ id }, ctx) => {
+    const db = await getDb();
+    await db.transaction(async (tx) => {
+      const row = await loadPageRow(tx, id);
+      if (!row || !row.deletedAt)
+        throw new ActionError("This page is not in the trash.", "NOT_FOUND");
+      await tx
+        .update(pages)
+        .set({ deletedAt: null, status: "draft", publishAt: null, updatedBy: ctx.user.id })
+        .where(eq(pages.id, id));
+      await writeAudit(tx, {
+        actor: ctx.actor,
+        action: "page.restore",
+        entityType: "page",
+        entityId: id,
+        after: { title: row.title, slug: row.slug, status: "draft" },
+      });
+      await syncMediaUsage(tx, pageMediaIds(row));
     });
-    await syncMediaUsage(tx, pageMediaIds(row));
-  });
-  revalidatePage(id);
-  return { id };
-});
+    revalidatePage(id);
+    return { id };
+  },
+);
 
 /** Delete for good (only from the trash): the page and its revisions are gone. */
-export const deletePage = adminAction(pageRefSchema, { write: true }, async ({ id }, ctx) => {
-  const db = await getDb();
-  await db.transaction(async (tx) => {
-    const row = await loadPageRow(tx, id);
-    if (!row) throw new ActionError("This page no longer exists.", "NOT_FOUND");
-    if (!row.deletedAt) throw new ActionError("Move the page to the trash first.", "NOT_IN_TRASH");
-    await tx.delete(pages).where(eq(pages.id, id));
-    await writeAudit(tx, {
-      actor: ctx.actor,
-      action: "page.delete",
-      entityType: "page",
-      entityId: id,
-      before: settingsOf(row),
+export const deletePage = adminAction(
+  pageRefSchema,
+  { write: true, area: "website" },
+  async ({ id }, ctx) => {
+    const db = await getDb();
+    await db.transaction(async (tx) => {
+      const row = await loadPageRow(tx, id);
+      if (!row) throw new ActionError("This page no longer exists.", "NOT_FOUND");
+      if (!row.deletedAt)
+        throw new ActionError("Move the page to the trash first.", "NOT_IN_TRASH");
+      await tx.delete(pages).where(eq(pages.id, id));
+      await writeAudit(tx, {
+        actor: ctx.actor,
+        action: "page.delete",
+        entityType: "page",
+        entityId: id,
+        before: settingsOf(row),
+      });
+      await syncMediaUsage(tx, pageMediaIds(row));
     });
-    await syncMediaUsage(tx, pageMediaIds(row));
-  });
-  revalidatePage(id);
-  return { id };
-});
+    revalidatePage(id);
+    return { id };
+  },
+);
 
 /** "Set as home" (08 §1): one home page; it must be published so "/" never goes blank. */
-export const setHomePage = adminAction(pageRefSchema, { write: true }, async ({ id }, ctx) => {
-  const db = await getDb();
-  const previous = await db.transaction(async (tx) => {
-    const row = await pageForWrite(tx, id, null);
-    if (row.isHome) return { old: null, updatedAt: row.updatedAt };
-    if (row.status !== "published")
-      throw new ActionError("Publish this page before making it the home page.", "NOT_PUBLISHED");
-    const [old] = await tx
-      .update(pages)
-      .set({ isHome: false, updatedBy: ctx.user.id })
-      .where(
-        and(eq(pages.agencyId, currentAgencyId()), eq(pages.isHome, true), isNull(pages.deletedAt)),
-      )
-      .returning({ id: pages.id, title: pages.title });
-    const [after] = await tx
-      .update(pages)
-      .set({ isHome: true, template: "default", updatedBy: ctx.user.id })
-      .where(eq(pages.id, id))
-      .returning({ updatedAt: pages.updatedAt });
-    await writeAudit(tx, {
-      actor: ctx.actor,
-      action: "page.set_home",
-      entityType: "page",
-      entityId: id,
-      before: { home: old ? { id: old.id, title: old.title } : null },
-      after: { home: { id, title: row.title } },
+export const setHomePage = adminAction(
+  pageRefSchema,
+  { write: true, area: "website" },
+  async ({ id }, ctx) => {
+    const db = await getDb();
+    const previous = await db.transaction(async (tx) => {
+      const row = await pageForWrite(tx, id, null);
+      if (row.isHome) return { old: null, updatedAt: row.updatedAt };
+      if (row.status !== "published")
+        throw new ActionError("Publish this page before making it the home page.", "NOT_PUBLISHED");
+      const [old] = await tx
+        .update(pages)
+        .set({ isHome: false, updatedBy: ctx.user.id })
+        .where(
+          and(
+            eq(pages.agencyId, currentAgencyId()),
+            eq(pages.isHome, true),
+            isNull(pages.deletedAt),
+          ),
+        )
+        .returning({ id: pages.id, title: pages.title });
+      const [after] = await tx
+        .update(pages)
+        .set({ isHome: true, template: "default", updatedBy: ctx.user.id })
+        .where(eq(pages.id, id))
+        .returning({ updatedAt: pages.updatedAt });
+      await writeAudit(tx, {
+        actor: ctx.actor,
+        action: "page.set_home",
+        entityType: "page",
+        entityId: id,
+        before: { home: old ? { id: old.id, title: old.title } : null },
+        after: { home: { id, title: row.title } },
+      });
+      return { old: old?.id ?? null, updatedAt: after!.updatedAt };
     });
-    return { old: old?.id ?? null, updatedAt: after!.updatedAt };
-  });
-  revalidatePage(id);
-  if (previous?.old) revalidatePage(previous.old);
-  return { id, updatedAt: iso(previous.updatedAt) };
-});
+    revalidatePage(id);
+    if (previous?.old) revalidatePage(previous.old);
+    return { id, updatedAt: iso(previous.updatedAt) };
+  },
+);
 
 /** Title, address, template and SEO (08 §1 top bar, 08 §6 SEO panel). Applies at once. */
 export const savePageSettings = adminAction(
   saveSettingsSchema,
-  { write: true },
+  { write: true, area: "website" },
   async ({ id, expectedUpdatedAt, data }, ctx) => {
     const db = await getDb();
     const res = await db.transaction(async (tx) => {
@@ -377,7 +410,7 @@ async function auditDraft(
  */
 export const savePageDraft = adminAction(
   saveDraftSchema,
-  { write: true },
+  { write: true, area: "website" },
   async ({ id, expectedUpdatedAt, sections: raw }, ctx) => {
     const db = await getDb();
     const res = await db.transaction(async (tx) => {
@@ -414,7 +447,7 @@ export const savePageDraft = adminAction(
 /** "Discard changes": back to the published sections. */
 export const discardPageDraft = adminAction(
   pageVersionedSchema,
-  { write: true },
+  { write: true, area: "website" },
   async ({ id, expectedUpdatedAt }, ctx) => {
     const db = await getDb();
     const after = await db.transaction(async (tx) => {
@@ -449,7 +482,7 @@ export const discardPageDraft = adminAction(
 /** Publish (08 §1): the draft goes live, a revision is kept and the version goes up. */
 export const publishPage = adminAction(
   pageVersionedSchema,
-  { write: true },
+  { write: true, area: "website" },
   async ({ id, expectedUpdatedAt }, ctx) => {
     const db = await getDb();
     const res = await db.transaction(async (tx) => {
@@ -472,7 +505,7 @@ export const publishPage = adminAction(
 /** Take a page off the site (it stays in the list as a draft, its content kept). */
 export const unpublishPage = adminAction(
   pageVersionedSchema,
-  { write: true },
+  { write: true, area: "website" },
   async ({ id, expectedUpdatedAt }, ctx) => {
     const db = await getDb();
     const after = await db.transaction(async (tx) => {
@@ -509,7 +542,7 @@ export const unpublishPage = adminAction(
  */
 export const schedulePage = adminAction(
   scheduleSchema,
-  { write: true },
+  { write: true, area: "website" },
   async ({ id, expectedUpdatedAt, publishAt }, ctx) => {
     const db = await getDb();
     const after = await db.transaction(async (tx) => {
@@ -565,7 +598,7 @@ export const schedulePage = adminAction(
 /** One revision's sections and SEO, for "compare" in the Revisions panel. */
 export const getPageRevision = adminAction(
   z.object({ id: z.uuid() }).strict(),
-  {},
+  { area: "website" },
   async ({ id }) => {
     const db = await getDb();
     const [rev] = await db
@@ -585,7 +618,7 @@ export const getPageRevision = adminAction(
 /** "Restore": a revision's sections become the draft; Publish makes them live again. */
 export const restorePageRevision = adminAction(
   restoreRevisionSchema,
-  { write: true },
+  { write: true, area: "website" },
   async ({ pageId, revisionId, expectedUpdatedAt }, ctx) => {
     const db = await getDb();
     const res = await db.transaction(async (tx) => {
@@ -623,7 +656,7 @@ export const restorePageRevision = adminAction(
 /** A shareable preview link of the draft that works for 7 days (08 §1), no sign-in needed. */
 export const createPagePreviewLink = adminAction(
   pageRefSchema,
-  { write: true },
+  { write: true, area: "website" },
   async ({ id }, ctx) => {
     const db = await getDb();
     const row = await pageForWrite(db, id, null);
@@ -647,7 +680,7 @@ export const findListingOptions = adminAction(
     q: z.string().trim().max(100).default(""),
     ids: z.array(z.uuid()).max(12).default([]),
   }),
-  {},
+  { area: "website" },
   async ({ q, ids }): Promise<ListingOption[]> => {
     const db = await getDb();
     const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;

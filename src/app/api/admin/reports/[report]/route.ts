@@ -27,7 +27,7 @@ export async function GET(
 ): Promise<Response> {
   let actor;
   try {
-    actor = (await requireAdmin()).actor;
+    actor = (await requireAdmin({ area: "reports" })).actor;
   } catch (err) {
     if (err instanceof AuthError) return plain(t.export.signIn, 401);
     throw err;

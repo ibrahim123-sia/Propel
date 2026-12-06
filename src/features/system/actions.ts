@@ -11,7 +11,7 @@ import { runHealthCheck } from "./health";
 /** Jobs page "Retry" (13 §2): failed and dead runs go back in the queue straight away. */
 export const retryJobRuns = adminAction(
   z.object({ ids: z.array(z.uuid()).min(1).max(200) }),
-  { write: true },
+  { write: true, area: "settings" },
   async ({ ids }, ctx) => {
     const count = await retryJobs(ids);
     // Runs that were not failed or dead are left alone; dispatching them again is a no-op.
@@ -28,6 +28,8 @@ export const retryJobRuns = adminAction(
 );
 
 /** Settings -> System -> "Run the health check" (delivery kit 8.4). */
-export const runHealthCheckAction = adminAction(z.object({}).strict(), { write: true }, async () =>
-  runHealthCheck(await getDb()),
+export const runHealthCheckAction = adminAction(
+  z.object({}).strict(),
+  { write: true, area: "settings" },
+  async () => runHealthCheck(await getDb()),
 );

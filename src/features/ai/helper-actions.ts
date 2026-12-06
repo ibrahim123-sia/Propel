@@ -27,7 +27,7 @@ function value<T>(res: HelperResult<T>): T {
 
 export const aiWriteDescription = adminAction(
   z.object({ propertyId: z.uuid() }),
-  {},
+  { area: "media" },
   async ({ propertyId }) => ({ text: value(await writeDescription(await getDb(), propertyId)) }),
 );
 
@@ -38,7 +38,7 @@ export const aiEditDescription = adminAction(
     current: z.string().max(20_000),
     edit: z.enum(["improve", "shorten"]),
   }),
-  {},
+  { area: "media" },
   async ({ propertyId, current, edit }) => ({
     text: value(await editDescription(await getDb(), propertyId, current, edit)),
   }),
@@ -46,7 +46,7 @@ export const aiEditDescription = adminAction(
 
 export const aiSuggestTitles = adminAction(
   z.object({ propertyId: z.uuid() }),
-  {},
+  { area: "media" },
   async ({ propertyId }) => ({ titles: value(await suggestTitles(await getDb(), propertyId)) }),
 );
 
@@ -56,13 +56,13 @@ export const aiSuggestSeo = adminAction(
     title: z.string().trim().max(200),
     text: z.string().max(20_000),
   }),
-  {},
+  { area: "media" },
   async (page) => ({ options: value(await suggestSeo(await getDb(), page)) }),
 );
 
 export const aiSuggestAltText = adminAction(
   z.object({ mediaId: z.uuid(), propertyId: z.uuid().nullable().default(null) }),
-  {},
+  { area: "media" },
   async (input) => ({ alt: value(await suggestAltText(await getDb(), input)) }),
 );
 
@@ -71,7 +71,7 @@ export const aiDraftBlogPost = adminAction(
   z.object({
     brief: z.string().trim().min(10, "Describe the post in a sentence or two").max(4000),
   }),
-  { write: true },
+  { write: true, area: "media" },
   async ({ brief }, ctx) => {
     const db = await getDb();
     const draft = value(await draftBlog(db, brief));
@@ -95,7 +95,7 @@ export const aiDraftBlogPost = adminAction(
 /** A listing draft from pasted text (a portal ad, an owner's message); the editor opens it. */
 export const aiListingFromText = adminAction(
   z.object({ text: z.string().trim().min(20, "Paste the listing text").max(8000) }),
-  { write: true },
+  { write: true, area: "media" },
   async ({ text }, ctx) => {
     const db = await getDb();
     const parsed = value(await listingFromText(db, text));

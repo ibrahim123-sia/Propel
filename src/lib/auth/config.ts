@@ -83,6 +83,8 @@ export function createAuth(
         isActive: { type: "boolean", required: false, defaultValue: true, input: false },
         readOnly: { type: "boolean", required: false, defaultValue: false, input: false },
         adminTheme: { type: "string", required: false, defaultValue: "light", input: false },
+        adminRole: { type: "string", required: false, defaultValue: "owner", input: false },
+        agentId: { type: "string", required: false, input: false },
       },
     },
     session: {

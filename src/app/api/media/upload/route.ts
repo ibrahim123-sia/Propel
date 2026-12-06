@@ -23,7 +23,7 @@ export async function PUT(request: Request): Promise<Response> {
     return fail(403, "This upload link is invalid or has expired. Try the upload again.");
 
   try {
-    const ctx = await requireAdmin({ write: true });
+    const ctx = await requireAdmin({ write: true, area: "media" });
     if (ctx.user.id !== claims.u) return fail(403, "This upload link belongs to another user.");
   } catch (err) {
     if (err instanceof AuthError) return fail(401, "Please sign in again, then retry the upload.");

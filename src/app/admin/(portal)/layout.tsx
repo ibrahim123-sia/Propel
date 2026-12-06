@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { DemoTour } from "@/components/admin/demo-tour";
+import { adminNav } from "@/components/admin/nav";
+import { areaForAdminPath } from "@/lib/admin-areas";
 import { ServiceWorker } from "@/components/admin/service-worker";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { AdminUserMenu } from "@/components/admin/admin-user-menu";
@@ -9,7 +11,7 @@ import { getDb } from "@/db/client";
 import { loadAiConfig, switchOn } from "@/features/ai/config";
 import { moduleKeys, modules } from "@/features/modules/registry";
 import { loadSettings } from "@/features/settings/queries";
-import { can } from "@/lib/permissions";
+import { can, canUse } from "@/lib/permissions";
 import { integrationStatus } from "@/features/system/queries";
 import { admin, format } from "@/lib/i18n";
 
@@ -29,11 +31,22 @@ export default async function AdminPortalLayout({ children }: LayoutProps<"/admi
     loadSettings("modules", db),
   ]);
   // Modules that are off (Settings -> Modules) leave the menu; their pages answer 404.
-  const hiddenNav = moduleKeys.filter((k) => !on[k]).flatMap((k) => modules[k].adminPaths);
+  // and what the admin's role cannot open (an agent: no settings, setup or reports).
+  const hiddenNav = [
+    ...moduleKeys.filter((k) => !on[k]).flatMap((k) => modules[k].adminPaths),
+    ...adminNav
+      .flatMap((g) => g.items.map((i) => i.href))
+      .filter(
+        (href) => !canUse(user.adminRole, href === "/admin" ? "reports" : areaForAdminPath(href)),
+      ),
+  ];
   // 13 §3: an integration that stopped working shows on every admin screen until it is fixed.
   const failing = integrations.filter((i) => i.state === "error");
   const assistant =
-    ai.enabled && switchOn(ai, "adminAssistant") && can(user.role, "admin.assistant");
+    ai.enabled &&
+    switchOn(ai, "adminAssistant") &&
+    can(user.role, "admin.assistant") &&
+    canUse(user.adminRole, "assistant");
   return (
     <AdminShell
       productName={general.productName}

@@ -1,6 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getSettings } from "@/features/settings/queries";
 import {
   AuthError,
@@ -10,6 +10,7 @@ import {
   type AdminContext,
   type SessionUser,
 } from "@/lib/permissions";
+import { areaForAdminPath } from "@/lib/admin-areas";
 import { env } from "@/lib/env";
 import { getSession } from "./server";
 
@@ -41,18 +42,26 @@ export async function currentPath(): Promise<string> {
   return h.get("x-propel-path") ?? "/admin";
 }
 
-/** For admin pages and layouts: redirects instead of throwing. */
+/**
+ * For admin pages and layouts: redirects instead of throwing. The page's part of the admin
+ * comes from its address (lib/admin-areas.ts) unless given; an admin whose role cannot open it
+ * sees the admin's "Not found" page.
+ */
 export async function requireAdminPage(check: AdminCheck = {}): Promise<AdminContext> {
+  const path = await currentPath();
   try {
-    return await requireAdmin(check);
+    return await requireAdmin({ ...check, area: check.area ?? areaForAdminPath(path) });
   } catch (err) {
     if (!(err instanceof AuthError)) throw err;
-    const next = encodeURIComponent(await currentPath());
+    const next = encodeURIComponent(path);
     switch (err.code) {
       case "TWO_FACTOR_REQUIRED":
         redirect("/admin/setup-2fa");
-      case "FORBIDDEN":
+      case "FORBIDDEN": {
+        const user = await getCurrentUser();
+        if (user?.role === "admin" && user.isActive) notFound();
         redirect(`/sign-in?error=forbidden`);
+      }
       case "SESSION_EXPIRED":
       case "REAUTH_REQUIRED":
         redirect(`/sign-in?error=expired&next=${next}`);

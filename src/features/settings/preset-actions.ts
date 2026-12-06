@@ -17,7 +17,7 @@ import { defaultsFor } from "./schema";
  */
 export const applyMarketPreset = adminAction(
   z.object({ key: z.enum(marketPresetKeys) }).strict(),
-  { write: true },
+  { write: true, area: "settings" },
   async ({ key }, ctx) => {
     const preset = marketPresets[key];
     const db = await getDb();

@@ -5,7 +5,7 @@ import { currentAgencyId } from "@/db/schema/_common";
 import { aiActions, type AiActionSource } from "@/db/schema/ai";
 import { loadSettings } from "@/features/settings/queries";
 import { writeAudit, type AuditActor } from "@/lib/audit";
-import { can, type AdminContext } from "@/lib/permissions";
+import { can, canUse, type AdminContext } from "@/lib/permissions";
 import {
   blockedToolReason,
   describeIssues,
@@ -94,7 +94,12 @@ export async function proposeAction(
 /** The confirming admin must be an active, writable admin allowed to use the assistant. */
 function assertAdmin(admin: AdminContext): void {
   const u = admin.user;
-  if (u.role !== "admin" || !u.isActive || !can(u.role, "admin.assistant"))
+  if (
+    u.role !== "admin" ||
+    !u.isActive ||
+    !can(u.role, "admin.assistant") ||
+    !canUse(u.adminRole, "assistant")
+  )
     throw new AiActionError("Only an admin can confirm assistant actions.", "FORBIDDEN");
   if (u.readOnly) throw new AiActionError("This account is read-only.", "FORBIDDEN");
 }

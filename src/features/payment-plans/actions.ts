@@ -9,7 +9,7 @@ import { deletePlan, loadPlan, writePlan } from "./store";
 /** Setup -> Payment plans: the agency's own templates (07 §5). They must add up to 100%. */
 export const savePlanTemplate = adminAction(
   z.object({ id: z.uuid().nullable(), data: paymentPlanInputSchema }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ id, data }, ctx) => {
     const problem = planProblem(data.steps);
     if (problem)
@@ -26,7 +26,7 @@ export const savePlanTemplate = adminAction(
 
 export const deletePlanTemplate = adminAction(
   z.object({ id: z.uuid() }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ id }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {

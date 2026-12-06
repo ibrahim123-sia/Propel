@@ -33,10 +33,17 @@ export async function notifyAdminsByPush(
   db: DbOrTx,
   event: PushEvent,
   message: { title: string; body: string; url: string; tag?: string },
+  /** The lead's agent: agent logins hear only about their own leads; marketing never. */
+  leadAgentId: string | null = null,
 ): Promise<number> {
   if (!pushConfigured()) return 0;
   const admins = await db
-    .select({ id: users.id, prefs: users.notifyPrefs })
+    .select({
+      id: users.id,
+      prefs: users.notifyPrefs,
+      adminRole: users.adminRole,
+      agentId: users.agentId,
+    })
     .from(users)
     .where(
       and(
@@ -46,7 +53,16 @@ export async function notifyAdminsByPush(
         eq(users.readOnly, false),
       ),
     );
-  const wanted = admins.filter((a) => a.prefs.admin?.[pushPrefKey(event)]).map((a) => a.id);
+  const wanted = admins
+    .filter((a) => a.prefs.admin?.[pushPrefKey(event)])
+    .filter((a) =>
+      a.adminRole === "marketing"
+        ? false
+        : a.adminRole === "agent"
+          ? Boolean(leadAgentId) && a.agentId === leadAgentId
+          : true,
+    )
+    .map((a) => a.id);
   if (wanted.length === 0) return 0;
   const subs = await db
     .select()

@@ -23,7 +23,7 @@ export async function GET(
   ctx: RouteContext<"/api/admin/brochure/[kind]/[id]">,
 ): Promise<Response> {
   try {
-    await requireAdmin();
+    await requireAdmin({ area: "listings" });
   } catch (err) {
     if (err instanceof AuthError) return text(t.admin.signIn, 401);
     throw err;

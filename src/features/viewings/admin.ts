@@ -1,4 +1,5 @@
 import "server-only";
+import { crmScope } from "@/features/crm/scope";
 import { and, asc, eq, gte, inArray, lt, sql, type SQL } from "drizzle-orm";
 import type { Db, DbOrTx } from "@/db/client";
 import { currentAgencyId } from "@/db/schema/_common";
@@ -95,6 +96,9 @@ export async function listCalendarViewings(
     gte(viewings.endsAt, input.from),
   ];
   if (input.agentId) where.push(eq(viewings.agentId, input.agentId));
+  // An agent's calendar holds their own viewings (roles).
+  const scope = await crmScope();
+  if (scope) where.push(eq(viewings.agentId, scope.agentId));
   if (input.status) where.push(eq(viewings.status, input.status));
   if (input.type) where.push(eq(viewings.type, input.type));
   const rows = await db

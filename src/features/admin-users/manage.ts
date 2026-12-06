@@ -4,7 +4,14 @@ import { and, eq, like, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, type Db, type DbOrTx } from "@/db/client";
 import { currentAgencyId } from "@/db/schema/_common";
-import { apiTokens, sessions, twoFactors, users, verifications } from "@/db/schema/auth";
+import {
+  adminRoles,
+  apiTokens,
+  sessions,
+  twoFactors,
+  users,
+  verifications,
+} from "@/db/schema/auth";
 import { ActionError, adminAction } from "@/lib/actions";
 import { writeAudit } from "@/lib/audit";
 import { createAuth } from "@/lib/auth/config";
@@ -57,10 +64,13 @@ export const inviteAdmin = adminAction(
     .object({
       name: z.string().trim().min(1, "Enter a name").max(100),
       email: z.email("Enter a valid email address").max(200),
+      adminRole: z.enum(adminRoles).default("owner"),
+      /** An agent's login: their agent profile (Setup -> Agents). */
+      agentId: z.uuid().nullable().default(null),
     })
     .strict(),
-  { write: true, sensitive: true },
-  async ({ name, email }, ctx) => {
+  { write: true, sensitive: true, area: "admin" },
+  async ({ name, email, adminRole, agentId }, ctx) => {
     const db = await getDb();
     const normalized = email.toLowerCase().trim();
     const [existing] = await db
@@ -93,7 +103,12 @@ export const inviteAdmin = adminAction(
     );
     await db
       .update(users)
-      .set({ role: "admin", invitedBy: ctx.user.id })
+      .set({
+        role: "admin",
+        invitedBy: ctx.user.id,
+        adminRole,
+        agentId: adminRole === "agent" ? agentId : null,
+      })
       .where(eq(users.id, user.id));
     await sendInvite(db, { id: user.id, email: normalized, name }, ctx.user.name);
     await writeAudit(db, {
@@ -101,15 +116,66 @@ export const inviteAdmin = adminAction(
       action: "admin.invite",
       entityType: "user",
       entityId: user.id,
-      after: { email: normalized, name },
+      after: { email: normalized, name, adminRole, agentId },
     });
     return { id: user.id };
   },
 );
 
+/** Settings -> Admin users: an admin's role, and for an agent the profile their leads are on. */
+export const setAdminRole = adminAction(
+  z
+    .object({
+      id: z.uuid(),
+      adminRole: z.enum(adminRoles),
+      agentId: z.uuid().nullable().default(null),
+    })
+    .strict(),
+  { write: true, sensitive: true, area: "admin" },
+  async ({ id, adminRole, agentId }, ctx) => {
+    const db = await getDb();
+    return db.transaction(async (tx) => {
+      const admin = await findAdmin(tx, id);
+      // The agency always keeps an owner who can manage the others.
+      if (admin.adminRole === "owner" && adminRole !== "owner") {
+        const [{ n }] = (await tx
+          .select({ n: sql<number>`count(*)::int` })
+          .from(users)
+          .where(
+            and(
+              eq(users.agencyId, currentAgencyId()),
+              eq(users.role, "admin"),
+              eq(users.isActive, true),
+              eq(users.readOnly, false),
+              eq(users.adminRole, "owner"),
+            ),
+          )) as [{ n: number }];
+        if (n <= 1)
+          throw new ActionError(
+            "Keep at least one owner: make someone else an owner first.",
+            "VALIDATION",
+          );
+      }
+      await tx
+        .update(users)
+        .set({ adminRole, agentId: adminRole === "agent" ? agentId : null })
+        .where(eq(users.id, id));
+      await writeAudit(tx, {
+        actor: ctx.actor,
+        action: "admin.role",
+        entityType: "user",
+        entityId: id,
+        before: { adminRole: admin.adminRole, agentId: admin.agentId },
+        after: { adminRole, agentId: adminRole === "agent" ? agentId : null },
+      });
+      return { id };
+    });
+  },
+);
+
 export const resendInvite = adminAction(
   z.object({ id: z.uuid() }),
-  { write: true, sensitive: true },
+  { write: true, sensitive: true, area: "admin" },
   async ({ id }, ctx) => {
     const db = await getDb();
     const admin = await findAdmin(db, id);
@@ -144,7 +210,7 @@ async function activeAdminCount(db: DbOrTx, except?: string) {
 /** Deactivated admins are signed out at once and cannot sign in (03 Admin users). */
 export const setAdminActive = adminAction(
   z.object({ id: z.uuid(), active: z.boolean() }),
-  { write: true, sensitive: true },
+  { write: true, sensitive: true, area: "admin" },
   async ({ id, active }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {
@@ -170,7 +236,7 @@ export const setAdminActive = adminAction(
 /** For a lost phone: the admin sets up two-step verification again at the next sign-in. */
 export const resetAdminTwoFactor = adminAction(
   z.object({ id: z.uuid() }),
-  { write: true, sensitive: true },
+  { write: true, sensitive: true, area: "admin" },
   async ({ id }, ctx) => {
     if (id === ctx.user.id) {
       throw new ActionError("Ask another admin to reset your two-step verification.", "VALIDATION");
@@ -204,7 +270,7 @@ export const createApiToken = adminAction(
       expiresInDays: z.union([z.literal(30), z.literal(90), z.literal(365), z.null()]),
     })
     .strict(),
-  { write: true, sensitive: true },
+  { write: true, sensitive: true, area: "admin" },
   async ({ name, access, expiresInDays }, ctx) => {
     const token = `lnt_${randomToken(40)}`;
     const db = await getDb();
@@ -235,7 +301,7 @@ export const createApiToken = adminAction(
 
 export const revokeApiToken = adminAction(
   z.object({ id: z.uuid() }),
-  { write: true, sensitive: true },
+  { write: true, sensitive: true, area: "admin" },
   async ({ id }, ctx) => {
     const db = await getDb();
     const [row] = await db

@@ -1,5 +1,6 @@
 "use server";
 
+import { assertLeadsInScope } from "@/features/crm/scope";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db/client";
@@ -48,8 +49,10 @@ async function dealMinor(
 /** Lead page stage selector, Kanban drag and "mark won / lost" (09 §4). */
 export const changeLeadStage = adminAction(
   z.object({ id: z.uuid(), ...stageMove }).strict(),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ id, stageId, lostReason, dealValue, confirmLargeValue }, ctx) => {
+    // An agent only touches their own leads (roles).
+    await assertLeadsInScope(await getDb(), [id]);
     const db = await getDb();
     const deal = await dealMinor(db, dealValue, confirmLargeValue);
     const changed = await db.transaction((tx) =>
@@ -68,8 +71,10 @@ export const changeLeadStage = adminAction(
 
 export const assignLead = adminAction(
   z.object({ id: z.uuid(), agentId: z.uuid().nullable() }).strict(),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ id, agentId }, ctx) => {
+    // An agent only touches their own leads (roles).
+    await assertLeadsInScope(await getDb(), [id]);
     const db = await getDb();
     const changed = await db.transaction((tx) =>
       applyLeadAgent(tx, { leadId: id, agentId, actor: ctx.actor, now: new Date() }),
@@ -80,8 +85,10 @@ export const assignLead = adminAction(
 
 export const setLeadType = adminAction(
   z.object({ id: z.uuid(), type: z.string().trim().min(1).max(30) }).strict(),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ id, type }, ctx) => {
+    // An agent only touches their own leads (roles).
+    await assertLeadsInScope(await getDb(), [id]);
     const db = await getDb();
     const { leadTypes } = await loadSettings("leads", db);
     if (!leadTypes.includes(type))
@@ -111,8 +118,10 @@ export const setLeadType = adminAction(
 
 export const setLeadTag = adminAction(
   z.object({ id: z.uuid(), tag: z.string().trim().min(1).max(40), add: z.boolean() }).strict(),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ id, tag, add }, ctx) => {
+    // An agent only touches their own leads (roles).
+    await assertLeadsInScope(await getDb(), [id]);
     const db = await getDb();
     const changed = await db.transaction((tx) =>
       applyLeadTag(tx, { leadId: id, tag, add, actor: ctx.actor }),
@@ -132,8 +141,10 @@ export type LeadBulkResult = { updated: number; skipped: Array<{ id: string; rea
 /** Bulk assign, change stage or add a tag (09 §4); merge is its own action. */
 export const bulkUpdateLeads = adminAction(
   z.object({ ids: z.array(z.uuid()).min(1).max(500), action: bulkAction }).strict(),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ ids, action }, ctx) => {
+    // An agent only touches their own leads (roles).
+    await assertLeadsInScope(await getDb(), ids);
     const db = await getDb();
     const now = new Date();
     const deal =
@@ -192,8 +203,10 @@ export const bulkUpdateLeads = adminAction(
 /** Bulk "merge" (09 §4): the other leads join the one kept. */
 export const mergeLeadsAction = adminAction(
   z.object({ keepId: z.uuid(), ids: z.array(z.uuid()).min(2).max(50) }).strict(),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ keepId, ids }, ctx) => {
+    // An agent only touches their own leads (roles).
+    await assertLeadsInScope(await getDb(), [keepId, ...ids]);
     const db = await getDb();
     const merged = await db.transaction((tx) =>
       mergeLeads(tx, { keepId, otherIds: ids, actor: ctx.actor, now: new Date() }),

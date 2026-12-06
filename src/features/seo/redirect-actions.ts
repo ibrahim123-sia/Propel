@@ -15,7 +15,7 @@ const ids = z.array(z.uuid()).min(1).max(500);
 /** Website -> SEO -> Redirects: add or edit one redirect (audited; loops are refused). */
 export const saveRedirect = adminAction(
   z.object({ id: z.uuid().nullable(), data: redirectInputSchema }),
-  { write: true },
+  { write: true, area: "website" },
   async ({ id, data }, ctx) => {
     const db = await getDb();
     const row = await db.transaction((tx) => writeRedirect(tx, id, data, ctx.actor));
@@ -26,7 +26,7 @@ export const saveRedirect = adminAction(
 
 export const deleteRedirects = adminAction(
   z.object({ ids }),
-  { write: true },
+  { write: true, area: "website" },
   async (input, ctx) => {
     const db = await getDb();
     const deleted = await db.transaction((tx) => removeRedirects(tx, input.ids, ctx.actor));
@@ -38,7 +38,7 @@ export const deleteRedirects = adminAction(
 /** CSV import: old address, new address, optional type. Bad rows are reported by line. */
 export const importRedirects = adminAction(
   z.object({ csv: z.string().max(1_000_000, "The file is too big (1 MB at most)") }),
-  { write: true },
+  { write: true, area: "website" },
   async ({ csv }, ctx) => {
     const { rows, problems } = parseRedirectCsv(csv);
     if (rows.length === 0 && problems.length === 0)
@@ -54,17 +54,21 @@ export const importRedirects = adminAction(
   },
 );
 
-export const fixRedirectChains = adminAction(z.object({}), { write: true }, async (_, ctx) => {
-  const db = await getDb();
-  const fixed = await db.transaction((tx) => fixChains(tx, ctx.actor));
-  updateTag(tags.redirects);
-  return { fixed };
-});
+export const fixRedirectChains = adminAction(
+  z.object({}),
+  { write: true, area: "website" },
+  async (_, ctx) => {
+    const db = await getDb();
+    const fixed = await db.transaction((tx) => fixChains(tx, ctx.actor));
+    updateTag(tags.redirects);
+    return { fixed };
+  },
+);
 
 /** 404 monitor: dismiss entries (or reopen dismissed ones). */
 export const setNotFoundStatus = adminAction(
   z.object({ ids, resolved: z.boolean() }),
-  { write: true },
+  { write: true, area: "website" },
   async (input, ctx) => {
     const db = await getDb();
     const changed = await db.transaction(async (tx) => {

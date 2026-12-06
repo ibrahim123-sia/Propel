@@ -18,6 +18,8 @@ export const testAdmin: SessionUser = {
   readOnly: false,
   twoFactorEnabled: true,
   adminTheme: "light",
+  adminRole: "owner",
+  agentId: null,
 };
 
 /** `signedInAt` defaults to "just now"; set it in the past to test re-authentication. */

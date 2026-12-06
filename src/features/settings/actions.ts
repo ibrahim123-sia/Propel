@@ -25,7 +25,12 @@ export async function saveSettingsGroup<G extends SettingGroup>(input: {
 }): Promise<ActionResult<SettingsOf<G>>> {
   try {
     const { group, value } = inputSchema.parse(input);
-    const ctx = await requireAdmin({ write: true, sensitive: sensitiveGroups.includes(group) });
+    const ctx = await requireAdmin({
+      write: true,
+      sensitive: sensitiveGroups.includes(group),
+      // Security and integrations are the owner's; the other tabs the managers' too.
+      area: sensitiveGroups.includes(group) ? "admin" : "settings",
+    });
     const parsed = parseGroupInput(group, value);
     if (!parsed.success) {
       const { fieldErrors, formErrors } = errorsByPath(parsed.error);

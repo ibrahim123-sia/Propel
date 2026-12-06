@@ -25,7 +25,7 @@ async function find(db: DbOrTx, id: string) {
 /** Add or edit a testimonial (08 §5); new ones go to the end of the list. */
 export const saveTestimonial = adminAction(
   z.object({ id: z.uuid().nullable(), data: testimonialInputSchema }),
-  { write: true },
+  { write: true, area: "website" },
   async ({ id, data }, ctx) => {
     const db = await getDb();
     const saved = await db.transaction(async (tx) => {
@@ -84,7 +84,7 @@ export const saveTestimonial = adminAction(
 
 export const setTestimonialPublished = adminAction(
   z.object({ id: z.uuid(), published: z.boolean() }),
-  { write: true },
+  { write: true, area: "website" },
   async ({ id, published }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {
@@ -110,7 +110,7 @@ export const setTestimonialPublished = adminAction(
 /** The order testimonials show in (drag to reorder). */
 export const reorderTestimonials = adminAction(
   z.object({ ids: z.array(z.uuid()).min(1).max(500) }),
-  { write: true },
+  { write: true, area: "website" },
   async ({ ids }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {
@@ -133,7 +133,7 @@ export const reorderTestimonials = adminAction(
 
 export const deleteTestimonial = adminAction(
   z.object({ id: z.uuid() }),
-  { write: true },
+  { write: true, area: "website" },
   async ({ id }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {

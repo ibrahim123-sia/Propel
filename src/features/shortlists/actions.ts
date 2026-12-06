@@ -1,5 +1,6 @@
 "use server";
 
+import { assertLeadsInScope } from "@/features/crm/scope";
 import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db/client";
@@ -33,8 +34,10 @@ export const sendShortlist = adminAction(
       email: z.boolean().default(true),
     })
     .strict(),
-  { write: true },
+  { write: true, area: "crm" },
   async ({ leadId, propertyIds, message, email }, ctx) => {
+    // An agent only touches their own leads (roles).
+    await assertLeadsInScope(await getDb(), [leadId]);
     const db = await getDb();
     const agency = currentAgencyId();
     const [lead] = await db

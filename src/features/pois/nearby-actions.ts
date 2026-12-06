@@ -21,7 +21,7 @@ import { listPropertyPois } from "./nearby-queries";
 /** The current list and last run, for the editor to follow a measurement in the background. */
 export const getPropertyPois = adminAction(
   z.object({ propertyId: z.uuid() }),
-  {},
+  { area: "listings" },
   async ({ propertyId }) => {
     const db = await getDb();
     const [listing] = await db
@@ -36,7 +36,7 @@ export const getPropertyPois = adminAction(
 /** "Recalculate": measures now and returns the fresh list (a run already waiting is reused). */
 export const recalculatePropertyPois = adminAction(
   z.object({ propertyId: z.uuid() }),
-  { write: true },
+  { write: true, area: "listings" },
   async ({ propertyId }, ctx) => {
     const db = await getDb();
     const [listing] = await db
@@ -70,7 +70,7 @@ export const updatePropertyPoi = adminAction(
     })
     .strict()
     .refine((v) => v.isShown !== undefined || v.overrideText !== undefined, "Nothing to change"),
-  { write: true },
+  { write: true, area: "listings" },
   async ({ id, isShown, overrideText }, ctx) => {
     const db = await getDb();
     return db.transaction(async (tx) => {
@@ -116,7 +116,7 @@ export const updatePropertyPoi = adminAction(
 /** Drag to order: `ids` is every place on the listing, in the new order. */
 export const reorderPropertyPois = adminAction(
   z.object({ propertyId: z.uuid(), ids: z.array(z.uuid()).min(1).max(300) }).strict(),
-  { write: true },
+  { write: true, area: "listings" },
   async ({ propertyId, ids }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {

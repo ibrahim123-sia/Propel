@@ -16,7 +16,9 @@ import { loadDashboardSuggestions } from "@/features/reports/suggestions";
 import { reportKeys } from "@/features/reports/types";
 import { loadSettings } from "@/features/settings/queries";
 import { setupSteps } from "@/features/setup/checklist";
+import { redirect } from "next/navigation";
 import { requireAdminPage } from "@/lib/auth/guards";
+import { canUse } from "@/lib/permissions";
 import { admin, format } from "@/lib/i18n";
 import { reports as t } from "@/lib/i18n/dictionaries/reports";
 
@@ -35,6 +37,9 @@ export default async function AdminDashboardPage(props: PageProps<"/admin">) {
   // The session (and the search params) already make this page request-time; a direct
   // connection() here failed when a Server Action refreshed the page after its inline jobs.
   const { user } = await requireAdminPage();
+  // The dashboard is the agency's numbers: agents start at their inbox, marketing at the site.
+  if (!canUse(user.adminRole, "reports"))
+    redirect(user.adminRole === "marketing" ? "/admin/website/pages" : "/admin/inbox");
   const sp = await props.searchParams;
   const db = await getDb();
   const ctx = await loadReportContext(db, parsePeriodParams(sp));

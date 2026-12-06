@@ -25,7 +25,7 @@ function revalidate(id: string) {
 
 export const saveAgent = adminAction(
   z.object({ id: z.uuid().nullable(), data: agentInputSchema }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ id, data }, ctx) => {
     const db = await getDb();
     const saved = await db.transaction(async (tx) => {
@@ -128,7 +128,7 @@ export const saveAgent = adminAction(
 
 export const setAgentActive = adminAction(
   z.object({ id: z.uuid(), active: z.boolean() }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ id, active }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {
@@ -153,7 +153,7 @@ export const setAgentActive = adminAction(
 /** Team page order (drag to reorder). */
 export const reorderAgents = adminAction(
   z.object({ ids: z.array(z.uuid()).min(1).max(500) }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ ids }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {
@@ -178,7 +178,7 @@ export const reorderAgents = adminAction(
 /** Safe delete: an agent with listings, leads or viewings is deactivated instead. */
 export const deleteAgent = adminAction(
   z.object({ id: z.uuid() }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ id }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {

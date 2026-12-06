@@ -27,61 +27,65 @@ import { createUnitListings } from "./unit-listings";
 import { projectSlug, revalidateProject } from "./write";
 
 /** "New project" (07 §6): name, developer and location; it opens in the editor next. */
-export const createProject = adminAction(newProjectSchema, { write: true }, async (input, ctx) => {
-  const db = await getDb();
-  const created = await db.transaction(async (tx) => {
-    const [developer] = await tx
-      .select({ id: developers.id })
-      .from(developers)
-      .where(
-        and(
-          eq(developers.id, input.developerId),
-          eq(developers.agencyId, currentAgencyId()),
-          isNull(developers.deletedAt),
-        ),
-      );
-    if (!developer)
-      throw new ActionError("Choose the developer.", "VALIDATION", {
-        developerId: ["This developer no longer exists."],
+export const createProject = adminAction(
+  newProjectSchema,
+  { write: true, area: "setup" },
+  async (input, ctx) => {
+    const db = await getDb();
+    const created = await db.transaction(async (tx) => {
+      const [developer] = await tx
+        .select({ id: developers.id })
+        .from(developers)
+        .where(
+          and(
+            eq(developers.id, input.developerId),
+            eq(developers.agencyId, currentAgencyId()),
+            isNull(developers.deletedAt),
+          ),
+        );
+      if (!developer)
+        throw new ActionError("Choose the developer.", "VALIDATION", {
+          developerId: ["This developer no longer exists."],
+        });
+      const [location] = await tx
+        .select({ id: locations.id })
+        .from(locations)
+        .where(and(eq(locations.id, input.locationId), eq(locations.agencyId, currentAgencyId())));
+      if (!location)
+        throw new ActionError("Choose the location.", "VALIDATION", {
+          locationId: ["This location no longer exists."],
+        });
+      const market = await loadSettings("market", tx);
+      const [row] = await tx
+        .insert(projects)
+        .values({
+          name: input.name,
+          slug: await projectSlug(tx, input.name, null),
+          developerId: developer.id,
+          locationId: location.id,
+          currency: market.baseCurrency.code,
+          createdBy: ctx.user.id,
+          updatedBy: ctx.user.id,
+        })
+        .returning();
+      await writeAudit(tx, {
+        actor: ctx.actor,
+        action: "project.create",
+        entityType: "project",
+        entityId: row!.id,
+        after: { name: row!.name, developerId: row!.developerId, locationId: row!.locationId },
       });
-    const [location] = await tx
-      .select({ id: locations.id })
-      .from(locations)
-      .where(and(eq(locations.id, input.locationId), eq(locations.agencyId, currentAgencyId())));
-    if (!location)
-      throw new ActionError("Choose the location.", "VALIDATION", {
-        locationId: ["This location no longer exists."],
-      });
-    const market = await loadSettings("market", tx);
-    const [row] = await tx
-      .insert(projects)
-      .values({
-        name: input.name,
-        slug: await projectSlug(tx, input.name, null),
-        developerId: developer.id,
-        locationId: location.id,
-        currency: market.baseCurrency.code,
-        createdBy: ctx.user.id,
-        updatedBy: ctx.user.id,
-      })
-      .returning();
-    await writeAudit(tx, {
-      actor: ctx.actor,
-      action: "project.create",
-      entityType: "project",
-      entityId: row!.id,
-      after: { name: row!.name, developerId: row!.developerId, locationId: row!.locationId },
+      return row!;
     });
-    return row!;
-  });
-  revalidateProject(created.id);
-  return { id: created.id, slug: created.slug };
-});
+    revalidateProject(created.id);
+    return { id: created.id, slug: created.slug };
+  },
+);
 
 /** The project editor's save (autosave every 10 s and the Save button). */
 export const saveProject = adminAction(
   z.object({ id: z.uuid(), data: projectInputSchema, expectedUpdatedAt: z.iso.datetime() }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ id, data, expectedUpdatedAt }, ctx) => {
     const db = await getDb();
     const result = await db.transaction((tx) =>
@@ -96,7 +100,7 @@ export const saveProject = adminAction(
 /** Publish or unpublish (07 §6). Publishing checks the rules against the saved project. */
 export const setProjectPublished = adminAction(
   z.object({ id: z.uuid(), published: z.boolean() }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ id, published }, ctx) => {
     const db = await getDb();
     const res = await db.transaction(async (tx) => {
@@ -146,7 +150,7 @@ export const setProjectPublished = adminAction(
 /** Safe delete: only an unpublished project that no listing belongs to. */
 export const deleteProject = adminAction(
   z.object({ id: z.uuid() }),
-  { write: true },
+  { write: true, area: "setup" },
   async ({ id }, ctx) => {
     const db = await getDb();
     await db.transaction(async (tx) => {
@@ -184,7 +188,7 @@ export const deleteProject = adminAction(
 /** "Create listings from unit types" (07 §6). */
 export const createListingsFromUnitTypes = adminAction(
   createListingsSchema,
-  { write: true },
+  { write: true, area: "setup" },
   async (input, ctx) => {
     const db = await getDb();
     const created = await db.transaction((tx) =>

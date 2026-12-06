@@ -20,6 +20,8 @@ function user(overrides: Partial<SessionUser> = {}): SessionUser {
     readOnly: false,
     twoFactorEnabled: true,
     adminTheme: "light",
+    adminRole: "owner",
+    agentId: null,
     ...overrides,
   };
 }

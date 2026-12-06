@@ -9,7 +9,7 @@ import { AuthError } from "@/lib/permissions";
 /** Campaigns -> Report as CSV (09 §2): the same filters as the page. */
 export async function GET(request: Request): Promise<Response> {
   try {
-    await requireAdmin();
+    await requireAdmin({ area: "website" });
   } catch (err) {
     if (err instanceof AuthError)
       return new Response("Please sign in again, then export.", {

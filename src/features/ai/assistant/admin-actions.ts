@@ -33,35 +33,39 @@ const askSchema = z.object({
   page: z.string().max(500).nullable().default(null),
 });
 
-export const askAdminAssistant = adminAction(askSchema, {}, async (input, ctx) => {
-  if (!can(ctx.user.role, "admin.assistant"))
-    throw new ActionError("You cannot use the assistant.", "FORBIDDEN");
-  const db = await getDb();
-  const run = await runAdminTurn({
-    db,
-    admin: ctx,
-    lines: input.lines,
-    page: input.page,
-    sessionId: input.sessionId,
-  });
-  const inputs = new Map(
-    run.toolCalls
-      .filter((c) => c.actionId)
-      .map((c) => [c.actionId!, c.input as Record<string, unknown>]),
-  );
-  const reply: AssistantReply = {
-    status: run.status,
-    text:
-      run.status === "unavailable"
-        ? (run.unavailable?.message ?? "The assistant is not available.")
-        : run.status === "error"
-          ? "The assistant did not answer. Please try again in a moment."
-          : run.text,
-    proposals: run.proposals.map((p) => ({ ...p, input: inputs.get(p.id) ?? {} })),
-    tools: run.toolCalls.map((c) => ({ name: c.name, ok: c.ok })),
-  };
-  return reply;
-});
+export const askAdminAssistant = adminAction(
+  askSchema,
+  { area: "assistant" },
+  async (input, ctx) => {
+    if (!can(ctx.user.role, "admin.assistant"))
+      throw new ActionError("You cannot use the assistant.", "FORBIDDEN");
+    const db = await getDb();
+    const run = await runAdminTurn({
+      db,
+      admin: ctx,
+      lines: input.lines,
+      page: input.page,
+      sessionId: input.sessionId,
+    });
+    const inputs = new Map(
+      run.toolCalls
+        .filter((c) => c.actionId)
+        .map((c) => [c.actionId!, c.input as Record<string, unknown>]),
+    );
+    const reply: AssistantReply = {
+      status: run.status,
+      text:
+        run.status === "unavailable"
+          ? (run.unavailable?.message ?? "The assistant is not available.")
+          : run.status === "error"
+            ? "The assistant did not answer. Please try again in a moment."
+            : run.text,
+      proposals: run.proposals.map((p) => ({ ...p, input: inputs.get(p.id) ?? {} })),
+      tools: run.toolCalls.map((c) => ({ name: c.name, ok: c.ok })),
+    };
+    return reply;
+  },
+);
 
 const decideSchema = z.object({
   id: z.uuid(),
@@ -77,7 +81,7 @@ function asActionError(err: unknown): never {
 
 export const confirmAssistantProposal = adminAction(
   decideSchema,
-  { write: true },
+  { write: true, area: "assistant" },
   async ({ id, input }, ctx) => {
     try {
       const res = await confirmAction(id, ctx, { tools: adminWriteTools, editedInput: input });
@@ -94,7 +98,7 @@ export const confirmAssistantProposal = adminAction(
 
 export const rejectAssistantProposal = adminAction(
   z.object({ id: z.uuid() }),
-  { write: true },
+  { write: true, area: "assistant" },
   async ({ id }, ctx) => {
     try {
       await rejectAction(id, ctx);

@@ -1,5 +1,6 @@
 "use server";
 
+import { assertListingsEditable } from "@/features/crm/scope";
 import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db/client";
@@ -28,8 +29,9 @@ import { propertySlug, revalidateListings } from "./write";
 /** "New property" (07 §2): a draft with a reference, opened in the editor next. */
 export const createProperty = adminAction(
   newPropertySchema,
-  { write: true },
+  { write: true, area: "listings" },
   async (input, ctx) => {
+    await assertListingsEditable(await getDb(), []);
     const db = await getDb();
     const created = await db.transaction(async (tx) => {
       const [type] = await tx
@@ -95,8 +97,10 @@ export type BulkResult = {
 /** Bulk actions on the property list (07 §2). Listings that cannot change are skipped, with why. */
 export const bulkUpdateProperties = adminAction(
   z.object({ ids: z.array(z.uuid()).min(1).max(500), action: bulkActionSchema }),
-  { write: true },
+  { write: true, area: "listings" },
   async ({ ids, action }, ctx) => {
+    // Agents change their own listings only, when allowed (roles).
+    await assertListingsEditable(await getDb(), ids);
     const db = await getDb();
     const result: BulkResult = { updated: 0, skipped: [] };
     const projectIds: Array<string | null> = [];
@@ -239,8 +243,10 @@ export const bulkUpdateProperties = adminAction(
 /** Quick action "duplicate" (07 §2): a new draft with the same details, photos and plan. */
 export const duplicateProperty = adminAction(
   z.object({ id: z.uuid() }),
-  { write: true },
+  { write: true, area: "listings" },
   async ({ id }, ctx) => {
+    // Agents change their own listings only, when allowed (roles).
+    await assertListingsEditable(await getDb(), [id]);
     const db = await getDb();
     const created = await db.transaction(async (tx) => {
       const source = await loadProperty(tx, id);
