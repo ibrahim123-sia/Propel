@@ -33,7 +33,9 @@ const feedInput = z.object({
     .refine((v) => !v || /^https?:\/\//i.test(v), "The address must start with https://")
     .default(""),
   itemPath: z.string().trim().max(200).default(""),
-  mapping: z.partialRecord(z.enum(["reference", ...importableKeys]), z.string().max(200)).default({}),
+  mapping: z
+    .partialRecord(z.enum(["reference", ...importableKeys]), z.string().max(200))
+    .default({}),
   schedule: z.enum(feedSchedules).default("daily"),
   offMarketMissing: z.boolean().default(true),
   defaultAgentId: z.uuid().nullable().default(null),
