@@ -70,6 +70,8 @@ const DAY = 86_400_000;
 
 /** Tables the demo data fills, children first (a reset empties them in this order). */
 export const resetOrder = [
+  // Translations point at content by id: the new demo brings its own.
+  "content_translations",
   "quick_replies",
   "faqs",
   "area_guide_media",
