@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/i18n/navigation";
 import { useState } from "react";
 import { cn } from "cn";
 import { ListingCard, type CardContext } from "@/components/site/listings/listing-card";

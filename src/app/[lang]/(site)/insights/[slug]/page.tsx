@@ -34,7 +34,9 @@ function description(p: PublicPost): string {
   );
 }
 
-export async function generateMetadata(props: PageProps<"/[lang]/insights/[slug]">): Promise<Metadata> {
+export async function generateMetadata(
+  props: PageProps<"/[lang]/insights/[slug]">,
+): Promise<Metadata> {
   const { slug } = await props.params;
   const p = await getPublicPost(slug);
   if (!p) return { title: site.errors.notFoundTitle };

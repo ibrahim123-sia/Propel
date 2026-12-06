@@ -4,7 +4,9 @@ export const instant = false;
 export const metadata: Metadata = { title: "Alerts", robots: { index: false } };
 
 /** After the unsubscribe link in an alert email (12 §3). */
-export default async function AlertsUnsubscribedPage(props: PageProps<"/[lang]/alerts/unsubscribed">) {
+export default async function AlertsUnsubscribedPage(
+  props: PageProps<"/[lang]/alerts/unsubscribed">,
+) {
   const sp = await props.searchParams;
   const search = typeof sp.search === "string" ? sp.search.slice(0, 120) : null;
   const kind = typeof sp.kind === "string" ? sp.kind : null;

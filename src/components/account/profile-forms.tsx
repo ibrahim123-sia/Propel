@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/i18n/navigation";
 import { useState } from "react";
 import { FormAlert } from "@/components/auth/auth-card";
 import { PasswordMeter } from "@/components/auth/password-meter";

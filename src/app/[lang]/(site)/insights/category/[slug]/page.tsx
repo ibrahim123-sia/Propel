@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/site/breadcrumb";
 import { InsightsNav, InsightsPager } from "@/components/site/content/insights-nav";
@@ -49,7 +49,9 @@ export async function generateMetadata(
 }
 
 /** /insights/category/[slug] (06 §1): one category's posts. */
-export default async function InsightsCategoryPage(props: PageProps<"/[lang]/insights/category/[slug]">) {
+export default async function InsightsCategoryPage(
+  props: PageProps<"/[lang]/insights/category/[slug]">,
+) {
   const { slug } = await props.params;
   const category = await getPublicCategory(slug);
   if (!category) {

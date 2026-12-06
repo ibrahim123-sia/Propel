@@ -6,7 +6,7 @@ import {
   TrendingUpIcon,
   type LucideIcon,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { Fragment, Suspense, type ReactNode } from "react";
 import { ListingCard } from "@/components/site/listings/listing-card";
 import { MediaImage } from "@/components/site/media-image";

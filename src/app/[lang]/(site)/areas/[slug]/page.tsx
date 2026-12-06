@@ -31,7 +31,9 @@ export const instant = false;
 
 const describe = (g: PublicGuide) => g.seo.description || g.intro || "";
 
-export async function generateMetadata(props: PageProps<"/[lang]/areas/[slug]">): Promise<Metadata> {
+export async function generateMetadata(
+  props: PageProps<"/[lang]/areas/[slug]">,
+): Promise<Metadata> {
   const { slug } = await props.params;
   const g = await getPublicGuide(slug);
   if (!g) return { title: site.errors.notFoundTitle };

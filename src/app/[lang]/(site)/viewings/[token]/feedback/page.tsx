@@ -9,7 +9,9 @@ export const instant = false;
 export const metadata: Metadata = { title: t.feedback.title, robots: { index: false } };
 
 /** "How was the viewing?" from the link in the feedback email (09 §5). */
-export default async function ViewingFeedbackPage(props: PageProps<"/[lang]/viewings/[token]/feedback">) {
+export default async function ViewingFeedbackPage(
+  props: PageProps<"/[lang]/viewings/[token]/feedback">,
+) {
   const { token } = await props.params;
   const row = await viewingByToken(await getDb(), token);
   if (!row) notFound();

@@ -1,7 +1,7 @@
 "use client";
 
 import { XIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/i18n/navigation";
 import { useTransition } from "react";
 import { toggleCompareHome } from "@/features/account/actions";
 import { compare as t } from "@/lib/i18n/dictionaries/compare";

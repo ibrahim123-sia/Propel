@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/i18n/navigation";
 import { useMemo, useState } from "react";
 import { renderSVG } from "uqr";
 import { Button } from "@/components/ui/button";

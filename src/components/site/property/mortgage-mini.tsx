@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { ArrowRightIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { monthlyPayment } from "@/features/tools/math";

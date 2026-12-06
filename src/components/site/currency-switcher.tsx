@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDownIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/i18n/navigation";
 import { useId, useState, useTransition } from "react";
 import { notify } from "./site-toaster";
 import { cn } from "cn";

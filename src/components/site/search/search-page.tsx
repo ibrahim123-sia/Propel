@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { localePath } from "@/lib/i18n/locales";
+import { currentLocale } from "@/lib/i18n/server";
 import { SaveSearchButton } from "@/components/site/account/save-search-button";
 import { Breadcrumb, type Crumb } from "@/components/site/breadcrumb";
 import { FaqList } from "@/components/site/content/faq-list";
@@ -67,7 +69,7 @@ async function SearchContent({
   const f = parseSearch(await searchParams, preset);
   if (f.ref) {
     const slug = await liveListingSlugByRef(f.ref);
-    if (slug) redirect(`/property/${slug}`);
+    if (slug) redirect(localePath(await currentLocale(), `/property/${slug}`));
   }
   const [result, labels, options, market, integrations, visitor] = await Promise.all([
     searchListings(f),

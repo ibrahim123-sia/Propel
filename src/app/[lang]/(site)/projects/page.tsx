@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { Breadcrumb } from "@/components/site/breadcrumb";
 import { ProjectCard } from "@/components/site/projects/project-card";
 import { Button } from "@/components/ui/button";

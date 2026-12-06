@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import type { ReactNode } from "react";
 import { cn } from "cn";
 import { CompareShare } from "@/components/site/compare/compare-share";

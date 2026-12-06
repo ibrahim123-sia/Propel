@@ -12,7 +12,9 @@ import { cms } from "@/lib/i18n/dictionaries/cms";
  */
 export const instant = false;
 
-export async function generateMetadata(props: PageProps<"/[lang]/preview/[token]">): Promise<Metadata> {
+export async function generateMetadata(
+  props: PageProps<"/[lang]/preview/[token]">,
+): Promise<Metadata> {
   const { token } = await props.params;
   const page = await getPreviewPage(token);
   return {
