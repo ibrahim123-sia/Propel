@@ -1,0 +1,39 @@
+{
+  "version": 3,
+  "middleware": {
+    "/": {
+      "files": [
+        "server/edge/chunks/_02u-96rvkrv5n._.js",
+        "server/edge/chunks/0mz__next_dist_0n9a01x551m5q._.js",
+        "server/edge/chunks/0ieb_next_dist_esm_build_templates_edge-wrapper_0jv8jldzjr5r3.js",
+        "server/edge/chunks/[root-of-the-server]__0w6s61ptstrfj._.js",
+        "server/edge/chunks/0mz__next_dist_1vct8c2zzpqcx._.js",
+        "server/edge/chunks/[root-of-the-server]__0iphvalmh4u35._.js",
+        "server/edge/chunks/0mz__next_dist_1o_p0m8_z5kcu._.js",
+        "server/edge/chunks/0ieb_next_dist_esm_build_templates_edge-wrapper_0zdsgciurnir6.js"
+      ],
+      "name": "middleware",
+      "page": "/",
+      "entrypoint": "server/edge/chunks/0ieb_next_dist_esm_build_templates_edge-wrapper_0zdsgciurnir6.js",
+      "matchers": [
+        {
+          "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?(?:\\/((?!_next\\/static|_next\\/image|api\\/|media\\/|og\\/|favicon.ico|robots.txt|sitemap.*\\.xml|.*\\.(?:png|jpg|jpeg|gif|svg|webp|avif|ico|css|js|txt|xml|woff2?)$).*))(\\.json|\\.rsc|\\.segments\\/.+\\.segment\\.rsc)?[\\/#\\?]?$",
+          "originalSource": "/((?!_next/static|_next/image|api/|media/|og/|favicon.ico|robots.txt|sitemap.*\\.xml|.*\\.(?:png|jpg|jpeg|gif|svg|webp|avif|ico|css|js|txt|xml|woff2?)$).*)"
+        }
+      ],
+      "wasm": [],
+      "assets": [],
+      "env": {
+        "__NEXT_BUILD_ID": "QF2MEpP1-NJ8gwU87bL_R",
+        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "7APpcAXtwTVYXFOv12QT5qGJ+u3SVSayCFY8yRZh0Mg=",
+        "__NEXT_PREVIEW_MODE_ID": "f3152127b80c13b7356c9e51ccf00f5e",
+        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "27ff2dc606111208f3ee0180db3e3e740bc084b6a342808957cfb1ed6baffc25",
+        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "c32510b5e98a15954901f76a09734cbf3359e70936bbb7fb549c2a84a8b1c353"
+      }
+    }
+  },
+  "sortedMiddleware": [
+    "/"
+  ],
+  "functions": {}
+}

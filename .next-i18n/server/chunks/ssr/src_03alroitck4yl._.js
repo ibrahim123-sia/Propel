@@ -1,0 +1,3 @@
+module.exports=[471902,a=>{"use strict";var b=a.i(867938),c=a.i(7160),d=a.i(684430);let e=(0,c.createContext)(d.J);a.s(["LocaleProvider",0,function({locale:a,children:c}){return(0,b.jsx)(e,{value:a,children:c})}])},684430,a=>{"use strict";a.s(["J",0,"en","_",0,{en:"English",ar:"Arabic",ur:"Urdu",ru:"Russian",zh:"Chinese",fr:"French",de:"German",hi:"Hindi"},"N",0,{en:"English",ar:"العربية",ur:"اردو",ru:"Русский",zh:"中文",fr:"Français",de:"Deutsch",hi:"हिन्दी"},"s",0,["en","ar","ur","ru","zh","fr","de","hi"]])}];
+
+//# sourceMappingURL=src_03alroitck4yl._.js.map

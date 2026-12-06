@@ -1,0 +1,15 @@
+{
+  "node": {
+    "c00eeaac639aa259fdd94b7dc19c97d73b7a99ac1b": {
+      "workers": {
+        "app/robots.txt/route": {
+          "moduleId": 325498,
+          "async": true
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_0",
+      "filename": "src/features/settings/queries.ts"
+    }
+  },
+  "edge": {}
+}

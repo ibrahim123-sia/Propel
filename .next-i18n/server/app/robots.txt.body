@@ -1,0 +1,13 @@
+User-Agent: *
+Allow: /
+Disallow: /admin$
+Disallow: /admin/
+Disallow: /api/
+Disallow: /account$
+Disallow: /account/
+Disallow: /sign-in
+Disallow: /sign-up
+Disallow: /forgot-password
+Disallow: /reset-password
+
+Sitemap: http://localhost:3100/sitemap.xml

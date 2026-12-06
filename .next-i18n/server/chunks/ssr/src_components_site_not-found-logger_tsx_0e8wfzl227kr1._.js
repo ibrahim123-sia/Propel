@@ -1,0 +1,3 @@
+module.exports=[452193,a=>{"use strict";var b=a.i(7160);let c=null;a.s(["NotFoundLogger",0,function(){return(0,b.useEffect)(()=>{let a=`${window.location.pathname}${window.location.search}`.slice(0,500);if(c===a)return;c=a;let b=JSON.stringify({path:a,referrer:document.referrer||null});navigator.sendBeacon?.("/api/not-found",b)||fetch("/api/not-found",{method:"POST",body:b,keepalive:!0}).catch(()=>{})},[]),null}])}];
+
+//# sourceMappingURL=src_components_site_not-found-logger_tsx_0e8wfzl227kr1._.js.map

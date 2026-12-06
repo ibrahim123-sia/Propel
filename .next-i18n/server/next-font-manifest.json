@@ -1,0 +1,395 @@
+{
+  "app": {
+    "[project]/src/app/[lang]/(account)/account/chats/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(account)/account/compare/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(account)/account/inquiries/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(account)/account/notifications/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(account)/account/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(account)/account/privacy/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(account)/account/profile/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(account)/account/saved/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(account)/account/searches/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(account)/account/tours/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(pages)/[slug]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(pages)/preview/[token]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/agents/[slug]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/agents/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/alerts/unsubscribed/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/areas/[slug]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/areas/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/buy/[location]/[type]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/buy/[location]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/buy/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/demo/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/developers/[slug]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/developers/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/forgot-password/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/insights/[slug]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/insights/category/[slug]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/insights/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/lists/[token]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/newsletter/confirm/[token]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/newsletter/unsubscribe/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/off-plan/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/projects/[slug]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/projects/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/property/[slug]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/rent/[location]/[type]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/rent/[location]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/rent/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/reset-password/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/s/[token]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/sign-in/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/sign-up/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/tools/compare/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/tools/mortgage/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/tools/rental-returns/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/viewings/[token]/feedback/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/[lang]/(site)/viewings/[token]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(auth)/setup-2fa/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(auth)/two-factor/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/campaigns/newsletter/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/campaigns/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/campaigns/report/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/contacts/[id]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/contacts/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/inbox/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/leads/[id]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/leads/import/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/leads/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/media/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/profile/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/projects/[id]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/projects/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/properties/[id]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/properties/import/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/properties/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/reports/[report]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/reports/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/settings/[group]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/settings/audit/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/settings/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/settings/portal-import/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/settings/system/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/settings/templates/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/settings/users/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/setup/[kind]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/setup/agents/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/setup/developers/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/setup/locations/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/setup/payment-plans/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/setup/pois/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/viewings/new/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/viewings/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/viewings/time-off/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/website/area-guides/[id]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/website/area-guides/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/website/blog/[id]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/website/blog/categories/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/website/blog/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/website/faqs/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/website/menus/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/website/pages/[id]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/website/pages/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/website/seo/not-found/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/website/seo/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/website/seo/report/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/src/app/admin/(portal)/website/testimonials/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ]
+  },
+  "appUsingSizeAdjust": true,
+  "pages": {},
+  "pagesUsingSizeAdjust": false
+}

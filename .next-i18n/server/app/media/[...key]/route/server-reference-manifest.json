@@ -1,0 +1,15 @@
+{
+  "node": {
+    "c071af87f7ca9009741d257957a7e11eaadef55bb7": {
+      "workers": {
+        "app/media/[...key]/route": {
+          "moduleId": 400747,
+          "async": true
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_0",
+      "filename": "src/features/media/queries.ts"
+    }
+  },
+  "edge": {}
+}

@@ -1,0 +1,11 @@
+var R=require("../../../chunks/[turbopack]_runtime.js")("server/app/api/csp-report/route.js")
+R.c("server/chunks/[root-of-the-server]__1wdv6mjq61--c._.js")
+R.c("server/chunks/_17h5gbraqdhik._.js")
+R.c("server/chunks/[root-of-the-server]__0kcrt2ocf_40a._.js")
+R.c("server/chunks/0mz__next_dist_compiled_@opentelemetry_api_index_064_kizn5ls_c.js")
+R.c("server/chunks/[root-of-the-server]__1umbq80zld95c._.js")
+R.c("server/chunks/0sj1_@opentelemetry_api_build_esm_index_0xy-j06_358-e.js")
+R.c("server/chunks/0mz__next_dist_compiled_@edge-runtime_cookies_index_07b9q4yy5ka5z.js")
+R.c("server/chunks/_next-internal_server_app_api_csp-report_route_actions_1ay5vus52leqj.js")
+R.m(283427)
+module.exports=R.m(283427).exports

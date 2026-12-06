@@ -1,0 +1,43 @@
+4:"$Sreact.fragment"
+5:"/_next/static/chunks/24o0_zuwxazy1.js"
+6:I[331428,["$5"],"default"]
+7:I[180786,["$5"],"default"]
+c:"/_next/static/chunks/40eldjff1wc5h.js"
+d:"/_next/static/chunks/2x1lt2odxkzs5.js"
+e:"/_next/static/chunks/2_zetkfb253sw.js"
+f:"/_next/static/chunks/00gke39ttp8t8.js"
+10:"/_next/static/chunks/120761w4kyre6.js"
+11:"/_next/static/chunks/2pao-8nfr9364.js"
+12:I[814162,["$c","$d","$e","$f","$10","$11"],"default"]
+17:"ViewportBoundary"
+18:I[916488,["$5"],"$17"]
+19:"MetadataBoundary"
+1a:I[916488,["$5"],"$19"]
+1b:"$Sreact.suspense"
+1c:I[340094,["$5"],"IconMark"]
+9:X
+9:C
+a:X
+a:300
+a:300
+a:C
+16:X
+16:C
+b:[["children",{"s":"__PAGE__","h":49312,"d":{"r":["$","$4","c",{"children":[["$","div",null,{"className":"section-y","children":["$","div",null,{"className":"container-site flex flex-col gap-8","children":[["$","div",null,{"className":"flex flex-col gap-3","children":[["$","nav",null,{"aria-label":"Breadcrumb","className":"text-[13px] text-text-muted","children":[["$","ol",null,{"className":"flex flex-wrap items-center gap-1","children":[["$","li","Home-0",{"className":"flex items-center gap-1","children":[["$","a",null,{"href":"/","className":"hover:text-ink hover:underline","children":"Home"}],["$","$L12",null,{"icon":{"name":"chevron-right","size":24,"node":[["path",{"d":"m9 18 6-6-6-6","key":"mthhwq"}]]},"className":"size-3.5","aria-hidden":true}]]}],["$","li","Developers-1",{"className":"flex items-center gap-1","children":[["$","span",null,{"aria-current":"page","className":"text-ink","children":"Developers"}],false]}]]}],["$","script",null,{"type":"application/ld+json","dangerouslySetInnerHTML":{"__html":"{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"http://localhost:3100/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Developers\"}]}"}}]]}],["$","h1",null,{"className":"text-display","children":"Developers"}],["$","p",null,{"className":"max-w-2xl text-lg text-text","children":"The companies behind the projects we sell."}]]}],["$","ul",null,{"className":"grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4","children":[["$","li","01a1cb49-d325-7e22-a86d-1d865e28459f",{"children":["$","article",null,{"className":"relative flex h-full flex-col gap-4 rounded-[20px] bg-surface p-5 shadow-soft transition-shadow hover:shadow-md","children":[["$","div",null,{"className":"flex h-20 items-center justify-center rounded-[14px] border border-border bg-surface","children":["$","img",null,{"src":"/media/2026/11/z36ff2w9uz/northline-developments-logo.png?w=640&q=75","srcSet":"/media/2026/11/z36ff2w9uz/northline-developments-logo.png?w=256&q=75 256w, /media/2026/11/z36ff2w9uz/northline-developments-logo.png?w=384&q=75 384w","sizes":"200px","alt":"","loading":"lazy","decoding":"async","className":"object-contain h-14 w-auto max-w-[80%]","style":{"aspectRatio":"3 / 1"}}]}],["$","h2",null,{"className":"font-display text-[20px] text-ink","children":["$","a",null,{"href":"/developers/northline-developments","className":"after:absolute after:inset-0 after:content-[''] focus-visible:outline-none","children":"Northline Developments"}]}],["$","p",null,{"className":"mt-auto flex flex-wrap gap-x-3 text-[13.5px] text-text-muted","children":[["$","span",null,{"children":"2 projects"}],["$","span",null,{"children":"Founded 2009"}]]}]]}]}],["$","li","01a1cb49-d50b-710c-866c-da1f852da601",{"children":["$","article",null,{"className":"relative flex h-full flex-col gap-4 rounded-[20px] bg-surface p-5 shadow-soft transition-shadow hover:shadow-md","children":[["$","div",null,{"className":"flex h-20 items-center justify-center rounded-[14px] border border-border bg-surface","children":["$","img",null,{"src":"/media/2026/11/a2jcf793vp/calder-homes-logo.png?w=640&q=75","srcSet":"/media/2026/11/a2jcf793vp/calder-homes-logo.png?w=256&q=75 256w, /media/2026/11/a2jcf793vp/calder-homes-logo.png?w=384&q=75 384w","sizes":"200px","alt":"","loading":"lazy","decoding":"async","className":"object-contain h-14 w-auto max-w-[80%]","style":{"aspectRatio":"3 / 1"}}]}],["$","h2",null,{"className":"font-display text-[20px] text-ink","children":["$","a",null,{"href":"/developers/calder-homes","className":"after:absolute after:inset-0 after:content-[''] focus-visible:outline-none","children":"Calder Homes"}]}],["$","p",null,{"className":"mt-auto flex flex-wrap gap-x-3 text-[13.5px] text-text-muted","children":[["$","span",null,{"children":"1 project"}],["$","span",null,{"children":"Founded 2014"}]]}]]}]}],"$L13"]}]]}]}],null,"$L14"]}],"p":"$@15","v":"$16","s":"$a"}}]]
+3:[["children",{"s":"developers","h":49216,"d":{"r":["$","$4","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@8","v":"$9","s":"$a"},"c":"$Qb"}]]
+2:[["children",{"s":"(site)","h":49152,"c":"$Q3"}]]
+1:[["children",{"s":{"n":"lang","t":"d","k":null,"s":["admin","api","go","media","og","sitemap.xml","sitemaps"]},"h":49200,"c":"$Q2"}]]
+1e:X
+1e:C
+21:X
+21:C
+0:{"t":{"t":{"s":"","h":49232,"c":"$Q1"},"h":{"r":["$","$4","h",{"children":[null,["$","$L18",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#F7F3EE"}]]}],["$","$L1a",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1b",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Developers | Haven & Dune"}],["$","meta","1",{"name":"description","content":"The companies behind the projects we sell."}],["$","meta","2",{"name":"application-name","content":"Haven & Dune"}],["$","link","3",{"rel":"manifest","href":"/manifest.webmanifest"}],["$","link","4",{"rel":"canonical","href":"http://localhost:3100/developers"}],["$","link","5",{"rel":"icon","href":"/media/2026/11/hkxajqqs3f/haven-and-dune-icon.png"}],["$","link","6",{"rel":"apple-touch-icon","href":"/media/2026/11/hkxajqqs3f/haven-and-dune-icon.png"}],["$","$L1c","7",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1d","v":"$1e","s":"$a"}},"a":"$@1f","u":"$@20","b":"QF2MEpP1-NJ8gwU87bL_R","r":"$21"}
+22:I[916488,["$5"],"OutletBoundary"]
+13:["$","li","01a1cb49-d6ee-71a5-92a7-7cf267ba2cf6",{"children":["$","article",null,{"className":"relative flex h-full flex-col gap-4 rounded-[20px] bg-surface p-5 shadow-soft transition-shadow hover:shadow-md","children":[["$","div",null,{"className":"flex h-20 items-center justify-center rounded-[14px] border border-border bg-surface","children":["$","img",null,{"src":"/media/2026/11/v3t6zqx2kv/saffron-bay-properties-logo.png?w=640&q=75","srcSet":"/media/2026/11/v3t6zqx2kv/saffron-bay-properties-logo.png?w=256&q=75 256w, /media/2026/11/v3t6zqx2kv/saffron-bay-properties-logo.png?w=384&q=75 384w","sizes":"200px","alt":"","loading":"lazy","decoding":"async","className":"object-contain h-14 w-auto max-w-[80%]","style":{"aspectRatio":"3 / 1"}}]}],["$","h2",null,{"className":"font-display text-[20px] text-ink","children":["$","a",null,{"href":"/developers/saffron-bay-properties","className":"after:absolute after:inset-0 after:content-[''] focus-visible:outline-none","children":"Saffron Bay Properties"}]}],["$","p",null,{"className":"mt-auto flex flex-wrap gap-x-3 text-[13.5px] text-text-muted","children":[["$","span",null,{"children":"1 project"}],["$","span",null,{"children":"Founded 2004"}]]}]]}]}]
+14:["$","$L22",null,{"children":["$","$1b",null,{"name":"Next.MetadataOutlet","children":"$@23"}]}]
+20:false
+23:null
+1f:null
+8:"$undefined"
+1d:"$undefined"
+15:"$undefined"

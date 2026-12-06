@@ -1,0 +1,3 @@
+{
+  "/[lang]/(pages)/preview/[token]/page": "app/[lang]/(pages)/preview/[token]/page.js"
+}

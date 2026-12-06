@@ -1,0 +1,3 @@
+{
+  "/api/shortlists/[token]/open/route": "app/api/shortlists/[token]/open/route.js"
+}

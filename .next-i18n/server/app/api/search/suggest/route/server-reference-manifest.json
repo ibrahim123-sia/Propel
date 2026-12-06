@@ -1,0 +1,15 @@
+{
+  "node": {
+    "c00030537e4f417a90ffba6f013bc11a5c31165d86": {
+      "workers": {
+        "app/api/search/suggest/route": {
+          "moduleId": 701601,
+          "async": true
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_0",
+      "filename": "src/features/search/suggest.ts"
+    }
+  },
+  "edge": {}
+}

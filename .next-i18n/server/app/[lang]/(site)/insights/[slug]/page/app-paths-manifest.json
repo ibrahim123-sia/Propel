@@ -1,0 +1,3 @@
+{
+  "/[lang]/(site)/insights/[slug]/page": "app/[lang]/(site)/insights/[slug]/page.js"
+}

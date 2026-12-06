@@ -1,0 +1,1 @@
+{"version":3,"sources":["../../../../node_modules/.pnpm/%40cloudflare%2Bpuppeteer%401.4.0_supports-color%4010.2.2/node_modules/%40cloudflare/puppeteer/src/generated/version.ts"],"sourcesContent":["/**\n * @internal\n */\nexport const packageVersion = '1.4.0';\n"],"names":[],"mappings":"iqBAG8B,OAAO,CAAC"}

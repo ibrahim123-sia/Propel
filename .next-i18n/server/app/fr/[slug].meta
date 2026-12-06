@@ -1,0 +1,46 @@
+{
+  "status": 404,
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/[lang]/layout,_N_T_/[lang]/(pages)/layout,_N_T_/[lang]/(pages)/[slug]/layout,_N_T_/[lang]/(pages)/[slug]/page,settings:general,settings,settings:seo,media:01a20c0c-c9fe-7a4d-a242-8331724635fd"
+  },
+  "postponed": "13:8[\"slug\"]null{\"store\":{\"fetch\":{},\"cache\":{\"[\\\"c00eeaac639aa259fdd94b7dc19c97d73b7a99ac1b\\\",[\\\"general\\\"],[\\\"QF2MEpP1-NJ8gwU87bL_R\\\"]]\":{\"entry\":{\"value\":\"MDoiJEAxIgoxOnsiYWdlbmN5TmFtZSI6IkhhdmVuICYgRHVuZSIsImxlZ2FsTmFtZSI6IkhhdmVuICYgRHVuZSBSZWFsIEVzdGF0ZSAoZGVtbykiLCJzaG9ydERlc2NyaXB0aW9uIjoiSG9tZXMsIG9mZi1wbGFuIHByb2plY3RzIGFuZCByZW50YWxzIGFjcm9zcyBEdWJhaSwgY2hlY2tlZCBpbiBwZXJzb24gYnkgb3VyIHRlYW0uIiwibG9nb0xpZ2h0SWQiOiIwMWExY2MwMi1iZjNkLTc4MmMtOTgwYi1hYjlmZjkyMTZhMGUiLCJsb2dvRGFya0lkIjpudWxsLCJmYXZpY29uSWQiOiIwMWEyMGMwYy1jOWZlLTdhNGQtYTI0Mi04MzMxNzI0NjM1ZmQiLCJhcHBJY29uSWQiOiIwMWEyMGMwYy1jOWZlLTdhNGQtYTI0Mi04MzMxNzI0NjM1ZmQiLCJsaWNlbmNlTnVtYmVyIjoiT1JOIDAwMDAwIChkZW1vKSIsImRlZmF1bHRMYW5ndWFnZSI6ImVuIiwibGFuZ3VhZ2VzIjpbXSwicnRsIjpmYWxzZSwidGltZVpvbmUiOiJBc2lhL0R1YmFpIiwiZGF0ZUZvcm1hdCI6ImQgTU1NIHl5eXkiLCJmaXJzdERheU9mV2VlayI6MSwibWFpbnRlbmFuY2VNb2RlIjpmYWxzZSwicHJvZHVjdE5hbWUiOiJQcm9wZWwiLCJwb3dlcmVkQnkiOnsic2hvdyI6dHJ1ZSwidGV4dCI6IlBvd2VyZWQgYnkgUHJvcGVsIiwidXJsIjoiIn0sIm1heFVwbG9hZE1iIjoyMCwicmVmZXJlbmNlUHJlZml4IjoiSEQiLCJtYWludGVuYW5jZU1lc3NhZ2UiOiJXZSBhcmUgdXBkYXRpbmcgb3VyIHdlYnNpdGUuIFBsZWFzZSBjaGVjayBiYWNrIHNvb24uIiwiaGVhZGVyQnV0dG9uIjp7ImxhYmVsIjoiIiwiaHJlZiI6IiJ9fQo=\",\"tags\":[\"settings:general\",\"settings\"],\"stale\":300,\"timestamp\":1796551804299.519,\"expire\":31536000,\"revalidate\":2592000},\"readRootParamNames\":[]},\"[\\\"c00eeaac639aa259fdd94b7dc19c97d73b7a99ac1b\\\",[\\\"seo\\\"],[\\\"QF2MEpP1-NJ8gwU87bL_R\\\"]]\":{\"entry\":{\"value\":\"MDoiJEAxIgoxOnsidGl0bGVQYXR0ZXJuIjoiJXBhZ2UlIHwgJWFnZW5jeSUiLCJkZWZhdWx0TWV0YURlc2NyaXB0aW9uIjoiSGF2ZW4gJiBEdW5lOiBob21lcyBmb3Igc2FsZSBhbmQgcmVudCBpbiBEdWJhaSwgb2ZmLXBsYW4gcHJvamVjdHMgd2l0aCBwYXltZW50IHBsYW5zLCBhbmQgcmVhbCB0cmF2ZWwgdGltZXMgdG8gc2Nob29scyBhbmQgbWFsbHMuIiwiZGVmYXVsdE9nSW1hZ2VJZCI6bnVsbCwibGlzdGluZ1RpdGxlUGF0dGVybiI6IiViZWRzJSBiZWQgJXR5cGUlIGZvciAlcHVycG9zZSUgaW4gJWFyZWElIiwicHJvamVjdFRpdGxlUGF0dGVybiI6IiVwcm9qZWN0JSBieSAlZGV2ZWxvcGVyJSBpbiAlYXJlYSUiLCJhcmVhVGl0bGVQYXR0ZXJuIjoiTGl2aW5nIGluICVhcmVhJTogYXJlYSBndWlkZSIsInBvc3RUaXRsZVBhdHRlcm4iOiIldGl0bGUlIiwiZ29vZ2xlVmVyaWZpY2F0aW9uIjoiIiwiYmluZ1ZlcmlmaWNhdGlvbiI6IiIsImFsbG93SW5kZXhpbmciOnRydWUsIm9yZ2FuaXNhdGlvbiI6eyJuYW1lIjoiIiwibG9nb0lkIjpudWxsLCJwaG9uZSI6IiIsImFkZHJlc3MiOiIiLCJzYW1lQXMiOltdfSwic29sZExpc3RpbmdEcm9wRGF5cyI6OTAsImxhbmRpbmdUeXBlTWluTGlzdGluZ3MiOjUsInRoaW5QYWdlTWluTGlzdGluZ3MiOjN9Cg==\",\"tags\":[\"settings:seo\",\"settings\"],\"stale\":300,\"timestamp\":1796551804302.464,\"expire\":31536000,\"revalidate\":2592000},\"readRootParamNames\":[]},\"[\\\"c071af87f7ca9009741d257957a7e11eaadef55bb7\\\",[\\\"01a20c0c-c9fe-7a4d-a242-8331724635fd\\\"],[\\\"QF2MEpP1-NJ8gwU87bL_R\\\"]]\":{\"entry\":{\"value\":\"MDoiJEAxIgoxOnsiaWQiOiIwMWEyMGMwYy1jOWZlLTdhNGQtYTI0Mi04MzMxNzI0NjM1ZmQiLCJ1cmwiOiIvbWVkaWEvMjAyNi8xMS9oa3hhanFxczNmL2hhdmVuLWFuZC1kdW5lLWljb24ucG5nIiwid2lkdGgiOjUxMiwiaGVpZ2h0Ijo1MTIsImFsdCI6IkhhdmVuICYgRHVuZSBpY29uIiwiZG9taW5hbnRDb2xvciI6IiNhOTUwMmYifQo=\",\"tags\":[\"media:01a20c0c-c9fe-7a4d-a242-8331724635fd\"],\"stale\":300,\"timestamp\":1796551806593.3994,\"expire\":31536000,\"revalidate\":2592000},\"readRootParamNames\":[]}},\"encryptedBoundArgs\":{}}}",
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/$d$lang/!KHBhZ2VzKQ/$d$slug/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 49216,
+    "slots": {
+      "children": {
+        "hints": 49248,
+        "slots": {
+          "children": {
+            "hints": 49248,
+            "slots": {
+              "children": {
+                "hints": 49248,
+                "slots": {
+                  "children": {
+                    "hints": 49312,
+                    "slots": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/827d2be66077895c3c8a8c225f552ef584de5abd7d58f14d753460d949575ba9/$/fr/[slug]",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/[lang]/(pages)/[slug]/page"
+    },
+    "isFallback": true
+  }
+}

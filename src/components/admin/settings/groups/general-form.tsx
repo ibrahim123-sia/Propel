@@ -8,6 +8,7 @@ import {
   TextareaField,
 } from "@/components/admin/fields";
 import { MediaPicker } from "@/components/admin/media/media-picker";
+import { localeEnglishNames, localeNames, siteLocales } from "@/lib/i18n/locales";
 import { FormSection } from "@/components/admin/page-header";
 import type { SettingsOf } from "@/features/settings/schema";
 import { SettingsForm } from "../settings-form";
@@ -135,13 +136,32 @@ export function GeneralSettingsForm({
               onChange={(defaultLanguage) => set({ defaultLanguage })}
               options={[{ value: "en", label: "English" }]}
             />
-            <SwitchField
-              label="Right-to-left layout"
-              description="Available once a right-to-left language is added."
-              checked={value.rtl}
-              onChange={(rtl) => set({ rtl })}
-              disabled
-            />
+          </FormSection>
+
+          <FormSection
+            title="Website languages"
+            description="Each language you turn on gets its own pages (for example /ar/buy), a language switcher in the header and its own sitemap. Arabic and Urdu read right to left. Texts not translated yet show in English."
+          >
+            {siteLocales
+              .filter((l) => l !== "en")
+              .map((l) => (
+                <SwitchField
+                  key={l}
+                  label={`${localeEnglishNames[l]} (${localeNames[l]})`}
+                  checked={value.languages.includes(l)}
+                  onChange={(on) =>
+                    set({
+                      languages: siteLocales.filter(
+                        (x): x is (typeof value.languages)[number] =>
+                          x !== "en" &&
+                          (x === l
+                            ? on
+                            : value.languages.includes(x as (typeof value.languages)[number])),
+                      ),
+                    })
+                  }
+                />
+              ))}
           </FormSection>
 
           <FormSection

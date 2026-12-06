@@ -1,0 +1,25 @@
+{
+  "node": {
+    "c00eeaac639aa259fdd94b7dc19c97d73b7a99ac1b": {
+      "workers": {
+        "app/sitemaps/[file]/route": {
+          "moduleId": 808124,
+          "async": true
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_0",
+      "filename": "src/features/settings/queries.ts"
+    },
+    "c067cf7446a0e3105ea099884674c861285be2ae11": {
+      "workers": {
+        "app/sitemaps/[file]/route": {
+          "moduleId": 808124,
+          "async": true
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_0",
+      "filename": "src/features/seo/sitemap-cache.ts"
+    }
+  },
+  "edge": {}
+}

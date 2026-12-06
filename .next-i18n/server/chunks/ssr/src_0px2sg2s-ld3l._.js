@@ -1,0 +1,3 @@
+module.exports=[709260,a=>a.a(async(b,c)=>{try{var d=a.i(354221),e=b([d]);async function f({children:a}){return await (0,d.f)("roi"),a}[d]=e.then?(await e)():e,a.s(["default",0,f]),c()}catch(a){c(a)}},!1),463758,function(a){a.n(a.i(709260))},354221,a=>a.a(async(b,c)=>{try{a.i(385484);var d=a.i(386531),e=a.i(1185),f=b([e]);async function g(){return(0,e.e)("modules")}async function h(a){(await g())[a]||(0,d.notFound)()}[e]=f.then?(await f)():f,a.s(["f",0,h]),c()}catch(a){c(a)}},!1)];
+
+//# sourceMappingURL=src_0px2sg2s-ld3l._.js.map

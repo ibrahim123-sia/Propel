@@ -1,0 +1,46 @@
+{
+  "status": 200,
+  "headers": {
+    "link": "</_next/static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\"",
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/admin/layout,_N_T_/admin/(auth)/layout,_N_T_/admin/(auth)/two-factor/layout,_N_T_/admin/(auth)/two-factor/page,_N_T_/admin/two-factor,settings:branding,settings,settings:general,settings:seo,media:01a20c0c-c9fe-7a4d-a242-8331724635fd"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/admin/!KGF1dGgp/two-factor/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 49216,
+    "slots": {
+      "children": {
+        "hints": 49248,
+        "slots": {
+          "children": {
+            "hints": 49248,
+            "slots": {
+              "children": {
+                "hints": 49248,
+                "slots": {
+                  "children": {
+                    "hints": 49312,
+                    "slots": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/4c29350a5d9408181f8138ee23f460c5c97295d6eb03a722e10903d1fe67943b/$/admin/two-factor",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/admin/(auth)/two-factor/page"
+    },
+    "isFallback": false
+  }
+}

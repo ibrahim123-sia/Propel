@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { siteLocales } from "@/lib/i18n/locales";
 import type { SettingGroup } from "@/db/schema/system";
 import { isGoogleBookingUrl } from "@/features/viewings/google-booking";
 import { moduleKeys, type ModuleKey } from "@/features/modules/registry";
@@ -44,7 +45,12 @@ export const generalSchema = z.object({
   appIconId: id,
   licenceNumber: optionalText,
   defaultLanguage: z.enum(["en"]).default("en"),
-  /** Disabled until a second language exists (01 §1.5). */
+  /** Languages the website offers besides English, each at /<code>/ (Phase 3.4). */
+  languages: z
+    .array(z.enum(siteLocales).exclude(["en"]))
+    .max(siteLocales.length)
+    .default([]),
+  /** Unused: each language sets its own direction (Arabic and Urdu right to left). */
   rtl: z.boolean().default(false),
   timeZone: z
     .string()

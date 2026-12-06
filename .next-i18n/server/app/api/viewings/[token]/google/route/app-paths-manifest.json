@@ -1,0 +1,3 @@
+{
+  "/api/viewings/[token]/google/route": "app/api/viewings/[token]/google/route.js"
+}

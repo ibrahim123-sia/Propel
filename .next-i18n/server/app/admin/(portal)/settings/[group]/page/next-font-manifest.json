@@ -1,0 +1,11 @@
+{
+  "pages": {},
+  "app": {
+    "[project]/src/app/admin/(portal)/settings/[group]/page": [
+      "static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2",
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ]
+  },
+  "appUsingSizeAdjust": true,
+  "pagesUsingSizeAdjust": false
+}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "functions": {
+    "/api/chat/reply": {
+      "maxDuration": 120
+    },
+    "/api/internal/cron": {
+      "maxDuration": 300
+    }
+  }
+}

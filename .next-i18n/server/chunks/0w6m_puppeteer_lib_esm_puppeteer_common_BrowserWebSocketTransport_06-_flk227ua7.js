@@ -1,0 +1,3 @@
+module.exports=[215028,e=>{"use strict";e.s(["BrowserWebSocketTransport",0,class e{static create(s){return new Promise((t,n)=>{let o=new WebSocket(s);o.addEventListener("open",()=>t(new e(o))),o.addEventListener("error",n)})}#e;onmessage;onclose;constructor(e){this.#e=e,this.#e.addEventListener("message",e=>{this.onmessage&&this.onmessage.call(null,e.data)}),this.#e.addEventListener("close",()=>{this.onclose&&this.onclose.call(null)}),this.#e.addEventListener("error",()=>{})}send(e){this.#e.send(e)}close(){this.#e.close()}}])}];
+
+//# sourceMappingURL=0w6m_puppeteer_lib_esm_puppeteer_common_BrowserWebSocketTransport_06-_flk227ua7.js.map

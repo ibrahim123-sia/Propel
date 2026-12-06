@@ -1,0 +1,3 @@
+module.exports=[193695,(r,e,t)=>{e.exports=r.x("next/dist/shared/lib/no-fallback-error.external.js",()=>require("next/dist/shared/lib/no-fallback-error.external.js"))},814747,(r,e,t)=>{e.exports=r.x("path",()=>require("path"))},898035,r=>{"use strict";var e=r.i(547499);function t(){return(0,e.$)().APP_URL.replace(/\/$/,"")}r.s(["U",0,t,"Z",0,function(r="/"){return new URL(r,`${t()}/`).toString()}])}];
+
+//# sourceMappingURL=%5Broot-of-the-server%5D__1iet_htl_0uj4._.js.map

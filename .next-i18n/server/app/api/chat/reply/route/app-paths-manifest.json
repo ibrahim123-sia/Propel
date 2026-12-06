@@ -1,0 +1,3 @@
+{
+  "/api/chat/reply/route": "app/api/chat/reply/route.js"
+}

@@ -1,0 +1,3 @@
+{
+  "/api/tools/roi-report/[token]/route": "app/api/tools/roi-report/[token]/route.js"
+}
