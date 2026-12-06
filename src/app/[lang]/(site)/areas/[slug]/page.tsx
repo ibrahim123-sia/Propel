@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizeGuides } from "@/features/translations/queries";
 import { notFound } from "next/navigation";
 import { resolveMapStyle } from "@/components/maps/map-style";
 import { Breadcrumb } from "@/components/site/breadcrumb";
@@ -37,7 +38,8 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { site } = await texts();
   const { slug } = await props.params;
-  const g = await getPublicGuide(slug);
+  const found = await getPublicGuide(slug);
+  const g = found && (await localizeGuides([found]))[0]!;
   if (!g) return { title: site.errors.notFoundTitle };
   const seo = await getSettings("seo");
   const title =
@@ -59,7 +61,8 @@ export async function generateMetadata(
 export default async function AreaGuidePage(props: PageProps<"/[lang]/areas/[slug]">) {
   const { content, pages } = await texts();
   const { slug } = await props.params;
-  const g = await getPublicGuide(slug);
+  const found = await getPublicGuide(slug);
+  const g = found && (await localizeGuides([found]))[0]!;
   if (!g) {
     await followRedirect(`/areas/${slug}`);
     notFound();

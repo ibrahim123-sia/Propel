@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizePosts } from "@/features/translations/queries";
 import Link from "@/components/i18n/link";
 import { Breadcrumb } from "@/components/site/breadcrumb";
 import { InsightsNav, InsightsPager } from "@/components/site/content/insights-nav";
@@ -34,7 +35,7 @@ export default async function InsightsPage(props: PageProps<"/[lang]/insights">)
   const t = content.insights;
   const query = parseInsightsQuery(await props.searchParams);
   const [result, categories, general] = await Promise.all([
-    listPublicPosts(query),
+    listPublicPosts(query).then(async (r) => ({ ...r, cards: await localizePosts(r.cards) })),
     publicCategories(),
     getSettings("general"),
   ]);

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { listingTitles } from "@/features/translations/queries";
+import { currentLocale } from "@/lib/i18n/server";
 import { notFound } from "next/navigation";
 import { ListingCard, type CardContext } from "@/components/site/listings/listing-card";
 import { ShortlistCard, ShortlistOpened } from "@/components/site/shortlist-card";
@@ -30,6 +32,8 @@ export default async function ShortlistPage(props: PageProps<"/[lang]/s/[token]"
     rates,
     areaUnit: market.areaUnit,
     distanceUnit: market.distanceUnit,
+    locale: await currentLocale(),
+    titles: await listingTitles(),
   };
   const first = list.contactName.split(/\s+/)[0] || list.contactName;
   return (

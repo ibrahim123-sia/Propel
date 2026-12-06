@@ -400,3 +400,39 @@ export async function locationIdByName(db: DbOrTx, name: string): Promise<string
     .limit(1);
   return row?.id ?? null;
 }
+
+/* Translations ----------------------------------------------------------------------------- */
+
+/**
+ * "Translate this" (Phase 3.4): website texts from English into a language, as a draft for
+ * the admin to review and save. Keys come back as they went; HTML tags and lines are kept.
+ */
+export async function translateTexts(
+  db: DbOrTx,
+  texts: Record<string, string>,
+  language: string,
+  options: { provider?: AiProvider } = {},
+): Promise<HelperResult<Record<string, string>>> {
+  const source = Object.fromEntries(Object.entries(texts).filter(([, v]) => v.trim()));
+  const size = Object.values(source).reduce((n, v) => n + v.length, 0);
+  if (size === 0) return { ok: false, message: "There is no English text to translate yet." };
+  if (size > 40_000)
+    return { ok: false, message: "This is too long to translate at once. Translate it in parts." };
+  const general = await loadSettings("general", db);
+  const res = await run(
+    "description",
+    prompt("translate", { agencyName: general.agencyName, language }),
+    data("source", source),
+    { db, provider: options.provider, maxTokens: Math.min(16_000, Math.ceil(size / 1.5) + 600) },
+  );
+  const parsed = z
+    .object({ translations: z.record(z.string(), z.string()) })
+    .safeParse(parseJsonReply(res.text));
+  if (res.status !== "done" || !parsed.success) return failed(res);
+  const out = Object.fromEntries(
+    Object.keys(source)
+      .map((k) => [k, parsed.data.translations[k]?.trim() ?? ""] as const)
+      .filter(([, v]) => v),
+  );
+  return Object.keys(out).length ? { ok: true, value: out } : failed(res);
+}

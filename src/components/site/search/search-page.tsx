@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { listingTitles } from "@/features/translations/queries";
 import { localePath } from "@/lib/i18n/locales";
 import { currentLocale } from "@/lib/i18n/server";
 import { SaveSearchButton } from "@/components/site/account/save-search-button";
@@ -88,6 +89,8 @@ async function SearchContent({
     rates: visitor.rates,
     areaUnit: market.areaUnit,
     distanceUnit: market.distanceUnit,
+    locale: await currentLocale(),
+    titles: await listingTitles(),
   };
   const root =
     f.completion === "off_plan" && f.purpose === "sale"

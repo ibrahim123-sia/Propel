@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizePosts } from "@/features/translations/queries";
 import Link from "@/components/i18n/link";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/site/breadcrumb";
@@ -63,7 +64,7 @@ export default async function InsightsCategoryPage(
   const t = content.insights;
   const query = parseInsightsQuery(await props.searchParams, category.slug);
   const [result, categories, general] = await Promise.all([
-    listPublicPosts(query),
+    listPublicPosts(query).then(async (r) => ({ ...r, cards: await localizePosts(r.cards) })),
     publicCategories(),
     getSettings("general"),
   ]);

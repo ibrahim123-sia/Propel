@@ -9,7 +9,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: site.errors.notFoundTitle, robots: { index: false } };
 }
 
-/** Addresses that match no route: the site's helpful 404 (06 §1). */
+/**
+ * A page address that matches no page (notFound() in [slug]): the site's helpful 404 (06 §1).
+ * Not at the [lang] root: Next also builds the root not-found without a language.
+ */
 export default function NotFound() {
   return (
     <SiteChrome>

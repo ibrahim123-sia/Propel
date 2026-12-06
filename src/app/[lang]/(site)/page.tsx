@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { HideChat } from "@/components/site/chat/chat-controls";
 import { RenderSections, type SectionContext } from "@/components/site/sections/render-sections";
 import { getHomePage } from "@/features/cms/queries";
+import { localizePage } from "@/features/translations/queries";
 import { getPublicMedia } from "@/features/media/queries";
 import { getSettings } from "@/features/settings/queries";
 
@@ -26,11 +27,12 @@ export async function generateMetadata(): Promise<Metadata> {
  * Until one is published, only settings content shows (never hard-coded copy).
  */
 export default async function HomePage() {
-  const [page, general, market] = await Promise.all([
+  const [home, general, market] = await Promise.all([
     getHomePage(),
     getSettings("general"),
     getSettings("market"),
   ]);
+  const page = home && (await localizePage(home));
   if (!page || page.sections.length === 0) {
     return (
       <section className="section-y">

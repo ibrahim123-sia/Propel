@@ -6,6 +6,7 @@ import {
   PlusIcon,
   StarIcon,
 } from "lucide-react";
+import { localizeFaqs } from "@/features/translations/queries";
 import { cn } from "cn";
 import { resolveMapStyle } from "@/components/maps/map-style";
 import { JsonLd } from "@/components/site/json-ld";
@@ -214,7 +215,7 @@ export async function Testimonials({ s }: { s: Of<"testimonials"> }) {
 }
 
 export async function Faq({ s, schema }: { s: Of<"faq">; schema: boolean }) {
-  const items = await faqItems(s.props);
+  const items = await localizeFaqs(await faqItems(s.props));
   if (items.length === 0) return null;
   return (
     <SectionShell style={s.style} label={s.props.heading}>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizeGuides } from "@/features/translations/queries";
 import { Breadcrumb } from "@/components/site/breadcrumb";
 import { GuideCard } from "@/components/site/content/guide-card";
 import { listPublicGuides } from "@/features/area-guides/public";
@@ -18,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AreasPage() {
   const { content, pages } = await texts();
   const t = content.areas;
-  const guides = await listPublicGuides();
+  const guides = await localizeGuides(await listPublicGuides());
   return (
     <div className="section-y">
       <div className="container-site flex flex-col gap-8">

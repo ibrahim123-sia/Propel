@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { localizePage } from "@/features/translations/queries";
 import { Breadcrumb } from "@/components/site/breadcrumb";
 import { LandingChrome } from "@/components/site/landing-chrome";
 import { SiteChrome } from "@/components/site/site-chrome";
@@ -18,7 +19,7 @@ const heroTypes = new Set(["hero_search", "hero_simple"]);
  * h1 is the first hero's heading, or the page title when the page starts with something else.
  */
 export async function PageView({
-  page,
+  page: input,
   editable = false,
   banner,
 }: {
@@ -28,6 +29,8 @@ export async function PageView({
   /** Shown over the page, e.g. the preview link's notice. */
   banner?: ReactNode;
 }) {
+  // The builder's preview shows what was written; the site shows the page's language.
+  const page = editable ? input : await localizePage(input);
   const [market, general] = await Promise.all([getSettings("market"), getSettings("general")]);
   const ctx = { ...sectionContext(market), pageId: page.id };
   const { toc, bySection } = pageHeadings(page.sections);

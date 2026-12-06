@@ -2,6 +2,8 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/db/client";
 import { tags } from "@/lib/cache-tags";
+import { translationsOf } from "@/features/translations/queries";
+import { currentLocale } from "@/lib/i18n/server";
 import { buildSiteMenus } from "./queries";
 import type { SiteMenus } from "./schema";
 
@@ -21,6 +23,13 @@ export async function getSiteMenus(): Promise<SiteMenus> {
     tags.areaGuides,
     tags.posts,
     tags.settings("modules"),
+    tags.translations,
   );
-  return buildSiteMenus(await getDb());
+  // The page's language is part of this cache entry (a root param).
+  const locale = await currentLocale();
+  const translated = await translationsOf("menu", locale);
+  const labels: Record<string, string> = {};
+  for (const v of Object.values(translated))
+    if (v.labels && typeof v.labels === "object") Object.assign(labels, v.labels);
+  return buildSiteMenus(await getDb(), labels);
 }

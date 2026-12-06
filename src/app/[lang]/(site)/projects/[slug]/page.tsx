@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { listingTitles } from "@/features/translations/queries";
+import { currentLocale } from "@/lib/i18n/server";
 import { CompareButton } from "@/components/site/account/compare-button";
 import { SaveHomeButton } from "@/components/site/account/save-home-button";
 import { notFound } from "next/navigation";
@@ -119,6 +121,8 @@ export default async function ProjectPage(props: PageProps<"/[lang]/projects/[sl
     rates,
     areaUnit: market.areaUnit,
     distanceUnit: market.distanceUnit,
+    locale: await currentLocale(),
+    titles: await listingTitles(),
   };
   const [cover, ...gallery] = p.photos;
   const area = p.locationPath.at(-1);

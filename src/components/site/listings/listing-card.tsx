@@ -14,9 +14,10 @@ import {
 } from "@/lib/units";
 import { SaveHomeButton } from "@/components/site/account/save-home-button";
 import { format } from "@/lib/i18n";
+import { localePath, type SiteLocale } from "@/lib/i18n/locales";
+import { textsFor } from "@/lib/i18n/texts";
 
 import { VerifiedAgo } from "./verified-ago";
-import { texts } from "@/lib/i18n/server";
 
 /** "Q3 2027" for a date; quarter texts as they are. */
 export function handoverLabel(value: string): string {
@@ -32,6 +33,10 @@ export type CardContext = {
   rates: Rates;
   areaUnit: AreaUnit;
   distanceUnit: DistanceUnit;
+  /** The page's language (texts and links); English when left out. */
+  locale?: SiteLocale;
+  /** Listing titles in that language, by id (Website -> Translations). */
+  titles?: Record<string, string>;
 };
 
 /**
@@ -39,7 +44,7 @@ export type CardContext = {
  * The whole card opens the listing; photos swipe on phones. `data-listing-id` lets the search
  * page sync hovering with the map.
  */
-export async function ListingCard({
+export function ListingCard({
   listing: l,
   ctx,
   layout = "card",
@@ -54,8 +59,9 @@ export async function ListingCard({
   sizes?: string;
   headingLevel?: 2 | 3;
 }) {
-  const { search: t } = await texts();
-  const href = `/property/${l.slug}`;
+  const { search: t } = textsFor(ctx.locale ?? "en");
+  const href = localePath(ctx.locale ?? "en", `/property/${l.slug}`);
+  const title = ctx.titles?.[l.id] ?? l.title;
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const row = layout === "row";
   const photoSizes =
@@ -114,7 +120,7 @@ export async function ListingCard({
           </div>
         )}
         <div className="absolute end-3 top-3">
-          <SaveHomeButton propertyId={l.id} label={l.title} />
+          <SaveHomeButton propertyId={l.id} label={title} />
         </div>
         {l.photos.length > 1 && (
           <span className="pointer-events-none absolute end-3 bottom-3 rounded-full bg-ink/70 px-2 py-0.5 text-[11.5px] font-medium text-surface">
@@ -137,7 +143,7 @@ export async function ListingCard({
             href={href}
             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
           >
-            {l.title}
+            {title}
           </a>
         </Heading>
         {l.locationName && (

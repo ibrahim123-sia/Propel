@@ -1,4 +1,6 @@
 import Link from "@/components/i18n/link";
+import { listingTitles, localizeListing } from "@/features/translations/queries";
+import { currentLocale } from "@/lib/i18n/server";
 import { ArrowRightIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
@@ -70,7 +72,8 @@ export async function generateMetadata(
   props: PageProps<"/[lang]/property/[slug]">,
 ): Promise<Metadata> {
   const { slug } = await props.params;
-  const l = await getPublicListing(slug);
+  const found = await getPublicListing(slug);
+  const l = found && (await localizeListing(found));
   if (!l) {
     // Checked here too: metadata is resolved before the page streams, so bots get a real 308.
     await redirectIfMoved(`/property/${slug}`);
@@ -104,7 +107,8 @@ export async function generateMetadata(
 export default async function PropertyPage(props: PageProps<"/[lang]/property/[slug]">) {
   const { property: t } = await texts();
   const { slug } = await props.params;
-  const listing = await getPublicListing(slug);
+  const found = await getPublicListing(slug);
+  const listing = found && (await localizeListing(found));
   if (!listing) {
     const moved = await listingRedirect(slug);
     if (moved) (moved.permanent ? permanentRedirect : redirect)(moved.to);
@@ -139,6 +143,8 @@ export default async function PropertyPage(props: PageProps<"/[lang]/property/[s
     rates,
     areaUnit: market.areaUnit,
     distanceUnit: market.distanceUnit,
+    locale: await currentLocale(),
+    titles: await listingTitles(),
   };
   const url = `${appUrl()}/property/${l.slug}`;
   const whatsapp = (l.agent?.whatsapp || contact.whatsapp || "").replace(/\D/g, "");

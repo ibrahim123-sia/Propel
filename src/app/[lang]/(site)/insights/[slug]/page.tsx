@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizePosts } from "@/features/translations/queries";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Breadcrumb } from "@/components/site/breadcrumb";
@@ -40,7 +41,8 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { site } = await texts();
   const { slug } = await props.params;
-  const p = await getPublicPost(slug);
+  const found = await getPublicPost(slug);
+  const p = found && (await localizePosts([found]))[0]!;
   if (!p) return { title: site.errors.notFoundTitle };
   const seo = await getSettings("seo");
   const title =
@@ -76,7 +78,8 @@ export async function generateMetadata(
 export default async function PostPage(props: PageProps<"/[lang]/insights/[slug]">) {
   const { content, pages } = await texts();
   const { slug } = await props.params;
-  const p = await getPublicPost(slug);
+  const found = await getPublicPost(slug);
+  const p = found && (await localizePosts([found]))[0]!;
   if (!p) {
     await followRedirect(`/insights/${slug}`);
     notFound();
