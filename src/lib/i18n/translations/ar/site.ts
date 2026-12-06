@@ -21,6 +21,7 @@ export const site: Translation["site"] = {
     profile: "الملف الشخصي",
     admin: "لوحة الإدارة",
     signOut: "تسجيل الخروج",
+    language: "اللغة",
   },
   footer: {
     licence: "رقم الترخيص {number}",

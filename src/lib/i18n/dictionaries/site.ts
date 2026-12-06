@@ -24,6 +24,7 @@ export const site = {
     profile: "Profile",
     admin: "Admin portal",
     signOut: "Sign out",
+    language: "Language",
   },
   footer: {
     licence: "Licence no. {number}",
