@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { requestLocale } from "@/features/messages/locale";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { parseVisitorCookie } from "@/features/attribution/visitor-cookie";
@@ -85,6 +86,7 @@ export function createAuth(
         adminTheme: { type: "string", required: false, defaultValue: "light", input: false },
         adminRole: { type: "string", required: false, defaultValue: "owner", input: false },
         agentId: { type: "string", required: false, input: false },
+        language: { type: "string", required: false, input: false },
       },
     },
     session: {
@@ -147,7 +149,14 @@ export function createAuth(
           // Admins are only created by trusted server code (no endpoint context).
           before: async (user, ctx) => {
             const data = { ...user, email: user.email.toLowerCase().trim() };
-            if (ctx) Object.assign(data, { role: "customer", isActive: true, readOnly: false });
+            if (ctx)
+              Object.assign(data, {
+                role: "customer",
+                isActive: true,
+                readOnly: false,
+                // The site language they signed up in (their emails are written in it).
+                language: await requestLocale(),
+              });
             return { data };
           },
         },

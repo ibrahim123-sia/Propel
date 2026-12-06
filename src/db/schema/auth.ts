@@ -56,6 +56,8 @@ export const users = pgTable(
     adminRole: text({ enum: adminRoles }).notNull().default("owner"),
     /** An agent's login: the agent profile whose leads, chats and viewings are theirs. */
     agentId: uuid(),
+    /** Customers: the site language they signed up in; their emails are sent in it. */
+    language: text(),
     twoFactorEnabled: boolean().notNull().default(false),
     adminTheme: text({ enum: ["light", "dark"] })
       .notNull()

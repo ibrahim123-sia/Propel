@@ -1,5 +1,6 @@
 "use server";
 
+import { recipientLocale } from "@/features/messages/locale";
 import { assertLeadsInScope } from "@/features/crm/scope";
 import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { z } from "zod";
@@ -103,6 +104,7 @@ export const sendShortlist = adminAction(
           url,
         },
         url,
+        await recipientLocale(db, contact.email),
       );
       if (mail) {
         await queueEmail(

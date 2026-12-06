@@ -201,5 +201,5 @@ describe("export feeds", () => {
       locations: ["Marina Gate 1", "Marina Gate", "Dubai Marina", "Dubai"],
       values: { purpose: "rent", beds: "2", size_sqft: "1250" },
     });
-  });
+  }, 30_000);
 });

@@ -14,7 +14,7 @@ import {
   parseConsent,
 } from "@/lib/consent";
 import { CURRENCY_COOKIE, LEGACY_CURRENCY_COOKIE } from "@/features/site/currency-cookie";
-import { defaultLocale, localePath, splitLocale } from "@/lib/i18n/locales";
+import { LOCALE_COOKIE, defaultLocale, localePath, splitLocale } from "@/lib/i18n/locales";
 import { REQUEST_ID_HEADER } from "@/lib/log";
 import { pageCsp } from "@/lib/security/headers";
 
@@ -205,6 +205,17 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
     });
     response.cookies.set({ name: c.old, value: "", path: "/", maxAge: 0 });
   }
+  // The language of the last site page seen: forms and sign-ups send the visitor's emails
+  // in it (features/messages/locale.ts). Set only when it changes.
+  if (isSite && request.cookies.get(LOCALE_COOKIE)?.value !== locale)
+    response.cookies.set({
+      name: LOCALE_COOKIE,
+      value: locale,
+      path: "/",
+      sameSite: "lax",
+      secure: request.nextUrl.protocol === "https:",
+      maxAge: 60 * 60 * 24 * 365,
+    });
   if (!isAdmin) {
     const consent = parseConsent(
       (request.cookies.get(CONSENT_COOKIE) ?? request.cookies.get(LEGACY_CONSENT_COOKIE))?.value,

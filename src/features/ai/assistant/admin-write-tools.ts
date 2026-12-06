@@ -1,4 +1,5 @@
 import "server-only";
+import { recipientLocale } from "@/features/messages/locale";
 import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Db, DbOrTx, Tx } from "@/db/client";
@@ -748,6 +749,7 @@ export const sendListingsToLeadTool = defineTool({
           url,
         },
         url,
+        await recipientLocale(db, contact.email),
       );
       if (mail)
         await queueEmail(

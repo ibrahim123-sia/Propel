@@ -4,7 +4,8 @@ import { createElement } from "react";
 import type { DbOrTx } from "@/db/client";
 import { currentAgencyId } from "@/db/schema/_common";
 import { messageTemplates } from "@/db/schema/crm";
-import { loadEmailBrand } from "@/emails/brand";
+import { loadEmailBrand, withEmailLocale } from "@/emails/brand";
+import { emailTexts } from "./email-i18n";
 import { renderEmail } from "@/emails/render";
 import { TemplateEmail } from "@/emails/template-email";
 import {
@@ -30,6 +31,8 @@ export async function loadTemplate(
   db: DbOrTx,
   channel: TemplateChannel,
   key: TemplateKey,
+  /** The customer's language: the built-in wording in it, unless the agency rewrote it. */
+  locale: string = "en",
 ): Promise<ResolvedTemplate | null> {
   const [row] = await db
     .select()
@@ -45,6 +48,21 @@ export async function loadTemplate(
     email?: { subject: string; body: string; button?: string };
     whatsapp?: { body: string };
   };
+  const translated =
+    channel === "email" && locale !== "en" && builtIn.email
+      ? emailTexts(locale).templates[key]
+      : undefined;
+  const rewritten =
+    row && (row.subject !== (builtIn.email?.subject ?? null) || row.body !== builtIn.email?.body);
+  if (translated && translated !== builtIn.email && !rewritten)
+    return {
+      subject: translated.subject,
+      body: translated.body,
+      button: translated.button ?? null,
+      waTemplateName: row?.waTemplateName ?? null,
+      waLanguage: row?.waLanguage ?? null,
+      isActive: row?.isActive ?? true,
+    };
   if (row)
     return {
       subject: row.subject,
@@ -75,12 +93,13 @@ export async function renderTemplateEmail(
   key: TemplateKey,
   vars: TemplateVars,
   link?: string | null,
+  locale: string = "en",
 ): Promise<{ subject: string; html: string; text: string } | null> {
-  const template = await loadTemplate(db, "email", key);
+  const template = await loadTemplate(db, "email", key, locale);
   if (!template?.isActive) return null;
   const subject = fillTemplate(template.subject ?? "", vars).trim();
   const body = fillTemplate(template.body, vars);
-  const brand = await loadEmailBrand(db);
+  const brand = withEmailLocale(await loadEmailBrand(db), locale);
   const { html, text } = await renderEmail(
     createElement(TemplateEmail, {
       brand,

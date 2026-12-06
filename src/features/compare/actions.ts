@@ -1,5 +1,6 @@
 "use server";
 
+import { recipientLocale } from "@/features/messages/locale";
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import { renderTemplateEmail } from "@/features/messages/render";
@@ -84,6 +85,7 @@ export async function sendComparison(
         url,
       },
       url,
+      await recipientLocale(db, email),
     );
     if (mail)
       await queueEmail(

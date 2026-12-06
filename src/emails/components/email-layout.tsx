@@ -26,7 +26,7 @@ export function EmailLayout({
 }) {
   const c = brand.colors;
   return (
-    <Html lang="en">
+    <Html lang={brand.lang ?? "en"} dir={brand.dir ?? "ltr"}>
       <Head />
       <Preview>{preview}</Preview>
       <Body
@@ -35,6 +35,7 @@ export function EmailLayout({
           margin: 0,
           padding: "32px 0",
           fontFamily: "Helvetica, Arial, sans-serif",
+          direction: brand.dir ?? "ltr",
         }}
       >
         <Container style={{ maxWidth: 560, margin: "0 auto", padding: "0 16px" }}>
@@ -60,7 +61,9 @@ export function EmailLayout({
           <Section style={{ padding: "20px 4px 0" }}>
             <Text style={{ color: c.textMuted, fontSize: 12, lineHeight: "18px", margin: 0 }}>
               {[brand.agencyName, brand.address, brand.phone].filter(Boolean).join(" · ")}
-              {brand.licenceNumber ? ` · Licence ${brand.licenceNumber}` : ""}
+              {brand.licenceNumber
+                ? ` · ${(brand.licenceLabel ?? "Licence {number}").replace("{number}", brand.licenceNumber)}`
+                : ""}
             </Text>
           </Section>
         </Container>

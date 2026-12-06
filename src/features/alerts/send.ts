@@ -1,4 +1,7 @@
 import "server-only";
+import { emailTexts, type EmailStrings } from "@/features/messages/email-i18n";
+import { recipientLocale } from "@/features/messages/locale";
+import { localePath } from "@/lib/i18n/locales";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { Db, DbOrTx } from "@/db/client";
 import { alertsSent, customerPreferences, savedSearches } from "@/db/schema/customer";
@@ -113,18 +116,20 @@ async function prepare(
     manageUrl: string;
     unsubscribeUrl: string;
     unsubscribeLabel: string;
+    locale: string;
   },
 ): Promise<Prepared> {
   let email: Prepared["email"] = null;
   if (input.channels.email && input.to.email) {
     const listings = await loadListingCards(db, input.propertyIds.slice(0, MAX_CARDS));
     const rendered = await renderAlertEmail(db, input.key, input.vars, {
-      cards: await alertCards(db, listings, input.notes),
+      cards: await alertCards(db, listings, input.notes, input.locale),
       more: Math.max(0, input.propertyIds.length - MAX_CARDS),
       link: input.link,
       manageUrl: input.manageUrl,
       unsubscribeUrl: input.unsubscribeUrl,
       unsubscribeLabel: input.unsubscribeLabel,
+      locale: input.locale,
     });
     if (rendered) email = { to: input.to.email, ...rendered };
   }
@@ -169,7 +174,8 @@ async function queue(
     });
 }
 
-const homesText = (n: number) => `${n} new ${n === 1 ? "home" : "homes"}`;
+const homesText = (n: number, t: EmailStrings["alerts"]) =>
+  n === 1 ? t.homesOne : t.homesMany.replace("{count}", String(n));
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
 
 /**
@@ -200,7 +206,11 @@ export async function sendSearchAlert(
     await db.update(savedSearches).set(touch).where(eq(savedSearches.id, search.id));
     return 0;
   }
-  const url = siteUrl(searchHref(savedSearchFilters(search.filters, search.polygon)));
+  const locale = await recipientLocale(db, search.email);
+  const at = emailTexts(locale).alerts;
+  const url = siteUrl(
+    localePath(locale, searchHref(savedSearchFilters(search.filters, search.polygon))),
+  );
   const key: TemplateKey = mode === "instant" ? "alerts.new_match" : "alerts.digest";
   const unsubscribeUrl = siteUrl(`/api/alerts/unsubscribe?token=${token}`);
   const prepared = await prepare(db, {
@@ -212,15 +222,16 @@ export async function sendSearchAlert(
       name: firstName(search.userName),
       search: search.name,
       count: fresh.length,
-      homes: homesText(fresh.length),
-      period: mode === "weekly" ? "this week" : "today",
+      homes: homesText(fresh.length, at),
+      period: mode === "weekly" ? at.thisWeek : at.today,
       url,
     },
     propertyIds: fresh,
     link: url,
-    manageUrl: siteUrl("/account/searches"),
+    manageUrl: siteUrl(localePath(locale, "/account/searches")),
     unsubscribeUrl,
-    unsubscribeLabel: "Stop alerts for this search",
+    unsubscribeLabel: at.stopSearch,
+    locale,
   });
   await db.transaction(async (tx) => {
     await claim(tx, target, fresh, "new_match", "", now);
@@ -236,10 +247,13 @@ export async function sendSearchAlert(
 }
 
 const homeAlerts = {
-  price_drop: { pref: "priceDrop", key: "alerts.price_drop", stop: "Stop price drop emails" },
-  status_change: { pref: "statusChange", key: "alerts.status_change", stop: "Stop status emails" },
-  similar_home: { pref: "newMatch", key: "alerts.similar_home", stop: "Stop new home emails" },
-} as const satisfies Record<string, { pref: PreferenceKind; key: TemplateKey; stop: string }>;
+  price_drop: { pref: "priceDrop", key: "alerts.price_drop", stop: "stopPriceDrop" },
+  status_change: { pref: "statusChange", key: "alerts.status_change", stop: "stopStatus" },
+  similar_home: { pref: "newMatch", key: "alerts.similar_home", stop: "stopNewHomes" },
+} as const satisfies Record<
+  string,
+  { pref: PreferenceKind; key: TemplateKey; stop: keyof EmailStrings["alerts"] }
+>;
 
 /**
  * One saved home (or one matching instant search) about one listing: a price drop, a status
@@ -282,7 +296,9 @@ export async function sendHomeAlert(
     : siteUrl(
         `/api/alerts/unsubscribe?pref=${await preferenceUnsubscribeToken(input.to.userId, pref)}`,
       );
-  const url = siteUrl(input.path);
+  const locale = await recipientLocale(db, input.to.email);
+  const at = emailTexts(locale).alerts;
+  const url = siteUrl(localePath(locale, input.path));
   const prepared = await prepare(db, {
     to: input.to,
     channels,
@@ -292,9 +308,12 @@ export async function sendHomeAlert(
     propertyIds: [input.propertyId],
     notes: new Map([[input.propertyId, input.note]]),
     link: url,
-    manageUrl: siteUrl(target.savedSearchId ? "/account/searches" : "/account/notifications"),
+    manageUrl: siteUrl(
+      localePath(locale, target.savedSearchId ? "/account/searches" : "/account/notifications"),
+    ),
     unsubscribeUrl,
-    unsubscribeLabel: target.savedSearchId ? "Stop alerts for this search" : stop,
+    unsubscribeLabel: target.savedSearchId ? at.stopSearch : at[stop],
+    locale,
   });
   try {
     await db.transaction(async (tx) => {

@@ -74,6 +74,8 @@ export function AlertEmail({
   manageUrl,
   unsubscribeUrl,
   unsubscribeLabel,
+  manageLabel = "Manage your alerts",
+  moreLabel,
 }: {
   brand: EmailBrand;
   preview: string;
@@ -85,6 +87,9 @@ export function AlertEmail({
   manageUrl: string;
   unsubscribeUrl: string;
   unsubscribeLabel: string;
+  manageLabel?: string;
+  /** "And 3 more homes." in the customer's language. */
+  moreLabel?: string;
 }) {
   const paragraphs = body
     .split(/\n{2,}/)
@@ -102,7 +107,7 @@ export function AlertEmail({
       ))}
       {more > 0 && (
         <EmailText brand={brand}>
-          And {more} more {more === 1 ? "home" : "homes"}.
+          {moreLabel ?? `And ${more} more ${more === 1 ? "home" : "homes"}.`}
         </EmailText>
       )}
       {button && (
@@ -112,7 +117,7 @@ export function AlertEmail({
       )}
       <EmailSmall brand={brand}>
         <Link href={manageUrl} style={{ color: brand.colors.textMuted }}>
-          Manage your alerts
+          {manageLabel}
         </Link>
         {" · "}
         <Link href={unsubscribeUrl} style={{ color: brand.colors.textMuted }}>

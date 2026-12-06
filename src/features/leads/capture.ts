@@ -1,4 +1,5 @@
 import "server-only";
+import { requestLocale } from "@/features/messages/locale";
 import { and, asc, desc, eq, isNull, or, sql, type SQL } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { currentAgencyId } from "@/db/schema/_common";
@@ -107,6 +108,8 @@ export async function captureLead(db: Db, input: LeadCapture): Promise<CaptureRe
     await loadSettings("general", db),
   ];
 
+  // A form sent from a page in another language: the contact's emails are written in it.
+  const pageLanguage = input.contact.language ? null : await requestLocale();
   const email = input.contact.email?.trim().toLowerCase() || null;
   const rawPhone = input.contact.phone?.trim() || null;
   const phone = rawPhone ? normalizeVisitorPhone(rawPhone, market.phoneCountryCode) : null;
@@ -176,7 +179,7 @@ export async function captureLead(db: Db, input: LeadCapture): Promise<CaptureRe
           phone: found.phone ?? phone,
           whatsapp: found.whatsapp ?? whatsapp,
           preferredContact: found.preferredContact ?? input.contact.preferredContact ?? null,
-          preferredLanguage: found.preferredLanguage ?? input.contact.language ?? null,
+          preferredLanguage: found.preferredLanguage ?? input.contact.language ?? pageLanguage,
           userId: found.userId ?? input.contact.userId ?? null,
           ...(input.contact.marketingConsent && !found.marketingConsent
             ? { marketingConsent: true, marketingConsentAt: now }
@@ -192,7 +195,7 @@ export async function captureLead(db: Db, input: LeadCapture): Promise<CaptureRe
           phone,
           whatsapp,
           preferredContact: input.contact.preferredContact ?? null,
-          preferredLanguage: input.contact.language ?? null,
+          preferredLanguage: input.contact.language ?? pageLanguage,
           userId: input.contact.userId ?? null,
           marketingConsent: Boolean(input.contact.marketingConsent),
           marketingConsentAt: input.contact.marketingConsent ? now : null,

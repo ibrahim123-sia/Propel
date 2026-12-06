@@ -1,4 +1,5 @@
 import "server-only";
+import { recipientLocale } from "@/features/messages/locale";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { DbOrTx } from "@/db/client";
@@ -226,6 +227,7 @@ export const roiReportJob = defineJob({
         url: link,
       },
       link,
+      await recipientLocale(db, email),
     );
     if (!message) {
       log("roi report template is turned off", { reportId });

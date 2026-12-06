@@ -1,4 +1,5 @@
 import "server-only";
+import { recipientLocale } from "@/features/messages/locale";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { DbOrTx } from "@/db/client";
@@ -11,7 +12,7 @@ import { emailLog } from "@/db/schema/system";
 import { insideWindow, leadReplyAddress, templateParameters, waId } from "@/features/inbox/rules";
 import { ensureConversation, sendOutgoing } from "@/features/inbox/store";
 import { queueWhatsappNotice } from "@/features/integrations/whatsapp/jobs";
-import { fillTemplate, type TemplateKey } from "@/features/messages/defaults";
+import { fillTemplate, templateDefaults, type TemplateKey } from "@/features/messages/defaults";
 import { loadTemplate, renderTemplateEmail } from "@/features/messages/render";
 import { queueEmail } from "@/features/notifications/email";
 import { notifyAdminsByPush } from "@/features/notifications/push";
@@ -129,10 +130,16 @@ export async function sendTemplate(
 ): Promise<string[]> {
   const unique = [...new Set(to.map((x) => x.trim().toLowerCase()).filter(Boolean))];
   if (unique.length === 0) return [];
-  const email = await renderTemplateEmail(db, key, vars, link);
-  if (!email) return [];
+  // Customers get it in their language; the team always in English.
+  const customer = templateDefaults[key].audience === "customer";
+  const rendered = new Map<string, Awaited<ReturnType<typeof renderTemplateEmail>>>();
   const ids: string[] = [];
   for (const address of unique) {
+    const locale = customer ? await recipientLocale(db, address) : "en";
+    if (!rendered.has(locale))
+      rendered.set(locale, await renderTemplateEmail(db, key, vars, link, locale));
+    const email = rendered.get(locale);
+    if (!email) continue;
     if (await alreadyQueued(db, key, related, address)) continue;
     ids.push(
       await queueEmail(

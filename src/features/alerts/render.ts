@@ -2,7 +2,9 @@ import "server-only";
 import { createElement } from "react";
 import type { DbOrTx } from "@/db/client";
 import { AlertEmail, type AlertCard } from "@/emails/alert-email";
-import { loadEmailBrand } from "@/emails/brand";
+import { loadEmailBrand, withEmailLocale } from "@/emails/brand";
+import { emailTexts } from "@/features/messages/email-i18n";
+import { localePath, type SiteLocale } from "@/lib/i18n/locales";
 import { renderEmail } from "@/emails/render";
 import type { ListingCardData } from "@/features/listings/cards";
 import { fillTemplate, type TemplateKey, type TemplateVars } from "@/features/messages/defaults";
@@ -18,12 +20,14 @@ export async function alertCards(
   db: DbOrTx,
   listings: ListingCardData[],
   notes: Map<string, string> = new Map(),
+  locale = "en",
 ): Promise<AlertCard[]> {
+  const at = emailTexts(locale).alerts;
   const market = await loadSettings("market", db);
   const formats = currencyFormats(market);
   return listings.map((l) => {
     const facts = [
-      l.beds === null ? null : l.beds === 0 ? "Studio" : `${l.beds} bed`,
+      l.beds === null ? null : l.beds === 0 ? at.studio : at.bed.replace("{count}", String(l.beds)),
       l.baths === null ? null : `${l.baths} bath`,
       l.size ? formatArea(l.size, market.areaUnit) : null,
       l.typeName,
@@ -32,7 +36,7 @@ export async function alertCards(
       .join(" · ");
     const photo = l.photos[0]?.url;
     return {
-      url: siteUrl(`/property/${l.slug}`),
+      url: siteUrl(localePath(locale as SiteLocale, `/property/${l.slug}`)),
       title: l.title,
       price: priceLabel(l, formats),
       facts,
@@ -55,12 +59,15 @@ export async function renderAlertEmail(
     manageUrl: string;
     unsubscribeUrl: string;
     unsubscribeLabel: string;
+    locale?: string;
   },
 ): Promise<{ subject: string; html: string; text: string } | null> {
-  const template = await loadTemplate(db, "email", key);
+  const locale = input.locale ?? "en";
+  const at = emailTexts(locale).alerts;
+  const template = await loadTemplate(db, "email", key, locale);
   if (!template?.isActive) return null;
   const subject = fillTemplate(template.subject ?? "", vars).trim();
-  const brand = await loadEmailBrand(db);
+  const brand = withEmailLocale(await loadEmailBrand(db), locale);
   const { html, text } = await renderEmail(
     createElement(AlertEmail, {
       brand,
@@ -72,6 +79,8 @@ export async function renderAlertEmail(
       manageUrl: input.manageUrl,
       unsubscribeUrl: input.unsubscribeUrl,
       unsubscribeLabel: input.unsubscribeLabel,
+      manageLabel: at.manage,
+      moreLabel: input.more === 1 ? at.moreOne : at.moreMany.replace("{count}", String(input.more)),
     }),
   );
   return { subject, html, text };

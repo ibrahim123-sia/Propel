@@ -1,4 +1,5 @@
 import type { EmailBrand } from "./brand";
+import { englishEmail, type EmailStrings } from "@/features/messages/email-i18n";
 import {
   EmailButton,
   EmailHeading,
@@ -7,56 +8,52 @@ import {
   EmailText,
 } from "./components/email-layout";
 
-/** Customer: confirm email address (13 §1). */
+/** Customer: confirm email address (13 §1), in their language (features/messages/email-i18n). */
 export function VerifyEmail({
   brand,
   name,
   url,
+  t = englishEmail.verify,
 }: {
   brand: EmailBrand;
   name: string;
   url: string;
+  t?: EmailStrings["verify"];
 }) {
+  const fill = (s: string) => s.replace("{name}", name).replace("{agency}", brand.agencyName);
   return (
-    <EmailLayout brand={brand} preview={`Confirm your email for ${brand.agencyName}`}>
-      <EmailHeading brand={brand}>Confirm your email</EmailHeading>
-      <EmailText brand={brand}>
-        Hi {name}, thanks for creating an account with {brand.agencyName}.
-      </EmailText>
-      <EmailText brand={brand}>
-        Confirm your email address to save homes, searches and get alerts.
-      </EmailText>
+    <EmailLayout brand={brand} preview={fill(t.subject)}>
+      <EmailHeading brand={brand}>{t.heading}</EmailHeading>
+      <EmailText brand={brand}>{fill(t.hello)}</EmailText>
+      <EmailText brand={brand}>{t.text}</EmailText>
       <EmailButton brand={brand} href={url}>
-        Confirm my email
+        {t.button}
       </EmailButton>
-      <EmailSmall brand={brand}>
-        The link works for 24 hours. If you did not create this account, you can ignore this email.
-      </EmailSmall>
+      <EmailSmall brand={brand}>{t.small}</EmailSmall>
     </EmailLayout>
   );
 }
 
-/** Customer or admin: password reset (13 §1). */
+/** Customer or admin: password reset (13 §1), in their language. */
 export function ResetPasswordEmail({
   brand,
   name,
   url,
+  t = englishEmail.reset,
 }: {
   brand: EmailBrand;
   name: string;
   url: string;
+  t?: EmailStrings["reset"];
 }) {
   return (
-    <EmailLayout brand={brand} preview="Reset your password">
-      <EmailHeading brand={brand}>Reset your password</EmailHeading>
-      <EmailText brand={brand}>Hi {name}, we received a request to reset your password.</EmailText>
+    <EmailLayout brand={brand} preview={t.subject}>
+      <EmailHeading brand={brand}>{t.heading}</EmailHeading>
+      <EmailText brand={brand}>{t.hello.replace("{name}", name)}</EmailText>
       <EmailButton brand={brand} href={url}>
-        Choose a new password
+        {t.button}
       </EmailButton>
-      <EmailSmall brand={brand}>
-        The link works for 1 hour. If you did not ask for this, ignore this email: your password
-        stays the same.
-      </EmailSmall>
+      <EmailSmall brand={brand}>{t.small}</EmailSmall>
     </EmailLayout>
   );
 }

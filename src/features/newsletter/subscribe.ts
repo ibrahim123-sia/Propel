@@ -1,4 +1,5 @@
 import "server-only";
+import { recipientLocale } from "@/features/messages/locale";
 import { and, eq } from "drizzle-orm";
 import type { Db, DbOrTx } from "@/db/client";
 import { currentAgencyId } from "@/db/schema/_common";
@@ -79,6 +80,7 @@ export async function subscribeNewsletter(
     "newsletter.confirm",
     { agency: general.agencyName, confirmUrl, unsubscribeUrl: await unsubscribeUrl(row!.id) },
     confirmUrl,
+    await recipientLocale(db, email),
   );
   if (mail)
     await queueEmail(
