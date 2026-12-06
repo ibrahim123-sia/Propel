@@ -51,8 +51,11 @@ export async function nextDemoPreset(db: Db): Promise<DemoPresetKey> {
   return demo.requestedPreset ?? demo.preset ?? "haven-dune";
 }
 
-/** The app can reseed itself only on a Node host (the seed needs sharp and the disk). */
-export const canResetInPlace = () => !isWorkersRuntime();
+/**
+ * The reset runs the seed script as a child process: only on a long-running Node server. On
+ * Workers and on Vercel's functions (no scripts, short time limits) the GitHub Action does it.
+ */
+export const canResetInPlace = () => !isWorkersRuntime() && !process.env.VERCEL;
 
 export type SwitchResult = { preset: DemoPresetKey; when: "now" | "next_reset" };
 
