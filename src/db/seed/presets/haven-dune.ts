@@ -25,6 +25,8 @@ export const havenDune: SeedPreset = {
       dateFormat: "d MMM yyyy",
       firstDayOfWeek: 1,
       headerButton: { label: "", href: "" },
+      // The demo shows the multilingual site: Arabic at /ar (right to left).
+      languages: ["ar"],
     },
     market: {
       baseCurrency: { code: "AED", symbol: "AED", symbolPosition: "before", decimals: 2 },
