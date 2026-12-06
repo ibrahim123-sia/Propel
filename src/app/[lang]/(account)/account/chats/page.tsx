@@ -1,15 +1,19 @@
+import type { Metadata } from "next";
 import { getDb } from "@/db/client";
 import { chatsOf } from "@/features/account/queries";
 import { requireCustomerPage } from "@/lib/auth/guards";
-import { account } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
-export const metadata = { title: account.nav.chats };
+export async function generateMetadata(): Promise<Metadata> {
+  const { account } = await texts();
+  return { title: account.nav.chats };
+}
 export const instant = false;
-
-const t = account.chatsPage;
 
 /** Chats (12 §2): past website conversations, read-only until the assistant (Phase 9). */
 export default async function ChatsPage() {
+  const { account } = await texts();
+  const t = account.chatsPage;
   const user = await requireCustomerPage();
   const chats = await chatsOf(await getDb(), user.id);
   return (

@@ -11,15 +11,16 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Turnstile, turnstileEnabled } from "@/components/forms/turnstile";
 import { authClient, authErrorKey } from "@/lib/auth/client";
 import { afterSignInPath, signInSchema, type SignInValues } from "@/lib/auth/schemas";
-import { site } from "@/lib/i18n";
+
 import { useHydrated } from "@/lib/use-hydrated";
 import { FormAlert } from "./auth-card";
 import { TextField } from "./text-field";
-
-const t = site.auth;
+import { useTexts } from "@/components/i18n/texts";
 
 /** The one sign-in form for admins and customers alike. */
 export function SignInForm() {
+  const { site } = useTexts();
+  const t = site.auth;
   const router = useRouter();
   const params = useSearchParams();
   const hydrated = useHydrated();

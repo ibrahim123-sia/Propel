@@ -11,8 +11,9 @@ import {
   serializeConsent,
   type Consent,
 } from "@/lib/consent";
-import { pages } from "@/lib/i18n";
+
 import { useConsent } from "./use-consent";
+import { useTexts } from "@/components/i18n/texts";
 
 /**
  * Cookie banner (06 §2): shown on the first visit until the visitor chooses; reopened from
@@ -29,6 +30,7 @@ export function CookieBanner({
   marketingLabel: string;
   policyHref?: string | null;
 }) {
+  const { pages } = useTexts();
   const t = pages.cookies;
   const id = useId();
   const { consent, known } = useConsent();
@@ -135,6 +137,7 @@ export function CookieBanner({
 
 /** Footer link that reopens the banner. */
 export function CookieSettingsLink({ className }: { className?: string }) {
+  const { pages } = useTexts();
   return (
     <button
       type="button"

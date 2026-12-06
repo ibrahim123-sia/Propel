@@ -2,7 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { getSiteMenus } from "@/features/menus/site";
 import { getPublicMedia } from "@/features/media/queries";
 import { getSettings } from "@/features/settings/queries";
-import { site } from "@/lib/i18n";
+
 import { Button } from "@/components/ui/button";
 import { AccountMenu } from "./account-menu";
 import { CurrencyMenu } from "./currency-menu";
@@ -11,6 +11,7 @@ import { MobileMenu } from "./mobile-menu";
 import { MenuLink } from "./menu-link";
 import { NavDropdown } from "./nav-dropdown";
 import { StickyHeader } from "./sticky-header";
+import { texts } from "@/lib/i18n/server";
 
 /**
  * Public header (02 §5): logo left, main menu centre, account + primary action right;
@@ -19,6 +20,7 @@ import { StickyHeader } from "./sticky-header";
  * links); the primary button and the currencies come from settings. Nothing is hard-coded.
  */
 export async function SiteHeader({ actions }: { actions?: ReactNode }) {
+  const { site } = await texts();
   const [general, market, menus, modules] = await Promise.all([
     getSettings("general"),
     getSettings("market"),

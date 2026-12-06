@@ -27,14 +27,13 @@ import {
 import { BREAK_EVEN_HORIZON_YEARS, rentalReturns } from "@/features/tools/math";
 import { formatPct, roiAssumptions } from "@/features/tools/roi-text";
 import { format } from "@/lib/i18n";
-import { calculators as c } from "@/lib/i18n/dictionaries/calculators";
+
 import { formatMoney, type CurrencyFormat } from "@/lib/money";
 import { areaUnitLabels, type AreaUnit } from "@/lib/units";
 import { LineChart } from "./charts";
 import { CalcMoney, CalcNumber, ResultTile } from "./fields";
 import { ShareLink, useCalculatorUrl } from "./share-link";
-
-const t = c.roi;
+import { useTexts } from "@/components/i18n/texts";
 const PATH = "/tools/rental-returns";
 
 const ReportForm = dynamic(() => import("./roi-report-form").then((m) => m.RoiReportForm), {
@@ -64,6 +63,8 @@ export function RoiSimulator({
   currency: CurrencyFormat;
   areaUnit: AreaUnit;
 }) {
+  const { calculators: c } = useTexts();
+  const t = c.roi;
   const [s, setS] = useState(initial);
   const [open, setOpen] = useState(false);
   const set = (patch: Partial<RoiState>) => setS((prev) => ({ ...prev, ...patch }));

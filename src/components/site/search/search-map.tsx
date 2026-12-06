@@ -13,7 +13,7 @@ import { searchHref, type SearchFilters } from "@/features/search/params";
 import type { SearchPin } from "@/features/search/query";
 import { compactAmount, fromBaseMinor, toBaseMinor } from "@/lib/currency-display";
 import { format } from "@/lib/i18n";
-import { search as t } from "@/lib/i18n/dictionaries/search";
+import { useTexts } from "@/components/i18n/texts";
 
 type DrawLib = typeof TerraDrawLib;
 type Ring = Array<[number, number]>;
@@ -27,8 +27,8 @@ function decimalsOf(code: string, ctx: CardContext): number {
 }
 
 /** Price pill text in the visitor's currency: "2.45M", "≈667K" (06 §4.5). */
-export function pinLabel(pin: SearchPin, ctx: CardContext): string {
-  if (pin.price == null) return t.map.onRequest;
+export function pinLabel(pin: SearchPin, ctx: CardContext, onRequest: string): string {
+  if (pin.price == null) return onRequest;
   if (ctx.visitorCurrency === pin.currency)
     return compactAmount(pin.price, decimalsOf(pin.currency, ctx));
   const base = toBaseMinor(pin.price, pin.currency, ctx.rates);
@@ -107,6 +107,7 @@ export function SearchMap({
   lazy?: boolean;
   children?: ReactNode;
 }) {
+  const { search: t } = useTexts();
   const router = useRouter();
   const mapRef = useRef<MapLibreMap | null>(null);
   const libRef = useRef<MapLibreModule | null>(null);
@@ -287,7 +288,7 @@ export function SearchMap({
           features: pins.map((p) => ({
             type: "Feature",
             geometry: { type: "Point", coordinates: [p.lng, p.lat] },
-            properties: { id: p.id, label: pinLabel(p, c) },
+            properties: { id: p.id, label: pinLabel(p, c, t.map.onRequest) },
           })),
         });
         (map.getSource("approx") as GeoJSONSource).setData({

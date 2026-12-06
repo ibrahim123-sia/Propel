@@ -45,9 +45,10 @@ import { displayPrice, toBaseMinor } from "@/lib/currency-display";
 import { areaFromSqm, perAreaFromSqm } from "@/lib/units";
 import { format } from "@/lib/i18n";
 import { Icon } from "@/lib/icons";
-import { property as t } from "@/lib/i18n/dictionaries/property";
+
 import { redirectIfMoved } from "@/features/seo/serve";
 import { shareImage } from "@/features/og/cards";
+import { texts } from "@/lib/i18n/server";
 
 /** Per request: the slug (and the visitor's currency cookie) decide what renders; data is cached. */
 export const instant = false;
@@ -101,6 +102,7 @@ export async function generateMetadata(
 }
 
 export default async function PropertyPage(props: PageProps<"/[lang]/property/[slug]">) {
+  const { property: t } = await texts();
   const { slug } = await props.params;
   const listing = await getPublicListing(slug);
   if (!listing) {

@@ -9,8 +9,9 @@ import { Button } from "@/components/ui/button";
 import { sendPageForm } from "@/features/forms/actions";
 import { checkPageForm } from "@/features/forms/check";
 import type { PageFormInput, PageFormType } from "@/features/forms/schema";
-import { cms } from "@/lib/i18n/dictionaries/cms";
+
 import { useHydrated } from "@/lib/use-hydrated";
+import { useTexts } from "@/components/i18n/texts";
 
 /** The server schema's checks without Zod in the browser (features/forms/check.ts). */
 const resolver: Resolver<PageFormInput> = async (values) => {
@@ -38,6 +39,7 @@ export function PageForm({
   buttonLabel?: string;
   successMessage?: string;
 }) {
+  const { cms } = useTexts();
   const t = cms.forms;
   const hydrated = useHydrated();
   const honeypotId = useId();

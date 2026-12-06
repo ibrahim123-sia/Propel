@@ -14,8 +14,8 @@ import { getPublicMedia } from "@/features/media/queries";
 import { followRedirect } from "@/features/content/redirect";
 import { getSettings } from "@/features/settings/queries";
 import { siteOrigin } from "@/features/site/url";
-import { format, pages, site } from "@/lib/i18n";
-import { content } from "@/lib/i18n/dictionaries/content";
+import { format } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
 /** Per request: the slug decides what renders (unknown ones are a 404); the data is cached. */
 export const instant = false;
@@ -23,6 +23,7 @@ export const instant = false;
 export async function generateMetadata(
   props: PageProps<"/[lang]/insights/category/[slug]">,
 ): Promise<Metadata> {
+  const { site, content } = await texts();
   const { slug } = await props.params;
   const category = await getPublicCategory(slug);
   if (!category) return { title: site.errors.notFoundTitle };
@@ -52,6 +53,7 @@ export async function generateMetadata(
 export default async function InsightsCategoryPage(
   props: PageProps<"/[lang]/insights/category/[slug]">,
 ) {
+  const { content, pages } = await texts();
   const { slug } = await props.params;
   const category = await getPublicCategory(slug);
   if (!category) {

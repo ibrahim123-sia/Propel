@@ -9,15 +9,16 @@ import { Turnstile, turnstileEnabled } from "@/components/forms/turnstile";
 import { authClient, authErrorKey } from "@/lib/auth/client";
 import { PASSWORD_MIN_LENGTH } from "@/lib/auth/constants";
 import { safeNext, signUpSchema, type SignUpValues } from "@/lib/auth/schemas";
-import { format, site } from "@/lib/i18n";
+import { format } from "@/lib/i18n";
 import { useHydrated } from "@/lib/use-hydrated";
 import { FormAlert } from "./auth-card";
 import { PasswordMeter } from "./password-meter";
 import { TextField } from "./text-field";
-
-const t = site.auth;
+import { useTexts } from "@/components/i18n/texts";
 
 export function SignUpForm() {
+  const { site } = useTexts();
+  const t = site.auth;
   const params = useSearchParams();
   const hydrated = useHydrated();
   const [captcha, setCaptcha] = useState<string | null>(null);

@@ -1,18 +1,21 @@
+import type { Metadata } from "next";
 import { getDb } from "@/db/client";
 import { inquiriesOf } from "@/features/account/queries";
 import { requireCustomerPage } from "@/lib/auth/guards";
-import { account } from "@/lib/i18n";
-import { leads as lt } from "@/lib/i18n/dictionaries/leads";
+import { texts } from "@/lib/i18n/server";
 
-export const metadata = { title: account.nav.inquiries };
+export async function generateMetadata(): Promise<Metadata> {
+  const { account } = await texts();
+  return { title: account.nav.inquiries };
+}
 export const instant = false;
-
-const t = account.inquiriesPage;
 const date = (d: Date) =>
   d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 /** Inquiries (12 §2): what they asked us and where it stands. */
 export default async function InquiriesPage() {
+  const { account, leads: lt } = await texts();
+  const t = account.inquiriesPage;
   const user = await requireCustomerPage();
   const rows = await inquiriesOf(await getDb(), user.id);
   return (

@@ -2,7 +2,7 @@
 
 import { MessageCircleIcon } from "lucide-react";
 import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/components/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "cn";
 import { chatDir, chatText } from "@/lib/i18n/chat";

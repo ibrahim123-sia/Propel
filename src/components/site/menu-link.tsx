@@ -1,11 +1,11 @@
 import type { SiteLink } from "@/features/menus/schema";
-import { site } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
 export const menuLinkClass =
   "text-[15px] font-medium text-ink transition-colors duration-150 hover:text-accent";
 
 /** A menu link (header, phone menu, footer); one that opens a new tab says so. */
-export function MenuLink({
+export async function MenuLink({
   link,
   className = menuLinkClass,
   onClick,
@@ -14,6 +14,7 @@ export function MenuLink({
   className?: string;
   onClick?: () => void;
 }) {
+  const { site } = await texts();
   return (
     <a
       href={link.href}

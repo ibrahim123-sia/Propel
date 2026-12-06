@@ -6,13 +6,14 @@ import { PostCard } from "@/components/site/content/post-card";
 import { listPublicPosts, parseInsightsQuery, publicCategories } from "@/features/blog/public";
 import { getSettings } from "@/features/settings/queries";
 import { siteOrigin } from "@/features/site/url";
-import { format, pages } from "@/lib/i18n";
-import { content } from "@/lib/i18n/dictionaries/content";
+import { format } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
 /** Per request: the search words and page come from the address; the data is cached. */
 export const instant = false;
 
 export async function generateMetadata(props: PageProps<"/[lang]/insights">): Promise<Metadata> {
+  const { content } = await texts();
   const t = content.insights;
   const query = parseInsightsQuery(await props.searchParams);
   const filtered = Boolean(query.q || query.tag);
@@ -29,6 +30,7 @@ export async function generateMetadata(props: PageProps<"/[lang]/insights">): Pr
 
 /** /insights (06 §9): the newest posts with category tabs and a search box. */
 export default async function InsightsPage(props: PageProps<"/[lang]/insights">) {
+  const { content, pages } = await texts();
   const t = content.insights;
   const query = parseInsightsQuery(await props.searchParams);
   const [result, categories, general] = await Promise.all([

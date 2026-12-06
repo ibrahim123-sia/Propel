@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { SavedHomesManager, type HomeView } from "@/components/account/saved-homes-manager";
 import { getDb } from "@/db/client";
 import { accountCardContext } from "@/features/account/card-context";
@@ -5,13 +6,18 @@ import { savedHomesOf } from "@/features/account/queries";
 import { siteOrigin } from "@/features/site/url";
 import { requireCustomerPage } from "@/lib/auth/guards";
 import { displayPrice } from "@/lib/currency-display";
-import { account, format } from "@/lib/i18n";
+import { format } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
-export const metadata = { title: account.nav.saved };
+export async function generateMetadata(): Promise<Metadata> {
+  const { account } = await texts();
+  return { title: account.nav.saved };
+}
 export const instant = false;
 
 /** Saved homes (12 §2): lists, notes, what changed since saving, share a list. */
 export default async function SavedHomesPage() {
+  const { account } = await texts();
   const user = await requireCustomerPage();
   const db = await getDb();
   const [{ lists, homes }, ctx] = [await savedHomesOf(db, user.id), await accountCardContext()];

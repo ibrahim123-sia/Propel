@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth/client";
-import { site } from "@/lib/i18n";
+import { useTexts } from "@/components/i18n/texts";
 
 /** The signed-in visitor's header menu; loaded on the first click, so it opens at once. */
 export function AccountDropdown({
@@ -26,6 +26,7 @@ export function AccountDropdown({
   email: string;
   isAdmin: boolean;
 }) {
+  const { site } = useTexts();
   const router = useRouter();
   const t = site.header;
   return (

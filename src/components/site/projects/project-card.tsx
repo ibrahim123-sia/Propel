@@ -4,10 +4,11 @@ import { MediaImage } from "@/components/site/media-image";
 import { PriceTag } from "@/components/site/price-tag";
 import type { ProjectCardData } from "@/features/projects/public";
 import type { Rates } from "@/lib/currency-display";
-import { format, pages } from "@/lib/i18n";
+import { format } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
 /** ProjectCard (02 §4): cover, status, name, developer and area, price from, handover, plan. */
-export function ProjectCard({
+export async function ProjectCard({
   project: p,
   visitorCurrency,
   rates,
@@ -20,6 +21,7 @@ export function ProjectCard({
   priority?: boolean;
   headingLevel?: 2 | 3;
 }) {
+  const { pages } = await texts();
   const t = pages.projects;
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const href = `/projects/${p.slug}`;

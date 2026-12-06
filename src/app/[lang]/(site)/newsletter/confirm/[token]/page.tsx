@@ -3,15 +3,19 @@ import { NewsletterButton } from "@/components/site/newsletter/newsletter-button
 import { getDb } from "@/db/client";
 import { pendingByToken } from "@/features/newsletter/subscribe";
 import { format } from "@/lib/i18n";
-import { newsletter as t } from "@/lib/i18n/dictionaries/newsletter";
+import { texts } from "@/lib/i18n/server";
 
 export const instant = false;
-export const metadata: Metadata = { title: t.confirm.title, robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { newsletter: t } = await texts();
+  return { title: t.confirm.title, robots: { index: false } };
+}
 
 /** The double opt-in link from the confirmation email (05 §13). */
 export default async function NewsletterConfirmPage(
   props: PageProps<"/[lang]/newsletter/confirm/[token]">,
 ) {
+  const { newsletter: t } = await texts();
   const { token } = await props.params;
   const pending = await pendingByToken(await getDb(), token);
   return (

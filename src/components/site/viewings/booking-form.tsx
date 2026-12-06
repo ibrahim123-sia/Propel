@@ -9,9 +9,10 @@ import { Turnstile, turnstileEnabled } from "@/components/forms/turnstile";
 import { Button } from "@/components/ui/button";
 import { bookViewingAction } from "@/features/viewings/actions";
 import { format } from "@/lib/i18n";
-import { viewings as t } from "@/lib/i18n/dictionaries/viewings";
+
 import { useHydrated } from "@/lib/use-hydrated";
 import { SlotPicker, visitorZone } from "./slot-picker";
+import { useTexts } from "@/components/i18n/texts";
 
 type Errors = Partial<Record<"start" | "name" | "phone" | "email" | "notes" | "consent", string>>;
 
@@ -31,6 +32,7 @@ type BookingPage = { link: string | null; embed: string | null };
  * (Google's own, with the agency's calendar behind it); otherwise the site's own free times.
  */
 export function BookingForm(props: { propertyId?: string; projectId?: string; agentName: string }) {
+  const { viewings: t } = useTexts();
   const [page, setPage] = useState<BookingPage | null>(null);
   useEffect(() => {
     const ctl = new AbortController();
@@ -50,6 +52,7 @@ export function BookingForm(props: { propertyId?: string; projectId?: string; ag
 
 /** Google Calendar's booking page inside the dialog, and a link to open it on Google. */
 function GoogleBooking({ link, embed }: { link: string; embed: string | null }) {
+  const { viewings: t } = useTexts();
   return (
     <div className="flex flex-col gap-3">
       <p className="text-[14px] text-text">{t.booking.googleIntro}</p>
@@ -82,6 +85,7 @@ function SiteBookingForm({
   projectId?: string;
   agentName: string;
 }) {
+  const { viewings: t } = useTexts();
   const hydrated = useHydrated();
   const honeypotId = useId();
   const [type, setType] = useState<"in_person" | "video">("in_person");

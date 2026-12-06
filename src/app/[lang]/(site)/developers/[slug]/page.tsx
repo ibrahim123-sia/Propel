@@ -9,8 +9,9 @@ import { getPublicDeveloper } from "@/features/developers/public";
 import { getPublicMedia } from "@/features/media/queries";
 import { cardContext } from "@/features/site/card-context";
 import { siteOrigin } from "@/features/site/url";
-import { format, pages, site } from "@/lib/i18n";
+import { format } from "@/lib/i18n";
 import { redirectIfMoved } from "@/features/seo/serve";
+import { texts } from "@/lib/i18n/server";
 
 /** Per request: the slug (and the visitor's currency cookie) decide what renders; data is cached. */
 export const instant = false;
@@ -18,6 +19,7 @@ export const instant = false;
 export async function generateMetadata(
   props: PageProps<"/[lang]/developers/[slug]">,
 ): Promise<Metadata> {
+  const { site } = await texts();
   const { slug } = await props.params;
   const d = await getPublicDeveloper(slug);
   if (!d) {
@@ -38,6 +40,7 @@ export async function generateMetadata(
 
 /** /developers/[slug] (06 §1): logo, description, website, their projects and listings. */
 export default async function DeveloperPage(props: PageProps<"/[lang]/developers/[slug]">) {
+  const { pages } = await texts();
   const { slug } = await props.params;
   const d = await getPublicDeveloper(slug);
   if (!d) {

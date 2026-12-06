@@ -13,7 +13,7 @@ import {
   saveMyProfile,
 } from "@/features/account/profile-actions";
 import { authClient } from "@/lib/auth/client";
-import { account } from "@/lib/i18n/dictionaries/account";
+import { useTexts } from "@/components/i18n/texts";
 
 type Contact = "whatsapp" | "call" | "email" | null;
 
@@ -23,6 +23,7 @@ export function ProfileForm({
 }: {
   initial: { name: string; email: string; phone: string; preferredContact: Contact };
 }) {
+  const { account } = useTexts();
   const t = account.profilePage;
   const router = useRouter();
   const [v, setV] = useState(initial);
@@ -94,6 +95,7 @@ export function ProfileForm({
 }
 
 export function PasswordForm() {
+  const { account } = useTexts();
   const t = account.profilePage;
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -160,6 +162,7 @@ export type NotificationValues = {
 
 /** Notifications (12 §2): email and WhatsApp per alert type, newsletter, marketing consent. */
 export function NotificationsForm({ initial }: { initial: NotificationValues }) {
+  const { account } = useTexts();
   const t = account.notificationsPage;
   const [v, setV] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -244,6 +247,7 @@ export function NotificationsForm({ initial }: { initial: NotificationValues }) 
 
 /** Delete my account (12 §2): type DELETE, then everything goes and they are signed out. */
 export function DeleteAccountForm() {
+  const { account } = useTexts();
   const router = useRouter();
   const t = account.privacyPage;
   const [confirm, setConfirm] = useState("");

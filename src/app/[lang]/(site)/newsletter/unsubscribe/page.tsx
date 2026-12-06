@@ -6,16 +6,21 @@ import { currentAgencyId } from "@/db/schema/_common";
 import { newsletterSubscribers } from "@/db/schema/crm";
 import { unsubscribeToken } from "@/features/newsletter/subscribe";
 import { format } from "@/lib/i18n";
-import { newsletter as t } from "@/lib/i18n/dictionaries/newsletter";
+
 import { timingSafeEqual } from "@/lib/crypto";
+import { texts } from "@/lib/i18n/server";
 
 export const instant = false;
-export const metadata: Metadata = { title: t.unsubscribe.title, robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { newsletter: t } = await texts();
+  return { title: t.unsubscribe.title, robots: { index: false } };
+}
 
 /** The unsubscribe link in every newsletter email: one click on this page, no login. */
 export default async function NewsletterUnsubscribePage(
   props: PageProps<"/[lang]/newsletter/unsubscribe">,
 ) {
+  const { newsletter: t } = await texts();
   const sp = await props.searchParams;
   const id = typeof sp.u === "string" ? sp.u : "";
   const token = typeof sp.t === "string" ? sp.t : "";

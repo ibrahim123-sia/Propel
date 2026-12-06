@@ -3,17 +3,20 @@ import { Breadcrumb } from "@/components/site/breadcrumb";
 import { GuideCard } from "@/components/site/content/guide-card";
 import { listPublicGuides } from "@/features/area-guides/public";
 import { siteOrigin } from "@/features/site/url";
-import { pages } from "@/lib/i18n";
-import { content } from "@/lib/i18n/dictionaries/content";
+import { texts } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: content.areas.title,
-  description: content.areas.intro,
-  alternates: { canonical: "/areas" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { content } = await texts();
+  return {
+    title: content.areas.title,
+    description: content.areas.intro,
+    alternates: { canonical: "/areas" },
+  };
+}
 
 /** /areas (06 §1, §7): every published area guide. */
 export default async function AreasPage() {
+  const { content, pages } = await texts();
   const t = content.areas;
   const guides = await listPublicGuides();
   return (

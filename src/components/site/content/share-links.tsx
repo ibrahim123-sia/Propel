@@ -1,11 +1,12 @@
-import { content } from "@/lib/i18n/dictionaries/content";
 import { CopyLinkButton } from "./copy-link-button";
+import { texts } from "@/lib/i18n/server";
 
 const pill =
   "inline-flex h-10 items-center rounded-full border border-ink/15 bg-surface px-4 text-[14px] font-semibold text-ink hover:border-ink/40";
 
 /** Share buttons (06 §9): plain links to each network, and copy the link. */
-export function ShareLinks({ url, title }: { url: string; title: string }) {
+export async function ShareLinks({ url, title }: { url: string; title: string }) {
+  const { content } = await texts();
   const t = content.share;
   const u = encodeURIComponent(url);
   const text = encodeURIComponent(title);

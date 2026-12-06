@@ -1,8 +1,9 @@
 import { MailIcon, MessageCircleIcon, PhoneIcon } from "lucide-react";
 import { cn } from "cn";
-import { format, pages } from "@/lib/i18n";
+import { format } from "@/lib/i18n";
 import { TrackedContactLink } from "./tracked-contact-link";
 import type { TrackEvent } from "./visitor-tracker";
+import { texts } from "@/lib/i18n/server";
 
 const digits = (phone: string) => phone.replace(/[^\d]/g, "");
 
@@ -15,7 +16,7 @@ export function whatsappHref(phone: string, message: string): string {
  * Contact card for project, developer and agent pages: WhatsApp, call and email from the
  * agent or Settings -> Contact. Only the ways that are set are shown.
  */
-export function ContactCard({
+export async function ContactCard({
   title,
   subject,
   pageUrl,
@@ -38,6 +39,7 @@ export function ContactCard({
   /** What the page is about, for click tracking. */
   entity?: { type: NonNullable<TrackEvent["entityType"]>; id: string };
 }) {
+  const { pages } = await texts();
   const t = pages.contactCard;
   if (!whatsapp && !phone && !email) return null;
   const heading = title ?? t.title;

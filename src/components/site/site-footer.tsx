@@ -5,11 +5,12 @@ import { getSettings } from "@/features/settings/queries";
 import { socialKeys } from "@/features/settings/schema";
 import { currentYear } from "@/features/site/time";
 import { getLegalLinks } from "@/features/website/site";
-import { format, pages, site } from "@/lib/i18n";
+import { format } from "@/lib/i18n";
 import { CookieSettingsLink } from "./cookie-banner";
 import { Logo } from "./logo";
 import { MenuLink } from "./menu-link";
 import { FooterSignup } from "./newsletter/footer-signup";
+import { texts } from "@/lib/i18n/server";
 
 type FooterColumn = { title: string; links: SiteLink[] };
 
@@ -28,6 +29,7 @@ const socialLabels: Record<(typeof socialKeys)[number], string> = {
  * pages, cookie settings and the "Powered by" line (Settings -> General, white label).
  */
 export async function SiteFooter() {
+  const { site, pages } = await texts();
   const [general, contact, website, year, menus, legalLinks] = await Promise.all([
     getSettings("general"),
     getSettings("contact"),

@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { SiteLink } from "@/features/menus/schema";
-import { site } from "@/lib/i18n";
+import { useTexts } from "@/components/i18n/texts";
 
 // The sheet (Radix dialog, focus trap, scroll lock) loads when the menu first opens.
 const MobileMenuSheet = dynamic(
@@ -28,6 +28,7 @@ export function MobileMenu({
   button?: { label: string; href: string } | null;
   extras?: ReactNode;
 }) {
+  const { site } = useTexts();
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);

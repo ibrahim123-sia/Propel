@@ -1,17 +1,21 @@
+import type { Metadata } from "next";
 import { and, eq } from "drizzle-orm";
 import { PasswordForm, ProfileForm } from "@/components/account/profile-forms";
 import { getDb } from "@/db/client";
 import { accounts, users } from "@/db/schema/auth";
 import { requireCustomerPage } from "@/lib/auth/guards";
-import { account } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
-export const metadata = { title: account.nav.profile };
+export async function generateMetadata(): Promise<Metadata> {
+  const { account } = await texts();
+  return { title: account.nav.profile };
+}
 export const instant = false;
-
-const t = account.profilePage;
 
 /** Profile (12 §2): details, password, connected Google account. */
 export default async function ProfilePage() {
+  const { account } = await texts();
+  const t = account.profilePage;
   const user = await requireCustomerPage();
   const db = await getDb();
   const [row] = await db

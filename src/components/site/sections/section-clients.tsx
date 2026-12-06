@@ -6,12 +6,13 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "cn";
 import { BaseMap, type LngLat, type MapLibreModule } from "@/components/maps/base-map";
 import type { SanitizedScript } from "@/lib/html-sanitize";
-import { cms } from "@/lib/i18n/dictionaries/cms";
+import { useTexts } from "@/components/i18n/texts";
 
 /** Small client parts of the page builder's sections (everything else renders on the server). */
 
 /** A row that scrolls sideways with snap points, plus previous/next buttons on wide screens. */
 export function Carousel({ label, children }: { label: string; children: ReactNode }) {
+  const { cms } = useTexts();
   const track = useRef<HTMLUListElement>(null);
   const scroll = (dir: -1 | 1) => {
     const el = track.current;
@@ -63,6 +64,7 @@ export function VideoFacade({
   poster: ReactNode;
   aspect: string;
 }) {
+  const { cms } = useTexts();
   const [playing, setPlaying] = useState(false);
   if (playing)
     return (
@@ -115,6 +117,7 @@ export function SectionMap({
   label: string;
   height: "small" | "medium" | "large";
 }) {
+  const { cms } = useTexts();
   const onReady = (map: MapLibreMap, maplibre: MapLibreModule) => {
     for (const p of places) {
       const dot = document.createElement("div");

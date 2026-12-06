@@ -7,10 +7,11 @@ import { FormAlert } from "@/components/auth/auth-card";
 import { Button } from "@/components/ui/button";
 import { saveViewingFeedbackAction } from "@/features/viewings/actions";
 import { format } from "@/lib/i18n";
-import { viewings as t } from "@/lib/i18n/dictionaries/viewings";
+import { useTexts } from "@/components/i18n/texts";
 
 /** After a viewing: a rating out of five and a few words (09 §5). */
 export function FeedbackForm({ token }: { token: string }) {
+  const { viewings: t } = useTexts();
   const id = useId();
   const [rating, setRating] = useState(0);
   const [text, setText] = useState("");

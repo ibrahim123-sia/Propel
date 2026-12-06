@@ -3,16 +3,21 @@ import { Breadcrumb } from "@/components/site/breadcrumb";
 import { MediaImage } from "@/components/site/media-image";
 import { listPublicDevelopers } from "@/features/developers/public";
 import { siteOrigin } from "@/features/site/url";
-import { format, pages } from "@/lib/i18n";
+import { format } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: pages.developers.title,
-  description: pages.developers.intro,
-  alternates: { canonical: "/developers" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { pages } = await texts();
+  return {
+    title: pages.developers.title,
+    description: pages.developers.intro,
+    alternates: { canonical: "/developers" },
+  };
+}
 
 /** /developers (06 §1): the developers behind the agency's projects. */
 export default async function DevelopersPage() {
+  const { pages } = await texts();
   const t = pages.developers;
   const developers = await listPublicDevelopers();
   return (

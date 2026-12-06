@@ -14,8 +14,9 @@ import {
 } from "@/lib/units";
 import { SaveHomeButton } from "@/components/site/account/save-home-button";
 import { format } from "@/lib/i18n";
-import { search as t } from "@/lib/i18n/dictionaries/search";
+
 import { VerifiedAgo } from "./verified-ago";
+import { texts } from "@/lib/i18n/server";
 
 /** "Q3 2027" for a date; quarter texts as they are. */
 export function handoverLabel(value: string): string {
@@ -38,7 +39,7 @@ export type CardContext = {
  * The whole card opens the listing; photos swipe on phones. `data-listing-id` lets the search
  * page sync hovering with the map.
  */
-export function ListingCard({
+export async function ListingCard({
   listing: l,
   ctx,
   layout = "card",
@@ -53,6 +54,7 @@ export function ListingCard({
   sizes?: string;
   headingLevel?: 2 | 3;
 }) {
+  const { search: t } = await texts();
   const href = `/property/${l.slug}`;
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const row = layout === "row";

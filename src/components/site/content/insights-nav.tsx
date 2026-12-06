@@ -2,10 +2,10 @@ import { SearchIcon } from "lucide-react";
 import { cn } from "cn";
 import type { PublicCategory } from "@/features/blog/public";
 import { format } from "@/lib/i18n";
-import { content } from "@/lib/i18n/dictionaries/content";
+import { texts } from "@/lib/i18n/server";
 
 /** Category tabs and the search box above the post lists (06 §9). */
-export function InsightsNav({
+export async function InsightsNav({
   categories,
   current,
   q,
@@ -15,6 +15,7 @@ export function InsightsNav({
   current: string | null;
   q: string;
 }) {
+  const { content } = await texts();
   const t = content.insights;
   const tabs = [
     { label: t.all, href: "/insights", active: current === null },
@@ -79,7 +80,7 @@ export function InsightsNav({
 }
 
 /** Newer / older links and "Page 2 of 5". */
-export function InsightsPager({
+export async function InsightsPager({
   page,
   pages,
   href,
@@ -88,6 +89,7 @@ export function InsightsPager({
   pages: number;
   href: (page: number) => string;
 }) {
+  const { content } = await texts();
   const t = content.insights;
   if (pages <= 1) return null;
   const link =

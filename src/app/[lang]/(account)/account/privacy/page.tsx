@@ -1,15 +1,19 @@
+import type { Metadata } from "next";
 import { DeleteAccountForm } from "@/components/account/profile-forms";
 import { Button } from "@/components/ui/button";
 import { requireCustomerPage } from "@/lib/auth/guards";
-import { account } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
-export const metadata = { title: account.nav.privacy };
+export async function generateMetadata(): Promise<Metadata> {
+  const { account } = await texts();
+  return { title: account.nav.privacy };
+}
 export const instant = false;
-
-const t = account.privacyPage;
 
 /** Privacy (12 §2, 14 §3): download my data; delete my account. */
 export default async function PrivacyPage() {
+  const { account } = await texts();
+  const t = account.privacyPage;
   await requireCustomerPage();
   return (
     <div className="flex flex-col gap-10">

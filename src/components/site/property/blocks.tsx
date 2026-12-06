@@ -9,9 +9,10 @@ import type { PublicListing } from "@/features/listings/public";
 import { displayPrice, type Rates } from "@/lib/currency-display";
 import { Icon } from "@/lib/icons";
 import { format } from "@/lib/i18n";
-import { property as t } from "@/lib/i18n/dictionaries/property";
+
 import { formatArea, perAreaFromSqm, areaUnitLabels, type AreaUnit } from "@/lib/units";
 import { ReadMore } from "./read-more";
+import { texts } from "@/lib/i18n/server";
 
 export type PageContext = {
   visitorCurrency: string;
@@ -52,7 +53,8 @@ export function Section({
 
 /* 2. Status ------------------------------------------------------------------ */
 
-export function StatusBanner({ listing }: { listing: PublicListing }) {
+export async function StatusBanner({ listing }: { listing: PublicListing }) {
+  const { property: t } = await texts();
   if (listing.status === "available") return null;
   if (listing.status === "sold" || listing.status === "rented")
     return (
@@ -76,7 +78,8 @@ export function StatusBanner({ listing }: { listing: PublicListing }) {
 
 /* 4. Facts bar --------------------------------------------------------------- */
 
-export function FactsBar({ listing: l, ctx }: { listing: PublicListing; ctx: PageContext }) {
+export async function FactsBar({ listing: l, ctx }: { listing: PublicListing; ctx: PageContext }) {
+  const { property: t } = await texts();
   const hidden = new Set<string>(l.type?.hidden ?? []);
   const facts: Array<{ label: string; value: string }> = [];
   if (l.beds != null && !hidden.has("beds"))
@@ -133,7 +136,8 @@ export function FactsBar({ listing: l, ctx }: { listing: PublicListing; ctx: Pag
 
 /* 5. About ------------------------------------------------------------------- */
 
-export function About({ listing }: { listing: PublicListing }) {
+export async function About({ listing }: { listing: PublicListing }) {
+  const { property: t } = await texts();
   if (!listing.descriptionHtml && listing.highlights.length === 0) return null;
   return (
     <Section id="about" title={t.about.title}>
@@ -165,7 +169,14 @@ export function About({ listing }: { listing: PublicListing }) {
 
 /* 6. Details ----------------------------------------------------------------- */
 
-export function DetailsTable({ listing: l, ctx }: { listing: PublicListing; ctx: PageContext }) {
+export async function DetailsTable({
+  listing: l,
+  ctx,
+}: {
+  listing: PublicListing;
+  ctx: PageContext;
+}) {
+  const { property: t } = await texts();
   const hidden = new Set<string>(l.type?.hidden ?? []);
   const unit = areaUnitLabels[ctx.areaUnit];
   const rows: Array<[string, string]> = [];
@@ -225,7 +236,8 @@ export function DetailsTable({ listing: l, ctx }: { listing: PublicListing; ctx:
 
 /* 7. Facilities -------------------------------------------------------------- */
 
-export function Facilities({ listing }: { listing: PublicListing }) {
+export async function Facilities({ listing }: { listing: PublicListing }) {
+  const { property: t } = await texts();
   if (listing.facilities.length === 0) return null;
   return (
     <Section id="facilities" title={t.facilities.title}>
@@ -245,7 +257,14 @@ export function Facilities({ listing }: { listing: PublicListing }) {
 
 /* 9. Rent payments ----------------------------------------------------------- */
 
-export function RentPayments({ listing: l, ctx }: { listing: PublicListing; ctx: PageContext }) {
+export async function RentPayments({
+  listing: l,
+  ctx,
+}: {
+  listing: PublicListing;
+  ctx: PageContext;
+}) {
+  const { property: t } = await texts();
   if (l.purpose !== "rent" || l.price == null || l.rentPaymentOptions.length === 0) return null;
   const yearly = l.pricePeriod === "month" ? l.price * 12 : l.price;
   return (
@@ -281,7 +300,7 @@ export function RentPayments({ listing: l, ctx }: { listing: PublicListing; ctx:
 
 /* 12. Investment ------------------------------------------------------------- */
 
-export function Investment({
+export async function Investment({
   listing: l,
   ctx,
   roi,
@@ -293,6 +312,7 @@ export function Investment({
   /** /tools/rental-returns filled in from this listing (null when it cannot be). */
   simulatorHref: string | null;
 }) {
+  const { property: t } = await texts();
   if (l.purpose !== "sale" || !l.price) return null;
   const link = (
     <Link
@@ -354,7 +374,14 @@ export function Investment({
 
 /* 13. Price history ---------------------------------------------------------- */
 
-export function PriceHistory({ listing: l, ctx }: { listing: PublicListing; ctx: PageContext }) {
+export async function PriceHistory({
+  listing: l,
+  ctx,
+}: {
+  listing: PublicListing;
+  ctx: PageContext;
+}) {
+  const { property: t } = await texts();
   const changes = l.priceHistory.filter((h) => h.newPrice != null);
   if (changes.length === 0) return null;
   const points = [
@@ -424,7 +451,8 @@ export function PriceHistory({ listing: l, ctx }: { listing: PublicListing; ctx:
 
 /* 14. Project ---------------------------------------------------------------- */
 
-export function ProjectBlock({ listing: l }: { listing: PublicListing }) {
+export async function ProjectBlock({ listing: l }: { listing: PublicListing }) {
+  const { property: t } = await texts();
   const p = l.project;
   if (!p) return null;
   const href = p.published ? `/projects/${p.slug}` : null;

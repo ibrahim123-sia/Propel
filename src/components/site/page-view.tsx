@@ -7,8 +7,8 @@ import { pageHeadings, type TocEntry } from "@/features/cms/headings";
 import type { PublicPage } from "@/features/cms/page-public";
 import { getSettings } from "@/features/settings/queries";
 import { siteOrigin } from "@/features/site/url";
-import { format, pages as pagesText } from "@/lib/i18n";
-import { cms } from "@/lib/i18n/dictionaries/cms";
+import { format } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
 const heroTypes = new Set(["hero_search", "hero_simple"]);
 
@@ -74,7 +74,7 @@ export async function PageView({
   );
 }
 
-function LegalLayout({
+async function LegalLayout({
   page,
   toc,
   timeZone,
@@ -85,6 +85,7 @@ function LegalLayout({
   timeZone: string;
   children: ReactNode;
 }) {
+  const { pages: pagesText, cms } = await texts();
   const updated = page.publishedAt
     ? new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone }).format(
         new Date(page.publishedAt),
@@ -133,7 +134,14 @@ function LegalLayout({
 }
 
 /** The notice on a shared preview link (never on the published page). */
-export function PreviewBanner({ expiresAt, timeZone }: { expiresAt: string; timeZone: string }) {
+export async function PreviewBanner({
+  expiresAt,
+  timeZone,
+}: {
+  expiresAt: string;
+  timeZone: string;
+}) {
+  const { cms } = await texts();
   const until = new Intl.DateTimeFormat("en", {
     dateStyle: "medium",
     timeStyle: "short",

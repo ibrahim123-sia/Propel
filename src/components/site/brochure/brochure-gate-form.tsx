@@ -9,8 +9,9 @@ import { Button } from "@/components/ui/button";
 import { requestBrochure } from "@/features/brochure/actions";
 import type { BrochureKind } from "@/features/brochure/types";
 import { format } from "@/lib/i18n";
-import { brochure as t } from "@/lib/i18n/dictionaries/brochure";
+
 import { useHydrated } from "@/lib/use-hydrated";
+import { useTexts } from "@/components/i18n/texts";
 
 type Errors = Partial<Record<"name" | "email" | "consent", string>>;
 
@@ -28,6 +29,7 @@ export function BrochureGateForm({
   id: string;
   onClose: () => void;
 }) {
+  const { brochure: t } = useTexts();
   const hydrated = useHydrated();
   const honeypotId = useId();
   const consentId = useId();

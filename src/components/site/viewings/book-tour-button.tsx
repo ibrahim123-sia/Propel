@@ -5,8 +5,9 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { LazyDialog } from "@/components/ui/lazy-dialog";
-import { viewings as t } from "@/lib/i18n/dictionaries/viewings";
+
 import { takeTourParam } from "../property/contact-actions";
+import { useTexts } from "@/components/i18n/texts";
 
 // The booking flow loads when someone opens it, not with the page.
 const BookingForm = dynamic(() => import("./booking-form").then((m) => m.BookingForm), {
@@ -23,6 +24,7 @@ export function BookTourButton({
   subject: string;
   agentName: string;
 }) {
+  const { viewings: t } = useTexts();
   const [open, setOpen] = useState(false);
   // "Book tour" on a chat card links here with ?tour=1.
   useEffect(() => {

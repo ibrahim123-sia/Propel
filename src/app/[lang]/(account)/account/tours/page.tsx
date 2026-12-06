@@ -1,17 +1,21 @@
+import type { Metadata } from "next";
 import { getDb } from "@/db/client";
 import { toursOf, type TourView } from "@/features/account/queries";
 import { loadSettings } from "@/features/settings/queries";
 import { viewingTimes } from "@/features/viewings/notify";
 import { requireCustomerPage } from "@/lib/auth/guards";
-import { account, format } from "@/lib/i18n";
-import { viewings as vt } from "@/lib/i18n/dictionaries/viewings";
+import { format } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
-export const metadata = { title: account.nav.tours };
+export async function generateMetadata(): Promise<Metadata> {
+  const { account } = await texts();
+  return { title: account.nav.tours };
+}
 export const instant = false;
 
-const t = account.toursPage;
-
-function Tour({ v, timeZone, past }: { v: TourView; timeZone: string; past?: boolean }) {
+async function Tour({ v, timeZone, past }: { v: TourView; timeZone: string; past?: boolean }) {
+  const { account, viewings: vt } = await texts();
+  const t = account.toursPage;
   const { when } = viewingTimes(v.startsAt, null, timeZone);
   return (
     <li className="flex flex-col gap-2 rounded-[20px] bg-surface p-5 shadow-soft">
@@ -64,6 +68,8 @@ function Tour({ v, timeZone, past }: { v: TourView; timeZone: string; past?: boo
 
 /** Tours (12 §2): upcoming and past viewings; change, cancel, calendar, feedback. */
 export default async function ToursPage() {
+  const { account } = await texts();
+  const t = account.toursPage;
   const user = await requireCustomerPage();
   const db = await getDb();
   const [{ upcoming, past }, general] = [

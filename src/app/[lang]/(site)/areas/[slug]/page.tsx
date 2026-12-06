@@ -21,10 +21,11 @@ import { getSettings } from "@/features/settings/queries";
 import { cardContext } from "@/features/site/card-context";
 import { fillTitlePattern } from "@/features/site/seo";
 import { siteOrigin, siteUrl } from "@/features/site/url";
-import { format, pages, site } from "@/lib/i18n";
-import { content } from "@/lib/i18n/dictionaries/content";
+import { format } from "@/lib/i18n";
+
 import { areaUnitLabels, perAreaFromSqm } from "@/lib/units";
 import { shareImage } from "@/features/og/cards";
+import { texts } from "@/lib/i18n/server";
 
 /** Per request: the slug (and the visitor's currency for prices) decide what renders. */
 export const instant = false;
@@ -34,6 +35,7 @@ const describe = (g: PublicGuide) => g.seo.description || g.intro || "";
 export async function generateMetadata(
   props: PageProps<"/[lang]/areas/[slug]">,
 ): Promise<Metadata> {
+  const { site } = await texts();
   const { slug } = await props.params;
   const g = await getPublicGuide(slug);
   if (!g) return { title: site.errors.notFoundTitle };
@@ -55,6 +57,7 @@ export async function generateMetadata(
 
 /** /areas/[slug] (06 §7): the guide, live numbers, places, homes, projects and questions. */
 export default async function AreaGuidePage(props: PageProps<"/[lang]/areas/[slug]">) {
+  const { content, pages } = await texts();
   const { slug } = await props.params;
   const g = await getPublicGuide(slug);
   if (!g) {

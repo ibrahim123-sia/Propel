@@ -1,15 +1,17 @@
 import { Grid2x2Icon, PlayCircleIcon, RotateCcwIcon, SquareDashedIcon } from "lucide-react";
 import { MediaImage } from "@/components/site/media-image";
 import type { PublicListing } from "@/features/listings/public";
-import { property as t } from "@/lib/i18n/dictionaries/property";
+
 import { LightboxProvider, LightboxTrigger } from "./lightbox-provider";
+import { texts } from "@/lib/i18n/server";
 
 /**
  * Gallery (06 §5.3): one large 16:10 photo and four small ones; buttons open the full-screen
  * viewer on photos, floor plans, video or the 360 tour. The first photo is the page's LCP
  * image, so it loads eagerly with high priority.
  */
-export function Gallery({ listing }: { listing: PublicListing }) {
+export async function Gallery({ listing }: { listing: PublicListing }) {
+  const { property: t } = await texts();
   const { photos, floorPlans } = listing;
   const media = {
     photos: photos.map((p) => ({ url: p.url, alt: p.alt, caption: p.caption })),

@@ -4,13 +4,15 @@ import { ListingCard } from "@/components/site/listings/listing-card";
 import { getDb } from "@/db/client";
 import { accountCardContext } from "@/features/account/card-context";
 import { sharedList } from "@/features/account/queries";
-import { account, format } from "@/lib/i18n";
+import { format } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
 export const instant = false;
 export const metadata: Metadata = { robots: { index: false } };
 
 /** A customer's list shared by link (12 §2): the homes, no notes, never indexed. */
 export default async function SharedListPage(props: PageProps<"/[lang]/lists/[token]">) {
+  const { account } = await texts();
   const { token } = await props.params;
   const list = await sharedList(await getDb(), token);
   if (!list) notFound();

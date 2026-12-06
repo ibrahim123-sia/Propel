@@ -8,8 +8,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { account } from "@/lib/i18n/dictionaries/account";
+
 import { returnPath } from "./pending";
+import { useTexts } from "@/components/i18n/texts";
 
 /**
  * "Sign in to save" (12 §1): opened from a save action; signing in or up brings the guest
@@ -24,6 +25,7 @@ export function AuthPrompt({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { account } = useTexts();
   const next = encodeURIComponent(returnPath());
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

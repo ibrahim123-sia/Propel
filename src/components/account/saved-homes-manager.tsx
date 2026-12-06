@@ -16,7 +16,7 @@ import {
   setSavedHomeNote,
 } from "@/features/account/actions";
 import type { ListingCardData } from "@/features/listings/cards";
-import { account } from "@/lib/i18n/dictionaries/account";
+import { useTexts } from "@/components/i18n/texts";
 
 export type ListView = {
   id: string;
@@ -35,8 +35,6 @@ export type HomeView = {
   change: string | null;
 };
 
-const t = account.savedPage;
-
 function Home({
   home,
   lists,
@@ -48,6 +46,8 @@ function Home({
   ctx: CardContext;
   onChange: () => void;
 }) {
+  const { account } = useTexts();
+  const t = account.savedPage;
   const [note, setNote] = useState(home.note ?? "");
   const label = home.card?.title ?? home.project?.name ?? "";
   return (
@@ -140,6 +140,8 @@ export function SavedHomesManager({
   ctx: CardContext;
   origin: string;
 }) {
+  const { account } = useTexts();
+  const t = account.savedPage;
   const router = useRouter();
   const [active, setActive] = useState(lists[0]?.id ?? "");
   const [newName, setNewName] = useState("");

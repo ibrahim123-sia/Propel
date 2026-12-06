@@ -19,9 +19,10 @@ import { getSettings } from "@/features/settings/queries";
 import { cardContext } from "@/features/site/card-context";
 import { fillTitlePattern, htmlToText } from "@/features/site/seo";
 import { siteOrigin, siteUrl } from "@/features/site/url";
-import { format, pages, site } from "@/lib/i18n";
-import { content } from "@/lib/i18n/dictionaries/content";
+import { format } from "@/lib/i18n";
+
 import { shareImage } from "@/features/og/cards";
+import { texts } from "@/lib/i18n/server";
 
 /** Per request: the slug (and the visitor's currency for listing cards) decide what renders. */
 export const instant = false;
@@ -37,6 +38,7 @@ function description(p: PublicPost): string {
 export async function generateMetadata(
   props: PageProps<"/[lang]/insights/[slug]">,
 ): Promise<Metadata> {
+  const { site } = await texts();
   const { slug } = await props.params;
   const p = await getPublicPost(slug);
   if (!p) return { title: site.errors.notFoundTitle };
@@ -72,6 +74,7 @@ export async function generateMetadata(
 
 /** /insights/[slug] (06 §9): cover, title, author, date, reading time, body and more. */
 export default async function PostPage(props: PageProps<"/[lang]/insights/[slug]">) {
+  const { content, pages } = await texts();
   const { slug } = await props.params;
   const p = await getPublicPost(slug);
   if (!p) {
@@ -213,6 +216,7 @@ export default async function PostPage(props: PageProps<"/[lang]/insights/[slug]
 
 /** "Homes from this post" (06 §9: related listings from related_property_ids). */
 async function RelatedHomes({ ids }: { ids: string[] }) {
+  const { content } = await texts();
   const [cards, ctx] = await Promise.all([publicCards(ids), cardContext()]);
   if (cards.length === 0) return null;
   return (

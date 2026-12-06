@@ -11,21 +11,26 @@ import {
 import { visitorCurrency } from "@/features/site/currency";
 import { siteOrigin } from "@/features/site/url";
 import { projectStatuses } from "@/db/schema/projects";
-import { format, pages } from "@/lib/i18n";
+import { format } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 
 /** Per request: the slug (and the visitor's currency cookie) decide what renders; data is cached. */
 export const instant = false;
 
-export const metadata: Metadata = {
-  title: pages.projects.title,
-  description: pages.projects.intro,
-  alternates: { canonical: "/projects" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { pages } = await texts();
+  return {
+    title: pages.projects.title,
+    description: pages.projects.intro,
+    alternates: { canonical: "/projects" },
+  };
+}
 
 const select = "h-11 w-full rounded-input border border-input bg-surface px-3 text-[15px] text-ink";
 
 /** /projects (06 §1, §6): published off-plan projects with simple filters in the URL. */
 export default async function ProjectsPage(props: PageProps<"/[lang]/projects">) {
+  const { pages } = await texts();
   const t = pages.projects;
   const filters = parseProjectFilters(await props.searchParams);
   const [projects, options, { code, rates }] = await Promise.all([

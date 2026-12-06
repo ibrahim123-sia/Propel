@@ -3,15 +3,19 @@ import { notFound } from "next/navigation";
 import { FeedbackForm } from "@/components/site/viewings/feedback-form";
 import { getDb } from "@/db/client";
 import { viewingByToken } from "@/features/viewings/manage";
-import { viewings as t } from "@/lib/i18n/dictionaries/viewings";
+import { texts } from "@/lib/i18n/server";
 
 export const instant = false;
-export const metadata: Metadata = { title: t.feedback.title, robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { viewings: t } = await texts();
+  return { title: t.feedback.title, robots: { index: false } };
+}
 
 /** "How was the viewing?" from the link in the feedback email (09 §5). */
 export default async function ViewingFeedbackPage(
   props: PageProps<"/[lang]/viewings/[token]/feedback">,
 ) {
+  const { viewings: t } = await texts();
   const { token } = await props.params;
   const row = await viewingByToken(await getDb(), token);
   if (!row) notFound();

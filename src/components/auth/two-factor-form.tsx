@@ -9,15 +9,16 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { authClient, authErrorKey } from "@/lib/auth/client";
 import { backupCodeSchema, safeNext, totpSchema, type TotpValues } from "@/lib/auth/schemas";
-import { site } from "@/lib/i18n";
+
 import { useHydrated } from "@/lib/use-hydrated";
 import { FormAlert } from "./auth-card";
 import { TextField } from "./text-field";
-
-const t = site.auth;
+import { useTexts } from "@/components/i18n/texts";
 
 /** Second step of an admin sign-in: authenticator code, or a one-time backup code. */
 export function TwoFactorForm() {
+  const { site } = useTexts();
+  const t = site.auth;
   const router = useRouter();
   const hydrated = useHydrated();
   const params = useSearchParams();

@@ -13,10 +13,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { saveCurrentSearch } from "@/features/account/actions";
-import { account } from "@/lib/i18n/dictionaries/account";
+
 import { notify } from "../site-toaster";
 import { loadMe } from "./me";
 import { setPending } from "./pending";
+import { useTexts } from "@/components/i18n/texts";
 
 const AuthPrompt = dynamic(() => import("./auth-prompt").then((m) => m.AuthPrompt), {
   ssr: false,
@@ -26,6 +27,7 @@ type Frequency = "instant" | "daily" | "weekly" | "off";
 
 /** "Save search" on a search page (12 §2): a name and how often to hear about new homes. */
 function SaveSearchButtonInner({ query, defaultName }: { query: string; defaultName: string }) {
+  const { account } = useTexts();
   const id = useId();
   const [open, setOpen] = useState(false);
   const [prompt, setPrompt] = useState(false);
