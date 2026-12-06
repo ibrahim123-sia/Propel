@@ -1,4 +1,5 @@
 import type { HideableField } from "@/db/schema/master-data";
+import type { TranslationBundle } from "@/features/translations/bundle";
 import type { SeedContent } from "./content";
 import type { SeedPagesCopy } from "./pages";
 import type { PlanTemplate } from "@/features/payment-plans/templates";
@@ -32,6 +33,8 @@ export type ListingSpec = [
 
 export type SeedPreset = {
   key: string;
+  /** Translations of the preset's content, put back on every reseed (e.g. Arabic). */
+  translations?: () => Promise<TranslationBundle[]>;
   agencyName: string;
   logoColor: string;
   settings: {

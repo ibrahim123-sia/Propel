@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { importTranslations } from "@/features/translations/bundle";
 import { users } from "../schema/auth";
 import type { Db } from "@/db/client";
 import { pages } from "@/db/schema/cms";
@@ -998,6 +999,14 @@ export async function seedPreset(
     system,
   );
 
+  // Content translations saved with the preset (pnpm translate:content <code> --export).
+  if (preset.translations)
+    for (const bundle of await preset.translations()) {
+      const res = await importTranslations(db, bundle);
+      if (res.missing)
+        console.warn(`[seed] ${res.missing} ${bundle.locale} translations matched no item`);
+    }
+
   const count = async (table: string) =>
     (
       (await db.execute<{ n: number }>(sql.raw(`select count(*)::int as n from "${table}"`)))
@@ -1031,6 +1040,7 @@ export async function seedPreset(
     "valuation_requests",
     "listing_requests",
     "area_price_stats",
+    "content_translations",
   ])
     counts[t] = await count(t);
   return { admins, customers, counts };

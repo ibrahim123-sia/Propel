@@ -11,3 +11,4 @@ src/db/migrations
 docs/spec
 cloudflare-env.d.ts
 next-env.d.ts
+src/db/seed/presets/*.json

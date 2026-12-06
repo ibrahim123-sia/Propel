@@ -53,6 +53,8 @@ describe("demo seed: Haven & Dune", () => {
     });
     expect(site.footer_2.title).toBe("Areas");
     expect(result.counts.menus).toBe(4);
+    // The preset's Arabic comes back with it (listings by reference, pages by slug...).
+    expect(result.counts.content_translations).toBeGreaterThan(150);
   });
 
   it("creates the 16 §1 mix of listings, projects, agents and places", async () => {

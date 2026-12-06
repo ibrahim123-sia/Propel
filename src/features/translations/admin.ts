@@ -25,6 +25,7 @@ export async function translationItems(
   db: DbOrTx,
   type: TranslatableType,
   q: string,
+  limit = 50,
 ): Promise<TranslationItem[]> {
   const like = `%${q.trim().replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
   const has = q.trim().length > 0;
@@ -44,7 +45,7 @@ export async function translationItems(
             ),
           )
           .orderBy(desc(properties.updatedAt))
-          .limit(50)
+          .limit(limit)
       ).map((r) => ({ id: r.id, label: r.title, hint: r.ref }));
     case "post":
       return (
@@ -59,7 +60,7 @@ export async function translationItems(
             ),
           )
           .orderBy(desc(posts.updatedAt))
-          .limit(50)
+          .limit(limit)
       ).map((r) => ({ id: r.id, label: r.title, hint: r.status }));
     case "area_guide":
       return (
@@ -74,7 +75,7 @@ export async function translationItems(
             ),
           )
           .orderBy(desc(areaGuides.updatedAt))
-          .limit(50)
+          .limit(limit)
       ).map((r) => ({ id: r.id, label: r.title, hint: r.status }));
     case "faq":
       return (
@@ -83,7 +84,7 @@ export async function translationItems(
           .from(faqs)
           .where(and(eq(faqs.agencyId, agency()), has ? ilike(faqs.question, like) : undefined))
           .orderBy(asc(faqs.group), asc(faqs.sortOrder))
-          .limit(50)
+          .limit(limit)
       ).map((r) => ({ id: r.id, label: r.question, hint: r.group }));
     case "menu":
       return (
@@ -110,7 +111,7 @@ export async function translationItems(
             ),
           )
           .orderBy(desc(pages.updatedAt))
-          .limit(50)
+          .limit(limit)
       ).map((r) => ({ id: r.id, label: r.title, hint: `/${r.slug}` }));
   }
 }

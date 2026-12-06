@@ -1,4 +1,5 @@
 import type { SeedPreset } from "../types";
+import type { TranslationBundle } from "@/features/translations/bundle";
 import { havenDuneContent } from "./haven-dune-content";
 import { havenDuneAiConversations } from "./haven-dune-ai";
 import { havenDuneCustomers, havenDuneInbox } from "./haven-dune-crm";
@@ -10,6 +11,12 @@ import { havenDunePages } from "./haven-dune-pages";
  * listings are fictional; prices are samples, not market data.
  */
 export const havenDune: SeedPreset = {
+  // Arabic for /ar, drafted by the AI (pnpm translate:content ar --export ...).
+  translations: async () => {
+    const { readFile } = await import("node:fs/promises");
+    const file = new URL("./haven-dune.ar.json", import.meta.url);
+    return [JSON.parse(await readFile(file, "utf8")) as TranslationBundle];
+  },
   key: "haven-dune",
   agencyName: "Haven & Dune",
   logoColor: "#a9502f",
