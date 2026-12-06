@@ -99,6 +99,15 @@ describe("checkAdmin", () => {
     ).toBe("TWO_FACTOR_REQUIRED");
   });
 
+  it("keeps a working admin signed in: the limit counts hours unused", () => {
+    // Signed in 20 hours ago, last active an hour ago: still in.
+    expect(checkAdmin(user(), minutesAgo(20 * 60), policy, {}, now, minutesAgo(60))).toBeNull();
+    // Nothing for 13 hours (limit 12): ended.
+    expect(checkAdmin(user(), minutesAgo(20 * 60), policy, {}, now, minutesAgo(13 * 60))).toBe(
+      "SESSION_EXPIRED",
+    );
+  });
+
   it("asks for a fresh sign-in before sensitive actions", () => {
     expect(checkAdmin(user(), minutesAgo(5), policy, { sensitive: true }, now)).toBeNull();
     expect(checkAdmin(user(), minutesAgo(20), policy, { sensitive: true }, now)).toBe(

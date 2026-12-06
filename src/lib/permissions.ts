@@ -127,12 +127,16 @@ export function checkAdmin(
   policy: SecurityPolicy,
   check: AdminCheck = {},
   now: Date = new Date(),
+  /** When the session was last used (refreshed hourly); the admin limit counts idle time. */
+  activeAt: Date | null = null,
 ): AuthErrorCode | null {
   if (!user || !signedInAt) return "UNAUTHENTICATED";
   if (user.role !== "admin" || !user.isActive) return "FORBIDDEN";
   if (user.readOnly && policy.demoMode === false) return "FORBIDDEN";
   const age = now.getTime() - signedInAt.getTime();
-  if (age > policy.adminSessionHours * 3_600_000) return "SESSION_EXPIRED";
+  // An admin working all day stays signed in; the session ends after the set hours unused.
+  const idle = now.getTime() - (activeAt ?? signedInAt).getTime();
+  if (idle > policy.adminSessionHours * 3_600_000) return "SESSION_EXPIRED";
   // The shared demo viewer cannot set up two-step verification (it would lock others out).
   const needs2fa =
     policy.require2fa && (policy.require2faRoles ?? [user.adminRole]).includes(user.adminRole);

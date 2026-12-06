@@ -91,7 +91,8 @@ export function createAuth(
       // Customers: 30 days with "remember me" (03 rules §6). Admins are capped at
       // `security.adminSessionHours` in the session hook below and in requireAdmin().
       expiresIn: 60 * 60 * 24 * 30,
-      updateAge: 60 * 60 * 24,
+      // Refreshed at most hourly while in use: the admin limit counts hours unused.
+      updateAge: 60 * 60,
     },
     emailAndPassword: {
       enabled: true,

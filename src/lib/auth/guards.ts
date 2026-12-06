@@ -25,8 +25,16 @@ export async function requireAdmin(check: AdminCheck = {}): Promise<AdminContext
   const session = await getSession();
   const user = session ? toSessionUser(session.user as Record<string, unknown>) : null;
   const signedInAt = session ? new Date(session.session.createdAt) : null;
+  const activeAt = session ? new Date(session.session.updatedAt) : null;
   const security = await getSettings("security");
-  const error = checkAdmin(user, signedInAt, { ...security, demoMode: env().DEMO_MODE }, check);
+  const error = checkAdmin(
+    user,
+    signedInAt,
+    { ...security, demoMode: env().DEMO_MODE },
+    check,
+    new Date(),
+    activeAt,
+  );
   if (error) throw new AuthError(error);
   return {
     user: user!,
