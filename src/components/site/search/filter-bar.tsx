@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/i18n/navigation";
 import { useId, useTransition } from "react";
 import { cn } from "cn";
 import { compactMoney, pluralType, searchChips, type SearchLabels } from "@/features/search/labels";

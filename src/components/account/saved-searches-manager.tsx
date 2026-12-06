@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/i18n/navigation";
 import { notify } from "@/components/site/site-toaster";
 import { Button } from "@/components/ui/button";
 import { editSavedSearch, removeSavedSearch } from "@/features/account/actions";

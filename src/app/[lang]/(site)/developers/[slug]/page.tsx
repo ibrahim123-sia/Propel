@@ -15,7 +15,9 @@ import { redirectIfMoved } from "@/features/seo/serve";
 /** Per request: the slug (and the visitor's currency cookie) decide what renders; data is cached. */
 export const instant = false;
 
-export async function generateMetadata(props: PageProps<"/[lang]/developers/[slug]">): Promise<Metadata> {
+export async function generateMetadata(
+  props: PageProps<"/[lang]/developers/[slug]">,
+): Promise<Metadata> {
   const { slug } = await props.params;
   const d = await getPublicDeveloper(slug);
   if (!d) {

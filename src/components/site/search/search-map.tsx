@@ -2,7 +2,7 @@
 
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from "maplibre-gl";
 import { PencilLineIcon, XIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/i18n/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type * as TerraDrawLib from "terra-draw";
 import type { TerraDraw } from "terra-draw";

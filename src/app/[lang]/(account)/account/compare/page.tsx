@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { CompareButton } from "@/components/site/account/compare-button";
 import { ListingCard } from "@/components/site/listings/listing-card";
 import { getDb } from "@/db/client";

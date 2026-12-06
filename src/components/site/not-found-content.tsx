@@ -1,5 +1,5 @@
 import { SearchIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { Button } from "@/components/ui/button";
 import { getPopularAreas } from "@/features/site/areas";
 import { pages, site } from "@/lib/i18n";

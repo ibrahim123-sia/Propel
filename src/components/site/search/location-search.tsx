@@ -10,7 +10,7 @@ import {
   SearchIcon,
   XIcon,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/i18n/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "cn";
 import type { Suggestion } from "@/features/search/suggest";

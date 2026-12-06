@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { ArrowRightIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
@@ -65,7 +65,9 @@ function addressLine(l: PublicListing): string {
   return parts.filter((p) => !seen.has(p.toLowerCase()) && seen.add(p.toLowerCase())).join(", ");
 }
 
-export async function generateMetadata(props: PageProps<"/[lang]/property/[slug]">): Promise<Metadata> {
+export async function generateMetadata(
+  props: PageProps<"/[lang]/property/[slug]">,
+): Promise<Metadata> {
   const { slug } = await props.params;
   const l = await getPublicListing(slug);
   if (!l) {

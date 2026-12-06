@@ -42,7 +42,9 @@ const dateFormat = new Intl.DateTimeFormat("en", {
   timeZone: "UTC",
 });
 
-export async function generateMetadata(props: PageProps<"/[lang]/projects/[slug]">): Promise<Metadata> {
+export async function generateMetadata(
+  props: PageProps<"/[lang]/projects/[slug]">,
+): Promise<Metadata> {
   const { slug } = await props.params;
   const p = await getPublicProject(slug);
   if (!p) {

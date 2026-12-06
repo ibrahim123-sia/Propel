@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { ArrowRightIcon, BadgeCheckIcon, Building2Icon, InfoIcon } from "lucide-react";
 import { cn } from "cn";
 import { handoverLabel } from "@/components/site/listings/listing-card";

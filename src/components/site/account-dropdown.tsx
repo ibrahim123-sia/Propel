@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/i18n/link";
+import { useRouter } from "@/components/i18n/navigation";
 import type { ReactElement } from "react";
 import {
   DropdownMenu,

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { Breadcrumb } from "@/components/site/breadcrumb";
 import { InsightsNav, InsightsPager } from "@/components/site/content/insights-nav";
 import { PostCard } from "@/components/site/content/post-card";

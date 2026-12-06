@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { RecentHomes } from "@/components/account/recent-homes";
 import { getDb } from "@/db/client";
 import { accountCardContext } from "@/features/account/card-context";
