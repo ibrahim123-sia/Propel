@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { siteLocales } from "@/lib/i18n/locales";
 import { pageTemplates, type pageStatuses } from "@/db/schema/cms";
 import { isValidSlug } from "@/lib/slug";
 
@@ -63,6 +64,17 @@ export const reservedSlugs: ReadonlySet<string> = new Set([
   "sign-up",
   "sitemap",
   "tools",
+  // Added with later routes.
+  "alerts",
+  "demo",
+  "go",
+  "lists",
+  "newsletter",
+  "s",
+  "sitemaps",
+  "viewings",
+  // Language prefixes (/ar/...).
+  ...siteLocales,
 ]);
 
 export const pageSlugSchema = z

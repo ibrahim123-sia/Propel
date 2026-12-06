@@ -14,6 +14,7 @@ import {
   parseConsent,
 } from "@/lib/consent";
 import { CURRENCY_COOKIE, LEGACY_CURRENCY_COOKIE } from "@/features/site/currency-cookie";
+import { defaultLocale, localePath, splitLocale } from "@/lib/i18n/locales";
 import { REQUEST_ID_HEADER } from "@/lib/log";
 import { pageCsp } from "@/lib/security/headers";
 
@@ -28,11 +29,16 @@ const onWorkers = () =>
  * - Gives site visitors their first-party visitor id (09 §2), only when it is new or consent
  *   changed, so cached pages are not sent with a cookie every time.
  * - Serves the redirects manager's rules with their real 301/302 (08 §6) before pages stream.
+ * - Languages (Phase 3.4): English has no prefix and is rewritten to /en internally (the site
+ *   lives under app/[lang]); "/en/..." redirects to the address without it.
  * - Tags the request with an id for the structured logs, and sends the page
  *   Content-Security-Policy (14 §2, lib/security/headers.ts); the other
  *   security headers come from next.config.ts for every response.
  */
 const PUBLIC_ADMIN_PATHS = ["/admin/two-factor"];
+
+/** Top-level folders that are not site pages (route handlers and files): never rewritten. */
+const NOT_SITE = new Set(["admin", "api", "go", "sitemaps", "media", "og", "_next"]);
 
 /** Longest sign-in (customers, 30 days): the moved session cookie lasts at least as long. */
 const LEGACY_SESSION_MAX_AGE = 30 * 24 * 60 * 60;
@@ -77,7 +83,20 @@ function legacyAuthCookies(request: NextRequest) {
 export async function middleware(request: NextRequest, event: NextFetchEvent) {
   const { pathname, search } = request.nextUrl;
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
-  const isAccount = pathname === "/account" || pathname.startsWith("/account/");
+  const first = pathname.split("/")[1] ?? "";
+  // Site pages, as opposed to the admin, route handlers and files ("/sw.js", "/offline.html").
+  const isSite = !NOT_SITE.has(first) && !/\.[a-z0-9]+$/i.test(pathname);
+  const { locale, path } = isSite
+    ? splitLocale(pathname)
+    : { locale: defaultLocale, path: pathname };
+  const isAccount = path === "/account" || path.startsWith("/account/");
+
+  // English has no prefix: "/en/buy" is "/buy".
+  if (first === defaultLocale) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.slice(defaultLocale.length + 1) || "/";
+    return NextResponse.redirect(url, 308);
+  }
   const isPublicAdmin = PUBLIC_ADMIN_PATHS.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`),
   );
@@ -90,7 +109,7 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
       Boolean(getSessionCookie(request, { cookiePrefix: "propel" })) || legacy.length > 0;
     if (!hasSession) {
       const url = request.nextUrl.clone();
-      url.pathname = "/sign-in";
+      url.pathname = localePath(locale, "/sign-in");
       url.search = `?next=${encodeURIComponent(pathname + search)}`;
       return NextResponse.redirect(url);
     }
@@ -120,9 +139,14 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
   // One id per request for the structured logs (lib/log.ts): Cloudflare's ray id when present.
   const requestId = request.headers.get("cf-ray") ?? crypto.randomUUID();
   headers.set(REQUEST_ID_HEADER, requestId);
-  const response = NextResponse.next({ request: { headers } });
+  let response: NextResponse;
+  if (isSite && locale === defaultLocale) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${defaultLocale}${pathname === "/" ? "" : pathname}`;
+    response = NextResponse.rewrite(url, { request: { headers } });
+  } else response = NextResponse.next({ request: { headers } });
   response.headers.set(REQUEST_ID_HEADER, requestId);
-  const csp = pageCsp(pathname, process.env);
+  const csp = pageCsp(path, process.env);
   response.headers.set(csp.name, csp.value);
   for (const c of legacy) {
     response.cookies.set({
