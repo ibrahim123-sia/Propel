@@ -9,6 +9,7 @@ import {
 } from "@/components/admin/fields";
 import { MediaPicker } from "@/components/admin/media/media-picker";
 import { localeEnglishNames, localeNames, siteLocales } from "@/lib/i18n/locales";
+import { isTranslatedLocale } from "@/lib/i18n/texts";
 import { FormSection } from "@/components/admin/page-header";
 import type { SettingsOf } from "@/features/settings/schema";
 import { SettingsForm } from "../settings-form";
@@ -143,7 +144,8 @@ export function GeneralSettingsForm({
             description="Each language you turn on gets its own pages (for example /ar/buy), a language switcher in the header and its own sitemap. Arabic and Urdu read right to left. Texts not translated yet show in English."
           >
             {siteLocales
-              .filter((l) => l !== "en")
+              // Only languages whose site texts are complete (lib/i18n/translations).
+              .filter((l) => l !== "en" && isTranslatedLocale(l))
               .map((l) => (
                 <SwitchField
                   key={l}

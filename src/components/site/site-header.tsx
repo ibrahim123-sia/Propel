@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { isTranslatedLocale } from "@/lib/i18n/texts";
 import { getSiteMenus } from "@/features/menus/site";
 import { getPublicMedia } from "@/features/media/queries";
 import { getSettings } from "@/features/settings/queries";
@@ -36,7 +37,8 @@ export async function SiteHeader({ actions }: { actions?: ReactNode }) {
   const logo = await getPublicMedia(general.logoLightId);
   const { label, href } = general.headerButton;
   const button = label && href ? { label, href: localePath(locale, href) } : null;
-  const languages = general.languages;
+  // Only languages whose site texts are complete are offered.
+  const languages = general.languages.filter(isTranslatedLocale);
 
   return (
     <StickyHeader>

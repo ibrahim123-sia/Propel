@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { isTranslatedLocale } from "@/lib/i18n/texts";
 import { LocaleProvider } from "@/components/i18n/locale-provider";
 import { RootDocument, rootMetadata, rootViewport } from "@/components/root-document";
 import { getSettings } from "@/features/settings/queries";
@@ -25,7 +26,7 @@ export default async function SiteRootLayout({ children, params }: LayoutProps<"
   if (!isSiteLocale(lang)) notFound();
   if (lang !== defaultLocale) {
     const { languages } = await getSettings("general");
-    if (!(languages as string[]).includes(lang)) notFound();
+    if (!(languages as string[]).includes(lang) || !isTranslatedLocale(lang)) notFound();
   }
   return (
     <RootDocument lang={lang} dir={localeDir(lang)}>

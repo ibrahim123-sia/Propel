@@ -19,8 +19,11 @@ import { search } from "./dictionaries/search";
 import { site } from "./dictionaries/site";
 import { valuation } from "./dictionaries/valuation";
 import { viewings } from "./dictionaries/viewings";
-import type { SiteLocale } from "./locales";
+import { siteLocales, type SiteLocale } from "./locales";
 import { ar } from "./translations/ar";
+import { de } from "./translations/de";
+import { hi } from "./translations/hi";
+import { ru } from "./translations/ru";
 
 /**
  * Every UI dictionary in one object, by its export name. English is the source; a language's
@@ -61,7 +64,7 @@ type Widen<T> = T extends string
 /** A language's translations: any part of the English texts, strings in that language. */
 export type Translation = { [K in keyof Texts]?: Widen<Texts[K]> };
 
-const translations: Partial<Record<SiteLocale, Translation>> = { ar };
+const translations: Partial<Record<SiteLocale, Translation>> = { ar, de, ru, hi };
 
 function merge<T>(base: T, over: unknown): T {
   if (over === undefined || over === null) return base;
@@ -74,6 +77,58 @@ function merge<T>(base: T, over: unknown): T {
     out[k] = merge(v, (over as Record<string, unknown>)[k]);
   return out as T;
 }
+
+/** The dictionaries the public site, its emails and PDFs use (the admin stays English). */
+export const publicAreas = [
+  "site",
+  "account",
+  "pages",
+  "property",
+  "search",
+  "content",
+  "sectionsText",
+  "newsletter",
+  "viewings",
+  "compare",
+  "calculators",
+  "valuation",
+  "cms",
+  "priceTrends",
+  "demo",
+] as const satisfies ReadonlyArray<keyof Texts>;
+
+/** Texts of the public site a language has not translated yet ("site.auth.email", ...). */
+export function missingTexts(locale: SiteLocale): string[] {
+  if (locale === "en") return [];
+  const out: string[] = [];
+  const walk = (base: unknown, over: unknown, path: string) => {
+    if (typeof base === "string") {
+      if (typeof over !== "string" || !over.trim()) out.push(path);
+    } else if (Array.isArray(base)) {
+      if (!Array.isArray(over) || over.length !== base.length) out.push(path);
+    } else if (base && typeof base === "object")
+      for (const [k, v] of Object.entries(base))
+        walk(
+          v,
+          over && typeof over === "object" ? (over as Record<string, unknown>)[k] : undefined,
+          `${path}.${k}`,
+        );
+  };
+  const t = translations[locale] as Record<string, unknown> | undefined;
+  for (const area of publicAreas) walk(englishTexts[area], t?.[area], area);
+  return out;
+}
+
+/**
+ * Languages whose site texts are complete: only these can be offered (Settings -> General)
+ * and shown in the language switcher. A language half done stays hidden.
+ */
+export const translatedLocales: SiteLocale[] = siteLocales.filter(
+  (l) => missingTexts(l).length === 0,
+);
+
+export const isTranslatedLocale = (l: string): l is SiteLocale =>
+  (translatedLocales as string[]).includes(l);
 
 const merged = new Map<SiteLocale, Texts>();
 

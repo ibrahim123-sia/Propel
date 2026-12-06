@@ -134,4 +134,21 @@ export const valuation: Translation["valuation"] = {
     emailSent: "أرسلنا نسخة إلى {email}.",
     another: "قيّم عقارًا آخر",
   },
+  messages: {
+    bed: "{type} بـ {beds} غرف نوم",
+    studio: "{type} استوديو",
+    estimate:
+      "تقديرنا الأول هو {range}، بناءً على {count} عقارات مشابهة في {area}. وهو مأخوذ من عقارات أدرجناها وليس تقييمًا رسميًا.",
+    noEstimate:
+      "ليس لدينا ما يكفي من العقارات المشابهة في {area} لإعطاء رقم منصف بعد، لذا نود إلقاء نظرة سريعة على عقارك.",
+    rangeWithPeriod: "{range} لكل {period}",
+    purposes: { sell: "البيع", rent: "التأجير" },
+    estimateLine: "التقدير: {range} ({count} عقارات مقارنة)",
+    noEstimateLine: "لا يوجد تقدير: أقل من 3 عقارات مقارنة، رتّب زيارة",
+    askingLine: "السعر المطلوب: {price}",
+    availableLine: "متاح من: {date}",
+    conditionLine: "الحالة: {condition}",
+    upgradesLine: "التحسينات: {upgrades}",
+    photosLine: "الصور: {count}",
+  },
 };
