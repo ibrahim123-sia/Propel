@@ -7,7 +7,7 @@
 [![CI](https://github.com/ibrahim123-sia/Propel/actions/workflows/ci.yml/badge.svg)](https://github.com/ibrahim123-sia/Propel/actions/workflows/ci.yml)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
-![Cloudflare Workers](https://img.shields.io/badge/runs%20on-Cloudflare%20Workers-f38020?logo=cloudflare&logoColor=white)
+![Vercel or Cloudflare](https://img.shields.io/badge/runs%20on-Vercel%20%7C%20Cloudflare-black?logo=vercel)
 ![License: proprietary](https://img.shields.io/badge/license-proprietary-lightgrey)
 
 **[Live demo → propel-realestate-demo.vercel.app](https://propel-realestate-demo.vercel.app)**
@@ -44,18 +44,19 @@ an AI assistant for visitors and another for the team.
 
 ## Features
 
-| Area                    | What it does                                                                                                                                                                                        | Status      |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| Public website          | Search for sale, rent and off-plan with filters in the URL, a map with price pins and draw-your-area, property, project, developer and agent pages, currency switcher, structured data, helpful 404 | Available   |
-| Listings and projects   | Listing editor with autosave and publish rules, media library on R2, payment plans, nearby places with travel times, CSV import and export, projects with unit types                                | Available   |
-| Website builder and SEO | Page builder with every section type, blog, area guides, testimonials and FAQs, menus and footer, sitemap, robots, redirects with real 301s, 404 monitor and SEO report                             | Available   |
-| Leads and CRM           | A lead from every source with first and last touch attribution, dedupe, assignment, scoring with reasons, response timer, leads board, inbox (WhatsApp, email, portals, social forms, website chat) | Available   |
-| Viewings                | Online booking at real free times, reminders, calendar invites, a private link to move or cancel, admin calendar, Google Calendar sync                                                              | Available   |
-| Marketing               | Campaign links with QR codes, campaign report, newsletter with double opt-in, editable message templates                                                                                            | Available   |
-| Customer area           | Saved homes and shareable lists, saved searches with instant, daily and weekly alerts, price-drop and status alerts, compare, tours, data download and account deletion                             | Available   |
-| Buyer tools             | Mortgage and rental-return calculators, compare page, branded PDF brochure, valuation, list your property, price trends, commute search, share cards                                                | In progress |
-| AI                      | Customer assistant on the website and WhatsApp, admin assistant with preview and confirm, AI writing helpers, MCP server                                                                            | In progress |
-| Reports and launch      | Dashboard KPIs, reports with CSV and PDF export, accessibility and performance passes                                                                                                               | Planned     |
+| Area                    | What it does                                                                                                                                                                                                                     | Status    |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| Public website          | Search for sale, rent and off-plan with filters in the URL, a map with price pins and draw-your-area, commute search, property, project, developer and agent pages, currency switcher, structured data, share cards, helpful 404 | Available |
+| Languages               | English plus Arabic, German, Russian and Hindi, each at its own address (/ar/...), right to left for Arabic, hreflang in the sitemaps; content translated in the admin with AI drafts, translated customer emails                | Available |
+| Listings and projects   | Listing editor with autosave and publish rules, media library, payment plans, nearby places with travel times, CSV import and export, listing feeds (Property Finder, Bayut, any XML/JSON/CSV), projects with unit types         | Available |
+| Website builder and SEO | Page builder with every section type, blog, area guides, testimonials and FAQs, menus and footer, sitemap, robots, redirects with real 301s, 404 monitor and SEO report                                                          | Available |
+| Leads and CRM           | A lead from every source with first and last touch attribution, dedupe, assignment, scoring with reasons, response timer, follow-up sequences, leads board, inbox (WhatsApp, email, portals, social forms, website chat)         | Available |
+| Viewings                | Online booking at real free times, reminders, calendar invites, a private link to move or cancel, admin calendar, Google Calendar sync                                                                                           | Available |
+| Marketing               | Campaign links with QR codes, campaign report, newsletter with double opt-in, editable message templates                                                                                                                         | Available |
+| Customer area           | Saved homes and shareable lists, saved searches with instant, daily and weekly alerts, price-drop and status alerts, compare, tours, data download and account deletion; installs as an app with push notifications              | Available |
+| Buyer tools             | Mortgage and rental-return calculators, compare page, branded PDF brochures and payment schedules, price trends                                                                                                                  | Available |
+| AI                      | Customer assistant on the website and WhatsApp in the visitor's language, admin assistant with preview and confirm, AI writing and translation helpers, AI impact card, MCP server                                               | Available |
+| Team and reports        | Roles (owner, manager, agent, marketing), dashboard KPIs and setup checklist, reports with CSV and PDF export, weekly report email                                                                                               | Available |
 
 Everything the agency sees is configurable from Settings: branding, market (currency, units,
 time zone), contact details, integrations, lead rules and AI behaviour. Nothing about a market or
@@ -78,16 +79,17 @@ All taken from the demo agency (Haven & Dune) on the production build. Refresh t
 
 ## Tech stack
 
-| Layer     | Choice                                                                                                 |
-| --------- | ------------------------------------------------------------------------------------------------------ |
-| Framework | Next.js 16 (App Router, Cache Components, Server Actions), React 19, TypeScript in strict mode         |
-| UI        | Tailwind CSS v4, shadcn/ui, design tokens generated from the Branding settings                         |
-| Data      | PostgreSQL with PostGIS, pgvector, pg_trgm and unaccent; Drizzle ORM and migrations                    |
-| Auth      | Better Auth: email and password, email verification, TOTP two-step verification for admins             |
-| Hosting   | Cloudflare Workers via OpenNext, with R2, Queues, Hyperdrive, Cron Triggers, Images, Browser Rendering |
-| Maps      | MapLibre GL with terra-draw; Google Maps Platform (Geocoding, Places, Routes) from the server only     |
-| Email     | SMTP (Gmail with an app password works) with React Email templates                                     |
-| Quality   | Vitest (unit and integration), Playwright (end to end), ESLint, Prettier, GitHub Actions               |
+| Layer     | Choice                                                                                                   |
+| --------- | -------------------------------------------------------------------------------------------------------- |
+| Framework | Next.js 16 (App Router, Cache Components, Server Actions), React 19, TypeScript in strict mode           |
+| UI        | Tailwind CSS v4, shadcn/ui, design tokens generated from the Branding settings                           |
+| Data      | PostgreSQL with PostGIS, pgvector, pg_trgm and unaccent; Drizzle ORM and migrations                      |
+| Auth      | Better Auth: email and password, email verification, TOTP two-step verification for admins               |
+| Hosting   | Vercel (Node), or Cloudflare Workers via OpenNext with Queues, Hyperdrive and Cron Triggers; files on R2 |
+| Maps      | MapLibre GL with terra-draw; Google Maps Platform (Geocoding, Places, Routes) from the server only       |
+| Email     | SMTP (Gmail with an app password works) with React Email templates                                       |
+| PDF       | Headless Chromium: @sparticuz/chromium on Vercel, Browser Rendering on Workers, Playwright locally       |
+| Quality   | Vitest (unit and integration), Playwright (end to end), ESLint, Prettier, GitHub Actions                 |
 
 ## Getting started
 
@@ -206,6 +208,7 @@ users, bulk exports and publishing are not available to the AI at all.
 | `pnpm dev`                                               | Next.js development server                                      |
 | `pnpm db:start [--memory]`                               | Local PostgreSQL 18 (PGlite) server                             |
 | `pnpm db:migrate` / `pnpm db:generate`                   | Apply / create migrations (Drizzle Kit)                         |
+| `pnpm db:check-migrations`                               | Flag migrations that would break the running version            |
 | `pnpm db:seed [--reset]`                                 | Load the demo agency                                            |
 | `pnpm db:reset --yes`                                    | Drop everything and re-apply migrations (refuses in production) |
 | `pnpm admin:create --email … [--name …]`                 | Create or promote an admin                                      |
@@ -234,11 +237,19 @@ users, bulk exports and publishing are not available to the AI at all.
 
 Every push and pull request runs lint, types, formatting, a schema-vs-migrations check, unit and
 integration tests, a dependency audit, Playwright against a production build, and the Cloudflare
-Workers bundle ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+Workers bundle ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)). After a merge to `main`,
+[`migrate.yml`](.github/workflows/migrate.yml) applies new migrations to production; every
+migration must work with both the old and the new code (add first, remove in a later release).
 
 ## Deployment
 
-Production builds run on Linux (CI or WSL): OpenNext's bundler creates symlinks, which Windows
+**Vercel** (recommended; the live demo runs there): import the repository, set the environment
+variables and deploy. Step by step, with the domain, email, WhatsApp, Google and AI setup, in
+[`docs/INSTALL.md`](docs/INSTALL.md); backups, updates and logs in
+[`docs/OPERATIONS.md`](docs/OPERATIONS.md). Pull requests get a Vercel preview on its own Neon
+branch, never the production database.
+
+**Cloudflare Workers**: production builds run on Linux (CI or WSL): OpenNext's bundler creates symlinks, which Windows
 only allows in Developer Mode.
 
 1. Create a Neon project (PostgreSQL 16 or newer). The first migration enables the PostGIS,
@@ -272,17 +283,18 @@ only allows in Developer Mode.
 
 ## Architecture
 
-- **One Next.js app** serves the public site (`app/(site)`), the customer area
-  (`app/(account)`), the admin portal (`app/admin`) and the API (`app/api`).
+- **One Next.js app** serves the public site (`app/[lang]/(site)`), the customer area
+  (`app/[lang]/(account)`), the admin portal (`app/admin`) and the API (`app/api`).
 - **Feature modules** in `features/` hold each domain's schema validation, queries, server
   actions and jobs; pages and components stay thin.
 - **Caching** uses Cache Components: public data is cached with tags and revalidated precisely
   when an admin changes it. On Cloudflare, entries live in R2 behind the regional cache, and tags
   in sharded Durable Objects ([`open-next.config.ts`](open-next.config.ts)).
-- **Background work**: [`worker/index.ts`](worker/index.ts) wraps the OpenNext handler and adds
+- **Background work**: on Vercel, jobs run right after the request (`JOBS_DRIVER=inline`) and a
+  daily cron catches up. On Workers, [`worker/index.ts`](src/worker/index.ts) wraps the OpenNext handler and adds
   the Queue consumer and an every-minute Cron trigger. Both call internal routes protected by
   `INTERNAL_JOB_SECRET`, so jobs run inside the Next.js bundle with retries and a dead-letter
-  queue ([`jobs/`](jobs)).
+  queue ([`jobs/`](src/jobs)).
 - **Security**: every admin page, action and route checks permissions on the server, inputs are
   validated with Zod, admin changes are written to an append-only audit log, and integration
   secrets are encrypted at rest.
@@ -322,9 +334,13 @@ Wrangler) stay at the root, as the tools expect.
 
 ## Documentation
 
+- [`docs/INSTALL.md`](docs/INSTALL.md): installing Propel for an agency.
+- [`docs/ADMIN_GUIDE.md`](docs/ADMIN_GUIDE.md): day-to-day use of the admin.
+- [`docs/OPERATIONS.md`](docs/OPERATIONS.md): backups, updates, logs and failing integrations.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/CUSTOMIZING.md`](docs/CUSTOMIZING.md):
+  how it is built and how to change it.
+- [`docs/HANDOVER_CHECKLIST.md`](docs/HANDOVER_CHECKLIST.md): handing an install to an agency.
 - [`CHANGELOG.md`](CHANGELOG.md): notable changes.
-- The product specification and the build log (phase checklists and the decisions taken) are
-  kept by the maintainers in a local `docs/` folder, which is not part of the repository.
 
 ## Contributing, security and license
 

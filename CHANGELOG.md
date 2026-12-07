@@ -6,6 +6,7 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
 
 ### Changed
 
+- The setup checklist is the first thing on the dashboard of a fresh install.
 - The once-a-day Vercel trigger runs at 06:00 UTC instead of 17:00, outside follow-up quiet hours.
 - The product is renamed to **Propel** (it was first "Lintel", then "Keyline"). Names in the
   app, emails, PDFs, docs, the package, Cloudflare resources (`propel`, `propel-cache`,
@@ -17,6 +18,20 @@ All notable changes to Propel. Format: [Keep a Changelog](https://keepachangelog
 
 ### Added
 
+- German, Russian and Hindi for the public site (with Arabic, the four languages the demo
+  offers); only languages whose site texts are complete can be turned on. Website ->
+  Translations also covers projects and a "Names" glossary (areas, property types, facilities,
+  badges, photo captions, agent titles and other short texts), drafted with AI by
+  `pnpm translate:content <code>`. Cards, units, dates, payment plans, search headings and
+  links inside articles follow the page's language; the chat widget starts in it.
+- Customer emails in Arabic, German, Russian and Hindi, in the customer's language
+  (migration 0026: users.language).
+- PDF brochures, payment schedules and reports on Vercel (@sparticuz/chromium in Vercel builds
+  only; they answered 503 before).
+- `Migrate production` GitHub Action: new migrations reach production right after a merge to
+  `main`; `pnpm db:check-migrations` (also in CI) flags migrations that would break the running
+  version.
+- Vercel previews use their own Neon branch and secrets, never the production database.
 - Multilingual website (Phase 3.4): addresses per language (/ar/..., English unprefixed),
   Settings -> General -> Website languages, every site text in Arabic, a language switcher,
   hreflang in the sitemaps, right-to-left layout with an Arabic font for Arabic and Urdu.
