@@ -1,6 +1,7 @@
 import { Anchor } from "@/components/i18n/anchor";
 import { ChevronRightIcon } from "lucide-react";
 import { cn } from "cn";
+import { texts } from "@/lib/i18n/server";
 import { JsonLd } from "./json-ld";
 
 export type Crumb = { label: string; href?: string };
@@ -9,7 +10,7 @@ export type Crumb = { label: string; href?: string };
  * Breadcrumb (02 §4) with BreadcrumbList structured data (08 §SEO). The last crumb is the
  * current page.
  */
-export function Breadcrumb({
+export async function Breadcrumb({
   items,
   className,
   baseUrl,
@@ -32,7 +33,10 @@ export function Breadcrumb({
       }
     : null;
   return (
-    <nav aria-label="Breadcrumb" className={cn("text-[13px] text-text-muted", className)}>
+    <nav
+      aria-label={(await texts()).search.card.breadcrumbLabel}
+      className={cn("text-[13px] text-text-muted", className)}
+    >
       <ol className="flex flex-wrap items-center gap-1">
         {items.map((c, i) => {
           const last = i === items.length - 1;

@@ -13,7 +13,7 @@ import { format } from "@/lib/i18n";
 
 import { formatArea, perAreaFromSqm, areaUnitLabel, type AreaUnit } from "@/lib/units";
 import { ReadMore } from "./read-more";
-import { texts } from "@/lib/i18n/server";
+import { texts, currentLocale } from "@/lib/i18n/server";
 
 export type PageContext = {
   visitorCurrency: string;
@@ -112,6 +112,7 @@ export async function FactsBar({ listing: l, ctx }: { listing: PublicListing; ct
       <div>
         <p className="text-meta text-text-muted">{priceLabel}</p>
         <PriceTag
+          locale={await currentLocale()}
           price={l.price}
           currency={l.currency}
           visitorCurrency={ctx.visitorCurrency}

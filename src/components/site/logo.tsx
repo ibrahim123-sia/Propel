@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "@/components/i18n/link";
 import { cn } from "cn";
+import { format } from "@/lib/i18n";
+import { texts } from "@/lib/i18n/server";
 import type { PublicMedia } from "@/features/media/queries";
 
 /** Agency logo from Settings -> General, or the agency name in the display font. */
-export function Logo({
+export async function Logo({
   agencyName,
   logo,
   className,
@@ -19,7 +21,7 @@ export function Logo({
     <Link
       href="/"
       className={cn("inline-flex items-center gap-2 rounded-md", className)}
-      aria-label={`${agencyName}, home`}
+      aria-label={format((await texts()).search.card.logoHome, { name: agencyName })}
     >
       {logo ? (
         <Image

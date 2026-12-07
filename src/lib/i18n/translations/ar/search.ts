@@ -181,6 +181,13 @@ export const search: Translation["search"] = {
     verifiedDays: "تم التحقق قبل {count} يومًا",
     verifiedMonths: "تم التحقق قبل {count} أشهر",
     verifiedOn: "تم التحقق {date}",
+    priceFrom: "ابتداءً من",
+    perYear: "/ سنويًا",
+    perMonth: "/ شهريًا",
+    priceOnRequest: "السعر عند الطلب",
+    approximate: "تقريبي. السعر المعلن {listed}.",
+    breadcrumbLabel: "مسار التنقل",
+    logoHome: "{name}، الصفحة الرئيسية",
   },
   units: {
     sqft: "قدم²",

@@ -108,6 +108,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 /** /projects/[slug] (06 §6). Only published projects; others are a 404. */
 export default async function ProjectPage(props: PageProps<"/[lang]/projects/[slug]">) {
   const { pages, search } = await texts();
+  const locale = await currentLocale();
   const { slug } = await props.params;
   const p = await getPublicProject(slug);
   if (!p) {
@@ -209,6 +210,7 @@ export default async function ProjectPage(props: PageProps<"/[lang]/projects/[sl
               )}
               <Fact label={t.factStartingPrice}>
                 <PriceTag
+                  locale={locale}
                   price={p.startingPrice}
                   currency={p.currency || market.baseCurrency.code}
                   visitorCurrency={code}
@@ -327,6 +329,7 @@ export default async function ProjectPage(props: PageProps<"/[lang]/projects/[sl
                         <td className="px-4 py-3 whitespace-nowrap">
                           {u.priceFrom != null ? (
                             <PriceTag
+                              locale={locale}
                               price={u.priceFrom}
                               currency={p.currency || market.baseCurrency.code}
                               visitorCurrency={code}

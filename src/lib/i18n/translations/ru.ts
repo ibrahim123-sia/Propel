@@ -282,6 +282,13 @@ export const ru: Translation = {
       verifiedDays: "Проверено {count} дн. назад",
       verifiedMonths: "Проверено {count} мес. назад",
       verifiedOn: "Проверено {date}",
+      priceFrom: "от",
+      perYear: "/ год",
+      perMonth: "/ мес.",
+      priceOnRequest: "Цена по запросу",
+      approximate: "Примерно. Цена в объявлении: {listed}.",
+      breadcrumbLabel: "Навигационная цепочка",
+      logoHome: "{name}, главная",
     },
     units: {
       sqft: "кв. фт",

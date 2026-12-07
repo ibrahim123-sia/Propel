@@ -26,7 +26,7 @@ import { format } from "@/lib/i18n";
 
 import { areaUnitLabel, perAreaFromSqm } from "@/lib/units";
 import { shareImage } from "@/features/og/cards";
-import { texts } from "@/lib/i18n/server";
+import { texts, currentLocale } from "@/lib/i18n/server";
 
 /** Per request: the slug (and the visitor's currency for prices) decide what renders. */
 export const instant = false;
@@ -141,6 +141,7 @@ export default async function AreaGuidePage(props: PageProps<"/[lang]/areas/[slu
                 </dt>
                 <dd className="mt-1">
                   <PriceTag
+                    locale={await currentLocale()}
                     price={Math.round(perAreaFromSqm(g.average.perSqm, market.areaUnit))}
                     currency={g.average.currency}
                     visitorCurrency={ctx.visitorCurrency}

@@ -134,6 +134,7 @@ export function ListingCard({
 
       <div className="flex flex-col gap-2 p-4 sm:p-5">
         <PriceTag
+          locale={ctx.locale ?? "en"}
           price={l.price}
           currency={l.currency}
           visitorCurrency={ctx.visitorCurrency}

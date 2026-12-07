@@ -199,6 +199,13 @@ export const search = {
     verifiedDays: "Verified {count} days ago",
     verifiedMonths: "Verified {count} months ago",
     verifiedOn: "Verified {date}",
+    priceFrom: "from",
+    perYear: "/ year",
+    perMonth: "/ month",
+    priceOnRequest: "Price on request",
+    approximate: "Approximate. Listed price is {listed}.",
+    breadcrumbLabel: "Breadcrumb",
+    logoHome: "{name}, home",
   },
   units: {
     sqft: "sq ft",

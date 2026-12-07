@@ -291,6 +291,13 @@ export const de: Translation = {
       verifiedDays: "Vor {count} Tagen geprüft",
       verifiedMonths: "Vor {count} Monaten geprüft",
       verifiedOn: "Geprüft am {date}",
+      priceFrom: "ab",
+      perYear: "/ Jahr",
+      perMonth: "/ Monat",
+      priceOnRequest: "Preis auf Anfrage",
+      approximate: "Ungefähr. Angebotspreis: {listed}.",
+      breadcrumbLabel: "Brotkrumen-Navigation",
+      logoHome: "{name}, Startseite",
     },
     units: {
       sqft: "sq ft",

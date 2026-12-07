@@ -288,6 +288,13 @@ export const hi: Translation = {
       verifiedDays: "{count} दिन पहले सत्यापित",
       verifiedMonths: "{count} महीने पहले सत्यापित",
       verifiedOn: "{date} को सत्यापित",
+      priceFrom: "से शुरू",
+      perYear: "/ वर्ष",
+      perMonth: "/ माह",
+      priceOnRequest: "कीमत अनुरोध पर",
+      approximate: "अनुमानित। सूचीबद्ध कीमत {listed} है।",
+      breadcrumbLabel: "ब्रेडक्रंब",
+      logoHome: "{name}, होम",
     },
     units: {
       sqft: "वर्ग फ़ुट",

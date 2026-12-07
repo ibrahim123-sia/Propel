@@ -9,7 +9,7 @@ import { areaUnitLabel, perAreaFromSqm } from "@/lib/units";
 import { verifiedDate, type PageContext } from "./blocks";
 import { ContactActions, type ContactInfo } from "./contact-actions";
 import { InquiryForm } from "./inquiry-form";
-import { texts } from "@/lib/i18n/server";
+import { texts, currentLocale } from "@/lib/i18n/server";
 
 const listFormat = new Intl.ListFormat("en", { style: "long", type: "conjunction" });
 
@@ -46,6 +46,7 @@ export async function ContactCard({
       <div className="flex flex-col gap-4 rounded-[20px] bg-surface p-5 shadow-soft">
         <div>
           <PriceTag
+            locale={await currentLocale()}
             price={l.price}
             currency={l.currency}
             visitorCurrency={ctx.visitorCurrency}

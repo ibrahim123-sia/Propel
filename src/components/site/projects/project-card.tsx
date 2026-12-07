@@ -6,7 +6,7 @@ import { PriceTag } from "@/components/site/price-tag";
 import type { ProjectCardData } from "@/features/projects/public";
 import type { Rates } from "@/lib/currency-display";
 import { format } from "@/lib/i18n";
-import { texts } from "@/lib/i18n/server";
+import { texts, currentLocale } from "@/lib/i18n/server";
 
 /** ProjectCard (02 §4): cover, status, name, developer and area, price from, handover, plan. */
 export async function ProjectCard({
@@ -66,6 +66,7 @@ export async function ProjectCard({
           </p>
         )}
         <PriceTag
+          locale={await currentLocale()}
           price={p.startingPrice}
           currency={p.currency}
           visitorCurrency={visitorCurrency}
