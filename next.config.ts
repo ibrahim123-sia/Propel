@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 import { API_CSP, PREVIEW_FRAME_OPTIONS, baseSecurityHeaders } from "./src/lib/security/headers";
 
+// Vercel sets VERCEL=1 for its builds. Only they carry the serverless Chromium for PDFs
+// (lib/pdf/serverless-browser.ts); every other build gets a stub in its place.
+const onVercel = Boolean(process.env.VERCEL);
+const pdfStub = "./src/lib/pdf/serverless-stub.ts";
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   // Off for the public site: on, every page's HTML also carried a second copy of its RSC data
@@ -45,13 +50,22 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+    resolveAlias: onVercel ? {} : { "@sparticuz/chromium": pdfStub, "puppeteer-core": pdfStub },
   },
+  // On Vercel both stay in node_modules: @sparticuz/chromium finds its packed browser next to
+  // its own files.
+  serverExternalPackages: onVercel ? ["@sparticuz/chromium", "puppeteer-core"] : [],
   // `pg` loads `pg-cloudflare` only under the `workerd` export condition, which Node's file
   // tracing never resolves; include its files so the Workers bundle (OpenNext) can find them.
   outputFileTracingIncludes: {
     "/**": [
       "./node_modules/.pnpm/pg-cloudflare@*/node_modules/pg-cloudflare/dist/**/*",
       "./node_modules/.pnpm/pg-cloudflare@*/node_modules/pg-cloudflare/esm/**/*",
+      // The packed browser is read from disk at run time, so tracing cannot see it. Every
+      // function gets it: with inline jobs a PDF can be made wherever a job is queued.
+      ...(onVercel
+        ? ["./node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/*"]
+        : []),
     ],
   },
   images: {

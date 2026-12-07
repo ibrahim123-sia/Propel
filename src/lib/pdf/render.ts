@@ -2,8 +2,9 @@ import { isWorkersRuntime } from "@/lib/env";
 
 /**
  * HTML to PDF (01 §2 "PDF: Cloudflare Browser Rendering"): brochures and reports.
- * On Workers it drives the `BROWSER` binding (wrangler.jsonc); in development, tests and the
- * CI build it uses the Playwright Chromium that the e2e tests install. Server only.
+ * On Workers it drives the `BROWSER` binding (wrangler.jsonc), on Vercel @sparticuz/chromium;
+ * in development, tests and the CI build it uses the Playwright Chromium that the e2e tests
+ * install. Server only.
  */
 
 export type PdfOptions = {
@@ -48,7 +49,13 @@ async function launch(): Promise<{
     const browser = await puppeteer.launch(binding as Parameters<typeof puppeteer.launch>[0]);
     return { browser: browser as unknown as HeadlessBrowser, waitUntil: "networkidle0" };
   }
-  // Outside Workers: Playwright's Chromium, loaded at run time so no bundle includes it. The
+  // Vercel has no browser of its own: Chromium comes from @sparticuz/chromium.
+  if (process.env.VERCEL) {
+    const { launchServerlessChromium } = await import("./serverless-browser");
+    const browser = await launchServerlessChromium();
+    return { browser: browser as unknown as HeadlessBrowser, waitUntil: "networkidle0" };
+  }
+  // Elsewhere: Playwright's Chromium, loaded at run time so no bundle includes it. The
   // name comes through the environment: a plain string gets inlined by the minifier, and the
   // Workers bundler then tries to pull Playwright into the Worker.
   const specifier = process.env.PDF_CHROMIUM_MODULE || "@playwright/test";
