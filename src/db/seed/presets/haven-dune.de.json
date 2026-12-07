@@ -864,10 +864,40 @@
    }
   },
   {
+   "type": "project",
+   "key": "the-linden-residences",
+   "values": {
+    "descriptionHtml": "<p>Drei schlanke Türme am Creek mit Apartments mit einem bis drei Schlafzimmern.</p><p>Jedes Zuhause verfügt über einen Balkon, bodentiefe Fenster und eine Einbauküche. Den Bewohnern stehen zwei Pools, ein Fitnessstudio und ein landschaftlich gestalteter Sockelbereich zur Verfügung.</p><ul><li><p>Blick auf den Creek und die Skyline</p></li><li><p>Zwei Pools und ein Padel-Platz</p></li><li><p>Nur wenige Gehminuten zur Uferpromenade</p></li></ul>"
+   }
+  },
+  {
+   "type": "project",
+   "key": "palmera-grove-villas",
+   "values": {
+    "descriptionHtml": "<p>Villen mit vier bis fünf Schlafzimmern in ruhigen Straßen direkt am Park.</p><p>Offene Wohnbereiche führen in private Gärten; im Obergeschoss verfügt jedes Schlafzimmer über ein eigenes Badezimmer.</p><ul><li><p>Private Gärten</p></li><li><p>Nur wenige Gehminuten zum Dubai Hills Park</p></li><li><p>30 % nach Schlüsselübergabe zahlen</p></li></ul>"
+   }
+  },
+  {
+   "type": "project",
+   "key": "marina-crest",
+   "values": {
+    "descriptionHtml": "<p>Ein 48 Stockwerke hohes Gebäude an der Marina Promenade mit Ein- und Zweizimmerwohnungen.</p><p>Services im Hotelstil, ein Infinity-Pool auf dem Podium und Blick auf die Marina.</p><ul><li><p>Marina-Blick</p></li><li><p>Concierge-Service im Hotelstil</p></li><li><p>Nur wenige Schritte von der Tram entfernt</p></li></ul>"
+   }
+  },
+  {
+   "type": "project",
+   "key": "bayfront-lofts",
+   "values": {
+    "descriptionHtml": "<p>Studios und Lofts mit einem Schlafzimmer am Dubai Water Canal.</p><p>Wohnbereiche mit doppelter Deckenhöhe, ein Pool auf dem Dach und eine Co-Working-Lounge.</p><ul><li><p>Lofts direkt am Kanal</p></li><li><p>1 % pro Monat</p></li><li><p>Neben der Downtown</p></li></ul>"
+   }
+  },
+  {
    "type": "names",
    "key": "names",
    "values": {
     "names": {
+     "2": "2",
+     "30+": "30+",
      "Gym": "Fitnessstudio",
      "New": "Neu",
      "Sea": "Meer",
@@ -892,6 +922,8 @@
      "Plots": "Grundstücke",
      "Shops": "Geschäfte",
      "Villa": "Villa",
+     "10 min": "10 Min.",
+     "15 min": "15 Min.",
      "Arabic": "Arabisch",
      "Buying": "Kauf",
      "French": "Französisch",
@@ -909,6 +941,7 @@
      "English": "Englisch",
      "Explore": "Entdecken",
      "Offices": "Büros",
+     "Over 50": "Über 50",
      "Q1 2027": "Q1 2027",
      "Q2 2028": "Q2 2028",
      "Q3 2027": "Q3 2027",
@@ -939,6 +972,7 @@
      "1 bed loft": "1 Schlafzimmer Loft",
      "1% a month": "1 % pro Monat",
      "1% monthly": "1 % monatlich",
+     "About half": "Etwa die Hälfte",
      "Apartments": "Wohnungen",
      "On booking": "Bei Buchung",
      "Penthouses": "Penthouse",
@@ -1013,18 +1047,23 @@
      "80/20 post-handover": "80/20 nach Übergabe",
      "Dubai Creek Harbour": "Dubai Creek Harbour",
      "During construction": "Während des Baus",
+     "Kilometres of beach": "Kilometerlanger Strand",
      "Off-plan specialist": "Off-Plan-Spezialist",
      "Steps from the tram": "Schritte vom Tram",
+     "Drive to the airport": "Fahrt zum Flughafen",
+     "Metro and tram stops": "U-Bahn- und Straßenbahnhaltestellen",
      "Sample data for demo": "Beispieldaten für Demo",
      "Villas on the fronds": "Villas in den Palmen",
      "5% of the yearly rent": "5 % des Jahresmietpreises",
      "Floor plan, 1 bedroom": "Grundriss, 1 Schlafzimmer",
      "Hotel-style concierge": "Hotel-Style Concierge",
+     "Metro stations nearby": "U-Bahn-Stationen in der Nähe",
      "Villas and townhouses": "Villen und Reihenhäuser",
      "Floor plan, 2 bedrooms": "Grundriss, 2 Schlafzimmer",
      "Floor plan, 3 bedrooms": "Grundriss, 3 Schlafzimmer",
      "Floor plan, 4 bedrooms": "Grundriss, 4 Schlafzimmer",
      "How we verify listings": "Wie wir Inserate verifizieren",
+     "Parks in the community": "Parks in der Gemeinde",
      "Pay 30% after handover": "30% nach Übergabe zahlen",
      "Towers along the water": "Towers am Wasser",
      "Creek and skyline views": "Blick auf den Bach und die Skyline",
@@ -1032,11 +1071,14 @@
      "4 bed villa, 5 bed villa": "4 Schlafzimmer Villa, 5 Schlafzimmer Villa",
      "Central air conditioning": "Zentralklimaanlage",
      "Jumeirah Beach Residence": "Jumeirah Beach Residence",
+     "Monorail along the trunk": "Monorail-Bahn entlang des Stammes",
      "Townhouses around a park": "Townhouses um einen Park",
      "Walk to Dubai Hills Park": "Spaziergang zum Dubai Hills Park",
      "Mon to Sat, 9:00 to 19:00": "Mo bis Sa, 09:00 bis 19:00",
      "Moving in: the first week": "Einzug: die erste Woche",
+     "Typical walk to the beach": "Typischer Fußweg zum Strand",
      "Apartments with city views": "Wohnungen mit Stadtblick",
+     "Larger homes for the price": "Größere Immobilien für den Preis",
      "Senior property consultant": "Seniorer Immobilienberater",
      "Villa with garden and pool": "Villa mit Garten und Pool",
      "Bedroom with a large window": "Schlafzimmer mit großem Fenster",
@@ -1046,15 +1088,26 @@
      "Two pools and a padel court": "Zwei Pools und ein Padelplatz",
      "How we price a home for sale": "Wie wir eine Immobilie für den Verkauf bewerten",
      "What service charges pay for": "Wofür werden die Hausgeldkosten verwendet",
+     "Beach within walking distance": "Strand in Gehdistanz",
      "How we read prices and demand.": "Wie wir Preise und Nachfrage lesen.",
+     "Close to the business districts": "In der Nähe der Geschäftsviertel",
+     "Private beaches with many homes": "Privatstrände bei vielen Immobilien",
      "Reading an off-plan payment plan": "Lesen eines Off-Plan-Zahlungsplans",
      "Usually replies in a few minutes": "Antworten in der Regel innerhalb weniger Minuten",
      "Walk to the waterfront promenade": "Spaziergang zur Uferpromenade",
+     "Walk to the mall and the boulevard": "Zu Fuß zur Mall und zum Boulevard",
      "Bought an apartment in Dubai Marina": "Wohnung in Dubai Marina gekauft",
      "Monthly over 3 years after handover": "Monatlich über 3 Jahre nach Übergabe",
      "Pool decks are common in the towers": "Pooldecks sind in den Türmen üblich",
+     "Events and fireworks on the doorstep": "Veranstaltungen und Feuerwerke vor der Haustür",
+     "Good road links to the main highways": "Gute Anbindung an die Hauptverkehrsstraßen",
+     "Share of apartments with a city view": "Anteil der Apartments mit Stadtblick",
      "Mortgage basics for first-time buyers": "Grundlagen der Hypothek für Erstkäufer",
+     "Parks and play areas in each district": "Parks und Spielplätze in jedem Viertel",
+     "Cafés and restaurants at street level": "Cafés und Restaurants im Erdgeschoss",
      "Buying before the building is finished.": "Kauf, bevor das Gebäude fertiggestellt ist.",
+     "Waterfront promenade for walks and runs": "Uferpromenade zum Spazierengehen und Laufen",
+     "Hotels and restaurants along the crescent": "Hotels und Restaurants entlang des Halbmonds",
      "In instalments as construction progresses": "In Raten, während der Baufortschritt",
      "Living room with floor-to-ceiling windows": "Wohnzimmer mit bodentiefen Fenstern",
      "Renting your first apartment: a checklist": "Miete Ihres ersten Apartments: Checkliste",
@@ -1062,13 +1115,19 @@
      "Finding, signing for and living in a rented home.": "Suchen, unterschreiben und wohnen in einer gemieteten Wohnung.",
      "Family villas and townhouses in green master communities.": "Familienvillen und Stadthäuser in grünen Master-Communities.",
      "Marina and beachfront residences with hotel-style services.": "Marina- und Strandresidenzen mit Hotel-Style-Dienstleistungen.",
+     "Daniel works with families moving to Dubai Hills Estate and JVC.": "Daniel betreut Familien, die in den Dubai Hills Estate und JVC ziehen.",
+     "Sofia looks after villas on the Palm and penthouses in Downtown.": "Sofia betreut Villen auf The Palm und Penthouses in Downtown.",
+     "Mei runs our rentals, from studios in Business Bay to family homes.": "Mei leitet unsere Vermietung, von Studios in der Business Bay bis hin zu Familienhäusern.",
+     "Sample figure for the demo; check current data before relying on it": "Beispielwert für die Demo; prüfen Sie die aktuellen Daten, bevor Sie sich darauf verlassen",
      "Waterfront towers and canal-side lofts, built to hand over on time.": "Ufernahe Türme und Loftwohnungen am Kanal, gebaut, um rechtzeitig übergeben zu werden.",
      "Straight answers about what was and was not included. Viewings were on time.": "Einfache Antworten darüber, was enthalten war und was nicht. Besichtigungen erfolgten pünktlich.",
+     "Omar helps buyers compare payment plans and handover dates across new launches.": "Omar hilft Käufern, Zahlungspläne und Übergabetermine von Neuprojektierungen zu vergleichen.",
      "Homes, off-plan projects and rentals across Dubai, checked in person by our team.": "Wohnungen, Off-Plan-Projekte und Mietobjekte in ganz Dubai, persönlich von unserem Team geprüft.",
      "Quick replies, and the contract was explained line by line before we paid anything.": "Schnelle Antworten, und der Vertrag wurde Zeile für Zeile erklärt, bevor wir etwas bezahlt haben.",
      "Omar walked us through the payment plan and the handover clause. No surprises so far.": "Omar erklärte uns den Zahlungsplan und die Übergabeklausel. Bisher keine Überraschungen.",
      "They found tenants and handled the move-in inventory with photos. I hardly had to be involved.": "Sie haben Mieter gefunden und die Einzugserfassung mit Fotos erledigt. Ich musste kaum involviert sein.",
      "Layla showed us the service charge history before we offered, which helped us pick the right building.": "Layla zeigte uns die Servicegebührenhistorie, bevor wir ein Angebot abgaben, was uns half, das richtige Gebäude auszuwählen.",
+     "Layla has sold and let homes in Dubai Marina and JBR for nine years and knows every tower by its views.": "Layla verkauft und vermietet seit neun Jahren Immobilien in Dubai Marina und JBR und kennt jeden Turm anhand seiner Aussicht.",
      "The price advice came with the comparable sales, so we understood it. We agreed an offer within a month.": "Die Preisberatung kam mit den Vergleichsverkäufen, sodass wir sie verstanden. Wir haben innerhalb eines Monats ein Angebot vereinbart."
     }
    }

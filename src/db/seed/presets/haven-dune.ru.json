@@ -864,10 +864,40 @@
    }
   },
   {
+   "type": "project",
+   "key": "the-linden-residences",
+   "values": {
+    "descriptionHtml": "<p>Три элегантные башни на берегу залива с апартаментами с одной, двумя и тремя спальнями.</p><p>В каждой резиденции есть балкон, панорамное остекление от пола до потолка и оборудованная кухня. К услугам жителей два бассейна, тренажерный зал и благоустроенный подиум.</p><ul><li><p>Виды на залив и горизонт города</p></li><li><p>Два бассейна и корт для падел-тенниса</p></li><li><p>В пешей доступности от набережной</p></li></ul>"
+   }
+  },
+  {
+   "type": "project",
+   "key": "palmera-grove-villas",
+   "values": {
+    "descriptionHtml": "<p>Виллы с четырьмя и пятью спальнями на тихих улицах рядом с парком.</p><p>Просторные гостиные выходят в частные сады, а на верхнем этаже каждая спальня имеет собственную ванные комнаты.</p><ul><li><p>Частные сады</p></li><li><p>В шаговой доступности от Dubai Hills Park</p></li><li><p>Оплата 30% после сдачи объекта</p></li></ul>"
+   }
+  },
+  {
+   "type": "project",
+   "key": "marina-crest",
+   "values": {
+    "descriptionHtml": "<p>48-этажная башня на променаде Марина-Улк с апартаментами с одной и двумя спальнями.</p><p>Сервис гостиничного уровня, панорамный бассейн на подиуме и виды на пристань для яхт.</p><ul><li><p>Виды на марину</p></li><li><p>Консьерж-сервис гостиничного уровня</p></li><li><p>В шаговой доступности от трамвая</p></li></ul>"
+   }
+  },
+  {
+   "type": "project",
+   "key": "bayfront-lofts",
+   "values": {
+    "descriptionHtml": "<p>Студии и лофты с одной спальней на берегу Дубайского водного канала (Dubai Water Canal).</p><p>Гостиные зоны с двойным светом, бассейн на крыше и пространство для коворкинга.</p><ul><li><p>Лофты у канала</p></li><li><p>1% в месяц</p></li><li><p>Рядом с центром города (Downtown)</p></li></ul>"
+   }
+  },
+  {
    "type": "names",
    "key": "names",
    "values": {
     "names": {
+     "2": "2",
+     "30+": "30+",
      "Gym": "Тренажерный зал",
      "New": "Новый",
      "Sea": "Море",
@@ -892,6 +922,8 @@
      "Plots": "Участки",
      "Shops": "Магазины",
      "Villa": "Вилла",
+     "10 min": "10 мин",
+     "15 min": "15 мин",
      "Arabic": "Арабский",
      "Buying": "Покупка",
      "French": "Французский",
@@ -909,6 +941,7 @@
      "English": "Английский",
      "Explore": "Исследовать",
      "Offices": "Офисы",
+     "Over 50": "Более 50",
      "Q1 2027": "1 квартал 2027",
      "Q2 2028": "2 квартал 2028",
      "Q3 2027": "3 квартал 2027",
@@ -939,6 +972,7 @@
      "1 bed loft": "1 спальня-лофт",
      "1% a month": "1% в месяц",
      "1% monthly": "1% в месяц",
+     "About half": "Около половины",
      "Apartments": "Квартиры",
      "On booking": "При бронировании",
      "Penthouses": "Пентхаусы",
@@ -1013,18 +1047,23 @@
      "80/20 post-handover": "80/20 после сдачи",
      "Dubai Creek Harbour": "Дубай Крик Харбор",
      "During construction": "Во время строительства",
+     "Kilometres of beach": "Километры пляжа",
      "Off-plan specialist": "Специалист по проектам «пока в строителе»",
      "Steps from the tram": "Шаги от трамвая",
+     "Drive to the airport": "Поездка до аэропорта",
+     "Metro and tram stops": "Остановки метро и трамвая",
      "Sample data for demo": "Пример данных для демонстрации",
      "Villas on the fronds": "Виллы на фрондс",
      "5% of the yearly rent": "5% от годовой аренды",
      "Floor plan, 1 bedroom": "Планировка, 1 спальня",
      "Hotel-style concierge": "Консьерж в стиле отеля",
+     "Metro stations nearby": "Станции метро поблизости",
      "Villas and townhouses": "Виллы и таунхаусы",
      "Floor plan, 2 bedrooms": "Планировка, 2 спальни",
      "Floor plan, 3 bedrooms": "Планировка, 3 спальни",
      "Floor plan, 4 bedrooms": "Планировка, 4 спальни",
      "How we verify listings": "Как мы проверяем объявления",
+     "Parks in the community": "Парки в комьюнити",
      "Pay 30% after handover": "Оплата 30% после сдачи",
      "Towers along the water": "Башни вдоль воды",
      "Creek and skyline views": "Вид на реку и городской горизонт",
@@ -1032,11 +1071,14 @@
      "4 bed villa, 5 bed villa": "4 спальней вилла, 5 спальней вилла",
      "Central air conditioning": "Центральная кондиционирование",
      "Jumeirah Beach Residence": "Джумейра Бич Резиденс",
+     "Monorail along the trunk": "Монорельс вдоль ствола пальмы",
      "Townhouses around a park": "Таунхаусы вокруг парка",
      "Walk to Dubai Hills Park": "Пешеходный маршрут до парка Dubai Hills",
      "Mon to Sat, 9:00 to 19:00": "Пн–Сб, 9:00–19:00",
      "Moving in: the first week": "Переезд: первая неделя",
+     "Typical walk to the beach": "Обычное время пеком до пляжа",
      "Apartments with city views": "Квартиры с видом на город",
+     "Larger homes for the price": "Больше площадь жилья за эту цену",
      "Senior property consultant": "Старший консультант по недвижимости",
      "Villa with garden and pool": "Вилла с садом и бассейном",
      "Bedroom with a large window": "Спальня с большим окном",
@@ -1046,15 +1088,26 @@
      "Two pools and a padel court": "Два бассейна и пэдельный корт",
      "How we price a home for sale": "Как мы оцениваем жильё на продажу",
      "What service charges pay for": "На что идут платежи за обслуживание",
+     "Beach within walking distance": "Пляж в шаговой доступности",
      "How we read prices and demand.": "Как мы анализируем цены и спрос.",
+     "Close to the business districts": "Близко к деловым районам",
+     "Private beaches with many homes": "Частные пляжи у многих домов",
      "Reading an off-plan payment plan": "Чтение плана платежей при покупке на этапе строительства",
      "Usually replies in a few minutes": "Обычно отвечает в течение нескольких минут",
      "Walk to the waterfront promenade": "Пешеходный маршрут до набережной",
+     "Walk to the mall and the boulevard": "Пешая доступность до молла и бульвара",
      "Bought an apartment in Dubai Marina": "Купил квартиру в Дубай Марина",
      "Monthly over 3 years after handover": "Ежемесячно в течение 3 лет после сдачи",
      "Pool decks are common in the towers": "Дековые бассейны распространены в башнях",
+     "Events and fireworks on the doorstep": "Мероприятия и фейерверки прямо у порога",
+     "Good road links to the main highways": "Удобные выезды на основные шоссе",
+     "Share of apartments with a city view": "Доля апартаментов с видом на город",
      "Mortgage basics for first-time buyers": "Основы ипотеки для первоклассных покупателей",
+     "Parks and play areas in each district": "Парки и игровые площадки в каждом районе",
+     "Cafés and restaurants at street level": "Кафе и рестораны на первом этаже",
      "Buying before the building is finished.": "Покупка до завершения строительства",
+     "Waterfront promenade for walks and runs": "Набережная для прогулок и пробежек",
+     "Hotels and restaurants along the crescent": "Отели и рестораны вдоль полумесяца",
      "In instalments as construction progresses": "В рассрочку по мере строительства",
      "Living room with floor-to-ceiling windows": "Гостиная с окнами от пола до потолка",
      "Renting your first apartment: a checklist": "Сдача в аренду первой квартиры: чек-лист",
@@ -1062,13 +1115,19 @@
      "Finding, signing for and living in a rented home.": "Поиск, подписание и проживание в арендованном жилье",
      "Family villas and townhouses in green master communities.": "Семейные виллы и таунхаусы в зелёных плановых сообществах",
      "Marina and beachfront residences with hotel-style services.": "Марины и прибрежные резиденции с сервисом в стиле отеля.",
+     "Daniel works with families moving to Dubai Hills Estate and JVC.": "Даниэль работает с семьями, переезжающими в Dubai Hills Estate и JVC.",
+     "Sofia looks after villas on the Palm and penthouses in Downtown.": "София занимается виллами на Пальме и пентхаусами в Downtown.",
+     "Mei runs our rentals, from studios in Business Bay to family homes.": "Мэй управляет нашим арендным фондом — от студий в Business Bay до семейных домов.",
+     "Sample figure for the demo; check current data before relying on it": "Примерные данные для демонстрации; проверяйте актуальную информацию перед принятием решений",
      "Waterfront towers and canal-side lofts, built to hand over on time.": "Тауэры на набережной и лофты у канала, сдаваемые вовремя.",
      "Straight answers about what was and was not included. Viewings were on time.": "Прямые ответы о том, что включено, а что нет. Съёмки были в срок.",
+     "Omar helps buyers compare payment plans and handover dates across new launches.": "Омар помогает покупателям сравнивать планы рассрочки и сроки сдачи в новых проектах.",
      "Homes, off-plan projects and rentals across Dubai, checked in person by our team.": "Квартиры, проекты «пока в строителе» и аренда по всему Дубаю, проверенные лично нашей командой.",
      "Quick replies, and the contract was explained line by line before we paid anything.": "Быстрые ответы, и контракт был разъяснен строка за строкой до того, как мы что‑то заплатили.",
      "Omar walked us through the payment plan and the handover clause. No surprises so far.": "Омар разъяснил план платежей и пункт о сдаче. Пока нет сюрпризов.",
      "They found tenants and handled the move-in inventory with photos. I hardly had to be involved.": "Они нашли арендаторов и справились с инвентаризацией при въезде с фотографиями. Мне почти не пришлось участвовать.",
      "Layla showed us the service charge history before we offered, which helped us pick the right building.": "Лайла показала нам историю расходов на обслуживание до того, как мы сделаем предложение, что помогло выбрать правильный объект.",
+     "Layla has sold and let homes in Dubai Marina and JBR for nine years and knows every tower by its views.": "Лейла продает и сдаем в аренду недвижимость в Dubai Marina и JBR уже девять лет и знает каждую башню по ее видовым характеристикам.",
      "The price advice came with the comparable sales, so we understood it. We agreed an offer within a month.": "Совет по цене сопровождался сопоставимыми продажами, поэтому мы поняли. Мы согласовали предложение в течение месяца."
     }
    }

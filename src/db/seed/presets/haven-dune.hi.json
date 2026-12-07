@@ -864,10 +864,40 @@
    }
   },
   {
+   "type": "project",
+   "key": "the-linden-residences",
+   "values": {
+    "descriptionHtml": "<p>क्रीक पर तीन पतले टावर, जिनमें एक से तीन बेडरूम वाले घर उपलब्ध हैं।</p><p>हर घर में एक बालकनी, फर्श से छत तक की कांच की खिड़कियां और एक सुसज्जित रसोईघर है। यहाँ रहने वालों को दो स्विमिंग पूल, एक जिम और एक सुंदर लैंडस्केप पोडियम मिलता है।</p><ul><li><p>क्रीक और शहर के नज़ारे</p></li><li><p>दो पूल और एक पैडल कोर्ट</p></li><li><p>वाटरफ्रंट प्रومनेड (समुद्र तट के रास्ते) तक पैदल पहुंच</p></li></ul>"
+   }
+  },
+  {
+   "type": "project",
+   "key": "palmera-grove-villas",
+   "values": {
+    "descriptionHtml": "<p>पार्क के पास शांत सड़कों पर चार और पांच बेडरूम वाले विला।</p><p>खुले लिविंग स्पेस प्राइवेट गार्डन की ओर ले जाते हैं; ऊपर की मंजिल पर, हर बेडरूम का अपना बाथरूम है।</p><ul><li><p>प्राइवेट गार्डन</p></li><li><p>दुबई हिल्स पार्क तक पैदल दूरी</p></li><li><p>कब्जे के बाद 30% भुगतान करें</p></li></ul>"
+   }
+  },
+  {
+   "type": "project",
+   "key": "marina-crest",
+   "values": {
+    "descriptionHtml": "<p>मरीना वॉक पर एक 48-मंजिला टॉवर जिसमें एक और दो बेडरूम वाले घर हैं।</p><p>होटल जैसी सेवाएं, पोडियम पर एक इन्फिनिटी पूल और मरीना के नज़ारे।</p><ul><li><p>मरीना के नज़ारे</p></li><li><p>होटल जैसी दरबान (कंसीर्ज) सेवाएं</p></li><li><p>ट्राम से कुछ ही कदम की दूरी पर</p></li></ul>"
+   }
+  },
+  {
+   "type": "project",
+   "key": "bayfront-lofts",
+   "values": {
+    "descriptionHtml": "<p>दुबई वॉटर कैनाल पर स्टूडियो और वन-बेडरूम लॉफ्ट।</p><p>डबल-हाइट लिविंग स्पेस, एक रूफटॉप पूल और एक को-वर्किंग लाउंज।</p><ul><li><p>नहर के किनारे स्थित लॉफ्ट</p></li><li><p>प्रति माह 1%</p></li><li><p>डाउनटाउन के पास</p></li></ul>"
+   }
+  },
+  {
    "type": "names",
    "key": "names",
    "values": {
     "names": {
+     "2": "2",
+     "30+": "30+",
      "Gym": "जिम",
      "New": "नया",
      "Sea": "समुद्र",
@@ -892,6 +922,8 @@
      "Plots": "प्लॉट्स",
      "Shops": "दुकानें",
      "Villa": "विला",
+     "10 min": "10 मिनट",
+     "15 min": "15 मिनट",
      "Arabic": "अरबी",
      "Buying": "खरीदना",
      "French": "फ्रेंच",
@@ -909,6 +941,7 @@
      "English": "अंग्रेज़ी",
      "Explore": "अन्वेषण",
      "Offices": "ऑफिसेज",
+     "Over 50": "50 से अधिक",
      "Q1 2027": "Q1 2027",
      "Q2 2028": "Q2 2028",
      "Q3 2027": "Q3 2027",
@@ -939,6 +972,7 @@
      "1 bed loft": "1 बेड लॉफ्ट",
      "1% a month": "1% प्रति माह",
      "1% monthly": "1% मासिक",
+     "About half": "लगभग आधा",
      "Apartments": "अपार्टमेंट्स",
      "On booking": "बुकिंग पर",
      "Penthouses": "पेंटहाउस",
@@ -1013,18 +1047,23 @@
      "80/20 post-handover": "80/20 हस्तांतरण के बाद",
      "Dubai Creek Harbour": "दुबई क्रीक हार्बर",
      "During construction": "निर्माण के दौरान",
+     "Kilometres of beach": "किलोमीटर लंबा समुद्र तट",
      "Off-plan specialist": "ऑफ-प्लान विशेषज्ञ",
      "Steps from the tram": "ट्राम से कुछ कदम दूर",
+     "Drive to the airport": "एयरपोर्ट तक ड्राइव",
+     "Metro and tram stops": "मेट्रो और ट्राम स्टॉप",
      "Sample data for demo": "डेमो के लिए नमूना डेटा",
      "Villas on the fronds": "फ्रॉन्ड्स पर विलास",
      "5% of the yearly rent": "वर्षिक किराए का 5%",
      "Floor plan, 1 bedroom": "फ्लोर प्लान, 1 बेडरूम",
      "Hotel-style concierge": "होटल-शैली कंसीयर्ज",
+     "Metro stations nearby": "आसपास मेट्रो स्टेशन",
      "Villas and townhouses": "विलास और टाउनहाउस",
      "Floor plan, 2 bedrooms": "फ्लोर प्लान, 2 बेडरूम",
      "Floor plan, 3 bedrooms": "फ्लोर प्लान, 3 बेडरूम",
      "Floor plan, 4 bedrooms": "फ्लोर प्लान, 4 बेडरूम",
      "How we verify listings": "हम सूचियों को कैसे सत्यापित करते हैं",
+     "Parks in the community": "समुदाय में पार्क",
      "Pay 30% after handover": "हस्तांतरण के बाद 30% का भुगतान",
      "Towers along the water": "पानी के किनारे टावर",
      "Creek and skyline views": "क्रीक और स्काईलाइन दृश्य",
@@ -1032,11 +1071,14 @@
      "4 bed villa, 5 bed villa": "4 बेड विला, 5 बेड विला",
      "Central air conditioning": "केंद्रीय एयर कंडीशनिंग",
      "Jumeirah Beach Residence": "जुमैरा बीच रेसिडेंस",
+     "Monorail along the trunk": "ट्रंक के साथ मोनोरेल",
      "Townhouses around a park": "पार्क के चारों ओर टाउनहाउस",
      "Walk to Dubai Hills Park": "दुबई हिल्स पार्क तक पैदल",
      "Mon to Sat, 9:00 to 19:00": "सोम से शनि, 9:00 से 19:00",
      "Moving in: the first week": "आगमन: पहली हफ्ता",
+     "Typical walk to the beach": "समुद्र तट तक सामान्य पैदल यात्रा",
      "Apartments with city views": "शहर के दृश्य वाले अपार्टमेंट्स",
+     "Larger homes for the price": "कीमत के हिसाब से बड़े घर",
      "Senior property consultant": "वरिष्ठ संपत्ति सलाहकार",
      "Villa with garden and pool": "बगीचे और पूल के साथ विला",
      "Bedroom with a large window": "बड़े खिड़की वाला शयनकक्ष",
@@ -1046,15 +1088,26 @@
      "Two pools and a padel court": "दो पूल और एक पेडेल कोर्ट",
      "How we price a home for sale": "हम घर की बिक्री के लिए मूल्य निर्धारण कैसे करते हैं",
      "What service charges pay for": "सेवा शुल्क किसके लिए हैं",
+     "Beach within walking distance": "पैदल दूरी पर समुद्र तट",
      "How we read prices and demand.": "हम कीमतें और मांग कैसे पढ़ते हैं।",
+     "Close to the business districts": "व्यापारीक क्षेत्रों के करीब",
+     "Private beaches with many homes": "कई घरों के साथ निजी समुद्र तट",
      "Reading an off-plan payment plan": "ऑफ़-पर योजना भुगतान योजना पढ़ना",
      "Usually replies in a few minutes": "आमतौर पर कुछ मिनटों में उत्तर देते हैं",
      "Walk to the waterfront promenade": "वॉटरफ्रंट प्रोमेनेड तक पैदल",
+     "Walk to the mall and the boulevard": "मॉल और बुलेवार्ड तक पैदल जाएं",
      "Bought an apartment in Dubai Marina": "दुबई मरीना में एक अपार्टमेंट खरीदा",
      "Monthly over 3 years after handover": "हैंडओवर के बाद 3 वर्षों में मासिक",
      "Pool decks are common in the towers": "टावरों में पूल डेक सामान्य हैं",
+     "Events and fireworks on the doorstep": "दरवाजे पर कार्यक्रम और आतिशबाजी",
+     "Good road links to the main highways": "मुख्य राजमार्गों से अच्छे सड़क संपर्क",
+     "Share of apartments with a city view": "शहर के नज़ारे वाले अपार्टमेंट का हिस्सा",
      "Mortgage basics for first-time buyers": "पहली बार खरीदारों के लिए बंधक मूल बातें",
+     "Parks and play areas in each district": "प्रत्येक जिले में पार्क और खेल क्षेत्र",
+     "Cafés and restaurants at street level": "सड़क स्तर पर कैफे और रेस्तरां",
      "Buying before the building is finished.": "निर्माण पूरा होने से पहले खरीदना",
+     "Waterfront promenade for walks and runs": "सै सैर और दौड़ने के लिए वॉटरफ्रंट प्रोमेनेड",
+     "Hotels and restaurants along the crescent": "क्रिसेंट के साथ होटल और रेस्तरां",
      "In instalments as construction progresses": "निर्माण प्रगति के अनुसार किस्तों में",
      "Living room with floor-to-ceiling windows": "फर्श से छत तक खिड़कियों वाला लिविंग रूम",
      "Renting your first apartment: a checklist": "अपना पहला अपार्टमेंट किराए पर लेना: एक चेकलिस्ट",
@@ -1062,13 +1115,19 @@
      "Finding, signing for and living in a rented home.": "किराये के घर की खोज, अनुबंध और उसमें रहना",
      "Family villas and townhouses in green master communities.": "हरे मास्टर समुदायों में फैमिली विला और टाउनहाउस",
      "Marina and beachfront residences with hotel-style services.": "मरीना और समुद्र तट के किनारे के आवास होटल-शैली सेवाओं के साथ।",
+     "Daniel works with families moving to Dubai Hills Estate and JVC.": "डैनियल दुबई हिल्स एस्टेट और जेवीसी में आने वाले परिवारों के साथ काम करते हैं।",
+     "Sofia looks after villas on the Palm and penthouses in Downtown.": "सोफिया पाम पर विला और डाउनटाउन में पेंटहाउस की देखरेख करती हैं।",
+     "Mei runs our rentals, from studios in Business Bay to family homes.": "मेई हमारे किराये के कामकाज को संभालती हैं, बिजनेस बे में स्टूडियो से लेकर पारिवारिक घरों तक।",
+     "Sample figure for the demo; check current data before relying on it": "डेमो के लिए नमूना आंकड़ा; इस पर भरोसा करने से पहले वर्तमान डेटा की जांच करें",
      "Waterfront towers and canal-side lofts, built to hand over on time.": "वॉटरफ्रंट टावर और कैनाल-साइड लॉफ्ट, समय पर सुपुर्द करने के लिए निर्मित।",
      "Straight answers about what was and was not included. Viewings were on time.": "क्या शामिल था और क्या नहीं, इसके बारे में स्पष्ट उत्तर। दौरे समय पर हुए।",
+     "Omar helps buyers compare payment plans and handover dates across new launches.": "उमर खरीदारों को नए लॉन्च में भुगतान योजनाओं और हैंडओवर तिथियों की तुलना करने में मदद करते हैं।",
      "Homes, off-plan projects and rentals across Dubai, checked in person by our team.": "दुबई में हमारे टीम द्वारा व्यक्तिगत रूप से जाँचे गए घर, ऑफ-पीस प्रोजेक्ट्स और किराये",
      "Quick replies, and the contract was explained line by line before we paid anything.": "तेज़ उत्तर, और अनुबंध को लाइन दर लाइन समझाया गया था इससे पहले कि हमने कुछ भी भुगतान किया।",
      "Omar walked us through the payment plan and the handover clause. No surprises so far.": "ओमर ने हमें भुगतान योजना और हैंडओवर क्लॉज़ के माध्यम से ले गया। अब तक कोई आश्चर्य नहीं।",
      "They found tenants and handled the move-in inventory with photos. I hardly had to be involved.": "उन्होंने किरायेदार ढूंढे और फोटो के साथ मूव‑इन इन्वेंट्री संभाली। मुझे लगभग शामिल होने की आवश्यकता नहीं पड़ी।",
      "Layla showed us the service charge history before we offered, which helped us pick the right building.": "लेइला ने हमें प्रस्ताव देने से पहले सेवा शुल्क का इतिहास दिखाया, जिससे हमें सही भवन चुनने में मदद मिली।",
+     "Layla has sold and let homes in Dubai Marina and JBR for nine years and knows every tower by its views.": "लैला ने नौ वर्षों से दुबई मरीना और जेबीआर में घर बेचे और किराए पर दिए हैं, और वह हर टॉवर को उसके दृश्यों से जानती हैं।",
      "The price advice came with the comparable sales, so we understood it. We agreed an offer within a month.": "मूल्य सलाह तुलनात्मक बिक्री के साथ आई, इसलिए हमने इसे समझा। एक महीने के भीतर हमने एक प्रस्ताव स्वीकार किया।"
     }
    }

@@ -864,10 +864,40 @@
    }
   },
   {
+   "type": "project",
+   "key": "the-linden-residences",
+   "values": {
+    "descriptionHtml": "<p>ثلاثة أبراج أنيقة على الخور تضم منازل تتراوح بين غرفة نوم واحدة وثلاث غرف نوم.</p><p>يضم كل منزل شرفة، واجهات زجاجية ممتدة من الأرض حتى السقف، ومطبخاً مجهزاً بالكامل. يحظى السكان بمسبحين، صالة ألعاب رياضية، ومنصة مستطحة منسقة.</p><ul><li><p>إطلالات على الخور والأفق</p></li><li><p>مسبحان وملعب بادل</p></li><li><p>على مقربة من الممشى البحري</p></li></ul>"
+   }
+  },
+  {
+   "type": "project",
+   "key": "palmera-grove-villas",
+   "values": {
+    "descriptionHtml": "<p>فلل من أربع وخمس غرف نوم على شوارع هادئة بجوار الحديقة.</p><p>تؤدي مساحات المعيشة المفتوحة إلى حدائق خاصة؛ وفي الطابق العلوي، تضم كل غرفة نوم حماماً خاصاً بها.</p><ul><li><p>حدائق خاصة</p></li><li><p>على مقربة من دبي هيلز بارك</p></li><li><p>ادفع 30% بعد الاستلام</p></li></ul>"
+   }
+  },
+  {
+   "type": "project",
+   "key": "marina-crest",
+   "values": {
+    "descriptionHtml": "<p>برج مؤلف من 48 طابقاً على ممشى المارينا يضم منازل من غرفة نوم واحدة وغرفتي نوم.</p><p>خدمات على طراز الفنادق، ومسبح لا متناهي على المنصة (بوديوم)، وإطلالات على المارينا.</p><ul><li><p>إطلالات على المارينا</p></li><li><p>خدمة الكونسيرج على طراز الفنادق</p></li><li><p>على بُعد خطوات من الترام</p></li></ul>"
+   }
+  },
+  {
+   "type": "project",
+   "key": "bayfront-lofts",
+   "values": {
+    "descriptionHtml": "<p>شقق استوديو وعلالي (لوفت) غرفة نوم واحدة على قناة دبي المائية.</p><p>مساحات معيشة بارتفاع مضاعف، ومسبح على السطح، وصالة عمل مشتركة.</p><ul><li><p>علالي مطلة على القناة</p></li><li><p>1% شهرياً</p></li><li><p>بالقرب من وسط المدينة (داون تاون)</p></li></ul>"
+   }
+  },
+  {
    "type": "names",
    "key": "names",
    "values": {
     "names": {
+     "2": "٢",
+     "30+": "٣٠+",
      "Gym": "صالة رياضية",
      "New": "جديد",
      "Sea": "البحر",
@@ -892,6 +922,8 @@
      "Plots": "قطع أرض",
      "Shops": "محلات",
      "Villa": "فيلا",
+     "10 min": "١٠ دقائق",
+     "15 min": "١٥ دقيقة",
      "Arabic": "العربية",
      "Buying": "الشراء",
      "French": "الفرنسية",
@@ -909,6 +941,7 @@
      "English": "الإنجليزية",
      "Explore": "استكشاف",
      "Offices": "مكاتب",
+     "Over 50": "أكثر من ٥٠",
      "Q1 2027": "الربع الأول 2027",
      "Q2 2028": "الربع الثاني 2028",
      "Q3 2027": "الربع الثالث 2027",
@@ -939,6 +972,7 @@
      "1 bed loft": "شقة بغلّان غرفة نوم",
      "1% a month": "1٪ شهرياً",
      "1% monthly": "1٪ شهرياً",
+     "About half": "حوالي النصف",
      "Apartments": "شقق",
      "On booking": "عند الحجز",
      "Penthouses": "شقق بنتهاوس",
@@ -1013,18 +1047,23 @@
      "80/20 post-handover": "80/20 بعد التسليم",
      "Dubai Creek Harbour": "دبي كريك هاربر",
      "During construction": "أثناء البناء",
+     "Kilometres of beach": "كيلومترات من الشاطئ",
      "Off-plan specialist": "متخصص في المشاريع خارج المخطط",
      "Steps from the tram": "خطوات من المترو",
+     "Drive to the airport": "المدة بالسيارة إلى المطار",
+     "Metro and tram stops": "محطات المترو والترام",
      "Sample data for demo": "بيانات نموذجية للعرض التجريبي",
      "Villas on the fronds": "فلل على الساقين",
      "5% of the yearly rent": "5٪ من الإيجار السنوي",
      "Floor plan, 1 bedroom": "خطة الطابق، غرفة نوم واحدة",
      "Hotel-style concierge": "خدمة استقبال على طراز فندق",
+     "Metro stations nearby": "محطات مترو قريبة",
      "Villas and townhouses": "فلل وشقق متعددة الطوابق",
      "Floor plan, 2 bedrooms": "خطة الطابق، غرفتي نوم",
      "Floor plan, 3 bedrooms": "خطة الطابق، ثلاث غرف نوم",
      "Floor plan, 4 bedrooms": "خطة الطابق، أربع غرف نوم",
      "How we verify listings": "كيف نتحقق من القوائم",
+     "Parks in the community": "حدائق داخل المجمع السكني",
      "Pay 30% after handover": "ادفع 30% بعد التسليم",
      "Towers along the water": "أبراج على ضفاف الماء",
      "Creek and skyline views": "مناظر النهر وخطوط الأفق",
@@ -1032,11 +1071,14 @@
      "4 bed villa, 5 bed villa": "فيلا 4 غرف نوم، فيلا 5 غرف نوم",
      "Central air conditioning": "تكييف مركزي",
      "Jumeirah Beach Residence": "جُميّرة بيتش ريسيدنس",
+     "Monorail along the trunk": "مونوريل يمتد على طول الجذع",
      "Townhouses around a park": "منازل سكنية حول حديقة",
      "Walk to Dubai Hills Park": "المشي إلى حديقة دبي هيلز",
      "Mon to Sat, 9:00 to 19:00": "من الاثنين إلى السبت، 9:00 إلى 19:00",
      "Moving in: the first week": "الانتقال: الأسبوع الأول",
+     "Typical walk to the beach": "متوسط مسافة المشي إلى الشاطئ",
      "Apartments with city views": "شقق مع إطلالة على المدينة",
+     "Larger homes for the price": "منازل بمساحات أكبر نفس السعر",
      "Senior property consultant": "مستشار عقاري أقدم",
      "Villa with garden and pool": "فيلا مع حديقة وحمام سباحة",
      "Bedroom with a large window": "غرفة نوم ذات نافذة كبيرة",
@@ -1046,15 +1088,26 @@
      "Two pools and a padel court": "مسبحين وملاعب باديل",
      "How we price a home for sale": "كيف نحدد سعر المنزل للبيع",
      "What service charges pay for": "ما الذي تغطيه رسوم الخدمة",
+     "Beach within walking distance": "الشاطئ على مقربة من السير على الأقدام",
      "How we read prices and demand.": "كيف نقرأ الأسعار والطلب.",
+     "Close to the business districts": "قريب من مناطق الأعمال",
+     "Private beaches with many homes": "شواطئ خاصة مع العديد من المنازل",
      "Reading an off-plan payment plan": "قراءة خطة سداد مخططة",
      "Usually replies in a few minutes": "عادةً ما تُرد في دقائق قليلة",
      "Walk to the waterfront promenade": "المشي إلى الرصيف البحري",
+     "Walk to the mall and the boulevard": "على مقربة سائرًا على الأقدام من المول والبوليفارد",
      "Bought an apartment in Dubai Marina": "شترى شقة في دبي مارينا",
      "Monthly over 3 years after handover": "شهريًا على مدى 3 سنوات بعد التسليم",
      "Pool decks are common in the towers": "المنصات المائية شائعة في الأبراج",
+     "Events and fireworks on the doorstep": "الفعاليات والألعاب النارية على عتبة بابك",
+     "Good road links to the main highways": "شبكة طرق ممتازة تؤدي إلى الطرق السريعة الرئيسية",
+     "Share of apartments with a city view": "نسبة الشقق ذات الإطلالة على المدينة",
      "Mortgage basics for first-time buyers": "أساسيات الرهن العقاري للشراء الأول",
+     "Parks and play areas in each district": "حدائق ومناطق ألعاب في كل حي",
+     "Cafés and restaurants at street level": "مقاهٍ ومطاعم في الطابق الأرضي",
      "Buying before the building is finished.": "الشراء قبل الانتهاء من البناء.",
+     "Waterfront promenade for walks and runs": "ممشى مائي للمشي والجري",
+     "Hotels and restaurants along the crescent": "فنادق ومطاعم على امتداد الهلال",
      "In instalments as construction progresses": "بقسائم مع تقدم البناء",
      "Living room with floor-to-ceiling windows": "غرفة معيشة بواجهات شرفة من الأرض إلى السقف",
      "Renting your first apartment: a checklist": "إيجار شقتك الأولى: قائمة مرجعية",
@@ -1062,13 +1115,19 @@
      "Finding, signing for and living in a rented home.": "البحث، التوقيع، والعيش في منزل مستأجر.",
      "Family villas and townhouses in green master communities.": "فلل عائلية وشقق سكنية في مجتمعات رئيسية خضراء.",
      "Marina and beachfront residences with hotel-style services.": "مارينا ومساكن على الشاطئ مع خدمات على طراز فندق.",
+     "Daniel works with families moving to Dubai Hills Estate and JVC.": "يعمل دانيال مع العائلات التي تنتقل إلى دبي هيلز استيت وجميرا فيليج سيركل (JVC).",
+     "Sofia looks after villas on the Palm and penthouses in Downtown.": "تعتني صوفيا بالفلل في النخلة والشقق الفاخرة (بنتاغوس) في وسط مدينة دبي.",
+     "Mei runs our rentals, from studios in Business Bay to family homes.": "تتولى مي إدارة عمليات الإجارة لدينا، بدءاً من استوديوهات في بزنس بي وصولاً إلى المنازل العائلية.",
+     "Sample figure for the demo; check current data before relying on it": "رقم توضيحي للعرض التجريبي؛ يرجى التحقق من البيانات الحالية قبل الاعتماد عليها",
      "Waterfront towers and canal-side lofts, built to hand over on time.": "أبراج على الواجهة البحرية وشقق على جانب القناة، تم بناؤها وتسليمها في الوقت المحدد.",
      "Straight answers about what was and was not included. Viewings were on time.": "إجابات مباشرة حول ما هو مشمول وما هو غير مشمول. كانت الزيارات في الوقت المحدد.",
+     "Omar helps buyers compare payment plans and handover dates across new launches.": "يساعد عمر المشترين في مقارنة خطط السداد ومواعيد التسليم عبر المشاريع الجديدة.",
      "Homes, off-plan projects and rentals across Dubai, checked in person by our team.": "منزل، مشاريع خارج المخطط، وتأجير في دبي، تم التحقق منها شخصيًا من قبل فريقنا.",
      "Quick replies, and the contract was explained line by line before we paid anything.": "الردود السريعة، وتم شرح العقد سطرًا بسطر قبل أن ندفع أي شيء.",
      "Omar walked us through the payment plan and the handover clause. No surprises so far.": "أرشدنا عمر بخطة الدفع وبنود التسليم. لا مفاجآت حتى الآن.",
      "They found tenants and handled the move-in inventory with photos. I hardly had to be involved.": "وجدوا مستأجرين وتعاملوا مع جرد الانتقال بالصور. لم أضطر إلى المشاركة كثيرًا.",
      "Layla showed us the service charge history before we offered, which helped us pick the right building.": "أظهرت لنا ليلى تاريخ رسوم الخدمة قبل أن نقدم، مما ساعدنا على اختيار المبنى المناسب.",
+     "Layla has sold and let homes in Dubai Marina and JBR for nine years and knows every tower by its views.": "باعت ليلى وأجّرت منازل في دبي مارينا وجي بي آر (JBR) لمدة تسع سنوات، وهي على دراية بكل برج وإطلالاته.",
      "The price advice came with the comparable sales, so we understood it. We agreed an offer within a month.": "جاءت نصيحة السعر مع المبيعات المقارنة، لذا فهمناها. وافقنا على عرض خلال شهر."
     }
    }
