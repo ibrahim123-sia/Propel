@@ -34,6 +34,9 @@
 .DS_Store
 *.pem
 
+# local marketing exports (kept outside the repository)
+/brag-output/
+
 # debug
 npm-debug.log*
 .pnpm-debug.log*
