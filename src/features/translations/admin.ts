@@ -21,7 +21,7 @@ import { loadSettings } from "@/features/settings/queries";
 import { properties, propertyMedia } from "@/db/schema/properties";
 import { pluralType } from "@/features/search/labels";
 import { suggestSummaryLabel } from "@/features/payment-plans/schema";
-import { bedsRange } from "@/features/projects/public";
+import { bedsRange } from "@/features/projects/beds";
 import { contentTranslations } from "@/db/schema/translations";
 import {
   menuLabels,

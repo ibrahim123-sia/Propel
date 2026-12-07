@@ -26,6 +26,9 @@ import { listProjectPois } from "@/features/pois/nearby-queries";
 import { searchableStatuses } from "@/features/properties/status";
 import { tags } from "@/lib/cache-tags";
 import { withNames } from "@/features/translations/queries";
+import { bedsRange } from "./beds";
+
+export { bedsRange };
 import type { LngLat } from "@/lib/geo";
 
 /** Public project data (06 §6): published, not deleted, of this agency. */
@@ -88,16 +91,6 @@ export function parseProjectFilters(
   };
 }
 
-/** "Studio to 3 beds", "2 to 4 beds", "3 beds". */
-export function bedsRange(beds: Array<number | null>): string | null {
-  const known = [...new Set(beds.filter((b): b is number => b !== null))].sort((a, b) => a - b);
-  if (known.length === 0) return null;
-  const text = (b: number) => (b === 0 ? "Studio" : String(b));
-  const lo = known[0]!;
-  const hi = known.at(-1)!;
-  if (lo === hi) return lo === 0 ? "Studios" : `${hi} ${hi === 1 ? "bed" : "beds"}`;
-  return `${text(lo)} to ${hi} beds`;
-}
 
 const handoverYear = sql`coalesce(extract(year from ${projects.handoverDate})::int, substring(${projects.handoverText} from '(\\d{4})')::int)`;
 
