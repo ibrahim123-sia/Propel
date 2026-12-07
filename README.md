@@ -151,8 +151,8 @@ Use `pnpm db:seed --reset` to replace the demo data in an existing database.
 
 - **Environment variables** cover only what the app needs to start (database, auth and
   encryption secrets, internal job secret, Turnstile). They are documented in
-  [`.env.example`](.env.example). [`.dev.vars.example`](.dev.vars.example) is only for
-  `pnpm preview` (the app inside the local Workers runtime).
+  [`.env.example`](.env.example). Only `pnpm preview` (the app inside the local Workers
+  runtime) also needs a `.dev.vars` file with the line `NEXTJS_ENV=development`.
 - **Integration keys** (Google Maps, WhatsApp, Meta and TikTok lead forms, Google
   Calendar, the AI provider) are not environment variables. Admins enter them in
   Settings → Integrations, and they are stored encrypted (AES-256-GCM) in the database.

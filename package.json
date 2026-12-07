@@ -112,5 +112,30 @@
     "typescript": "6.0.3",
     "vitest": "5.1.0",
     "wrangler": "4.158.0"
+  },
+  "prettier": {
+    "semi": true,
+    "singleQuote": false,
+    "trailingComma": "all",
+    "printWidth": 100,
+    "endOfLine": "lf",
+    "plugins": [
+      "prettier-plugin-tailwindcss"
+    ],
+    "tailwindStylesheet": "./src/app/globals.css",
+    "tailwindFunctions": [
+      "cn",
+      "cva"
+    ],
+    "overrides": [
+      {
+        "files": [
+          "*.jsonc"
+        ],
+        "options": {
+          "trailingComma": "none"
+        }
+      }
+    ]
   }
 }

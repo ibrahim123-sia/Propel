@@ -23,7 +23,6 @@
 /.wrangler/
 .dev.vars
 .dev.vars.*
-!.dev.vars.example
 
 # local data (PGlite database, local media storage, dev outbox)
 /.data/
