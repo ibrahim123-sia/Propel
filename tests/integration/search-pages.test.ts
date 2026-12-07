@@ -214,6 +214,7 @@ describe("search pages", () => {
     ).toEqual({
       places: { "dubai-marina": "Dubai Marina", "p.marina-crest": "Marina Crest" },
       types: { villas: "Villa" },
+      plurals: { villas: "Villas" },
       facilities: { [ids.pool]: "Pool" },
       badges: {},
       agent: "Sara Khan",
