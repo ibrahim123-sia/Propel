@@ -57,7 +57,7 @@
     "@opennextjs/cloudflare": "1.20.16",
     "@react-email/components": "1.0.12",
     "@react-email/render": "2.3.1",
-    "@sparticuz/chromium": "158.0.1",
+    "@sparticuz/chromium": "158.0.0",
     "@tanstack/react-table": "8.21.3",
     "@tiptap/extension-blockquote": "3.35.1",
     "@tiptap/extension-placeholder": "3.35.1",
