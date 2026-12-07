@@ -130,6 +130,15 @@ export async function translationItems(
           .orderBy(desc(pages.updatedAt))
           .limit(limit)
       ).map((r) => ({ id: r.id, label: r.title, hint: `/${r.slug}` }));
+    case "project":
+      return (
+        await db
+          .select({ id: projects.id, name: projects.name, slug: projects.slug })
+          .from(projects)
+          .where(and(eq(projects.agencyId, agency()), has ? ilike(projects.name, like) : undefined))
+          .orderBy(asc(projects.name))
+          .limit(limit)
+      ).map((r) => ({ id: r.id, label: r.name, hint: `/projects/${r.slug}` }));
     case "names":
       return [{ id: agency(), label: "Names", hint: "areas, types, facilities, badges, places" }];
   }
@@ -160,7 +169,12 @@ export async function englishNames(db: DbOrTx): Promise<Record<string, string>> 
         .innerJoin(properties, eq(properties.id, propertyMedia.propertyId))
         .where(eq(properties.agencyId, a)),
       db
-        .select({ title: agents.title, reply: agents.replyTimeText, languages: agents.languages })
+        .select({
+          title: agents.title,
+          reply: agents.replyTimeText,
+          languages: agents.languages,
+          bio: agents.bio,
+        })
         .from(agents)
         .where(eq(agents.agencyId, a)),
       db
@@ -244,6 +258,7 @@ export async function englishNames(db: DbOrTx): Promise<Record<string, string>> 
   for (const r of people) {
     add(r.title);
     add(r.reply);
+    add(r.bio);
   }
   for (const r of plans) {
     add(r.name);
@@ -271,6 +286,15 @@ export async function englishNames(db: DbOrTx): Promise<Record<string, string>> 
   for (const r of cats) {
     add(r.name);
     add(r.description);
+  }
+  // Area guides: highlights and the facts box.
+  const guides = await db
+    .select({ highlights: areaGuides.highlights, stats: areaGuides.stats })
+    .from(areaGuides)
+    .where(and(eq(areaGuides.agencyId, a), isNull(areaGuides.deletedAt)));
+  for (const g of guides) {
+    for (const h of g.highlights) add(h);
+    for (const st of g.stats) for (const v of [st.label, st.value, st.source]) add(v);
   }
   // Footer column titles and the links to the legal pages.
   const [menuTitles, pageTitles] = await Promise.all([
@@ -352,6 +376,13 @@ export async function englishOf(
         .from(pages)
         .where(own(pages));
       return r ? { title: r.title, texts: sectionTexts(r.sections) } : null;
+    }
+    case "project": {
+      const [r] = await db
+        .select({ descriptionHtml: projects.descriptionHtml })
+        .from(projects)
+        .where(own(projects));
+      return r ? { descriptionHtml: r.descriptionHtml ?? "" } : null;
     }
     case "names":
       return id === agency() ? { names: await englishNames(db) } : null;

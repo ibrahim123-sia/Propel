@@ -25,7 +25,7 @@ import { loadPlans } from "@/features/payment-plans/store";
 import { listProjectPois } from "@/features/pois/nearby-queries";
 import { searchableStatuses } from "@/features/properties/status";
 import { tags } from "@/lib/cache-tags";
-import { withNames } from "@/features/translations/queries";
+import { localizeProject, withNames } from "@/features/translations/queries";
 import { bedsRange } from "./beds";
 
 export { bedsRange };
@@ -368,7 +368,8 @@ export type PublicProject = {
 
 /** /projects/[slug]: everything the page shows (cached; the editor expires project tags). */
 export async function getPublicProject(slug: string): Promise<PublicProject | null> {
-  return withNames(await getPublicProjectInEnglish(slug));
+  const project = await getPublicProjectInEnglish(slug);
+  return project && withNames(await localizeProject(project));
 }
 
 async function getPublicProjectInEnglish(slug: string): Promise<PublicProject | null> {

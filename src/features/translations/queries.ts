@@ -205,6 +205,7 @@ export async function localizeGuides<
     intro: string | null;
     segments?: Segment[];
     faqs?: Array<{ id: string; question: string; answerHtml: string }>;
+    related?: Array<{ id: string; title: string; excerpt: string | null }>;
   },
 >(guides: T[]): Promise<T[]> {
   const out = await localized("area_guide", guides, (g, t) => {
@@ -217,7 +218,11 @@ export async function localizeGuides<
     };
   });
   return Promise.all(
-    out.map(async (g) => (g.faqs ? { ...g, faqs: await localizeFaqs(g.faqs) } : g)),
+    out.map(async (g) => ({
+      ...g,
+      ...(g.faqs ? { faqs: await localizeFaqs(g.faqs) } : {}),
+      ...(g.related ? { related: await localizePosts(g.related) } : {}),
+    })),
   );
 }
 
@@ -245,4 +250,14 @@ export async function withNames<T>(value: T): Promise<T> {
 /** A settings group for the public site, with its texts in the page's language (names glossary). */
 export async function siteSettings<G extends SettingGroup>(group: G): Promise<SettingsOf<G>> {
   return withNames(await getSettings(group));
+}
+
+/** A project's description in the page's language. */
+export function localizeProject<T extends { id: string; descriptionHtml: string | null }>(
+  project: T,
+): Promise<T> {
+  return localizedOne("project", project, (p, t) => ({
+    ...p,
+    descriptionHtml: t.text("descriptionHtml") ?? p.descriptionHtml,
+  }));
 }

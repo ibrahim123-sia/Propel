@@ -17,7 +17,7 @@ export type FieldKind =
   | "map";
 
 export type TranslatableType =
-  "property" | "post" | "area_guide" | "faq" | "menu" | "page" | "names";
+  "property" | "post" | "area_guide" | "faq" | "menu" | "page" | "project" | "names";
 
 export const translatable: Record<
   TranslatableType,
@@ -64,6 +64,10 @@ export const translatable: Record<
       title: { label: "Title", kind: "text" },
       texts: { label: "Texts on the page", kind: "map" },
     },
+  },
+  project: {
+    label: "Projects",
+    fields: { descriptionHtml: { label: "Description", kind: "html" } },
   },
   /**
    * One item per agency: the short names the site shows from its data (areas, property types

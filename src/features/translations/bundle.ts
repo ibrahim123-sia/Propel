@@ -4,6 +4,7 @@ import type { DbOrTx } from "@/db/client";
 import { currentAgencyId } from "@/db/schema/_common";
 import { pages } from "@/db/schema/cms";
 import { areaGuides, faqs, menus, posts, type MenuItem } from "@/db/schema/content";
+import { projects } from "@/db/schema/projects";
 import { properties } from "@/db/schema/properties";
 import { contentTranslations } from "@/db/schema/translations";
 import { writeTranslation } from "./admin";
@@ -77,6 +78,11 @@ async function itemsOf(db: DbOrTx, type: TranslatableType): Promise<Item[]> {
           .from(pages)
           .where(and(eq(pages.agencyId, agency), isNull(pages.deletedAt)))
       ).map((r) => ({ id: r.id, key: r.key, sectionIds: r.sections.map((s) => s.id) }));
+    case "project":
+      return db
+        .select({ id: projects.id, key: projects.slug })
+        .from(projects)
+        .where(eq(projects.agencyId, agency));
     case "names":
       return [{ id: agency, key: "names" }];
   }
@@ -131,6 +137,7 @@ const TYPES: TranslatableType[] = [
   "faq",
   "menu",
   "page",
+  "project",
   "names",
 ];
 
