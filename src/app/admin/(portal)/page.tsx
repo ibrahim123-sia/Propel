@@ -67,6 +67,9 @@ export default async function AdminDashboardPage(props: PageProps<"/admin">) {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* A fresh install (setup:fresh) opens on its setup checklist, above everything else. */}
+      {showSetup && <SetupChecklist steps={steps} skipped={setup.skipped} />}
+
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-ink">{admin.dashboard.title}</h1>
@@ -85,8 +88,6 @@ export default async function AdminDashboardPage(props: PageProps<"/admin">) {
         {format(t.period.comparedWith, { from: p.previous.from, to: p.previous.to })} ·{" "}
         {ctx.timeZone}
       </p>
-
-      {showSetup && <SetupChecklist steps={steps} skipped={setup.skipped} />}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-6">
