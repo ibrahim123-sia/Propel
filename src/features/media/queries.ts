@@ -4,6 +4,7 @@ import { getDb, type DbOrTx } from "@/db/client";
 import { currentAgencyId } from "@/db/schema/_common";
 import { media, type CropPreset, type CropRect } from "@/db/schema/media";
 import { tags } from "@/lib/cache-tags";
+import { withNames } from "@/features/translations/queries";
 import type { TableParams } from "@/lib/table-params";
 
 export type PublicMedia = {
@@ -32,6 +33,10 @@ export const variantPrefix = (r2Key: string) => `variants/${r2Key}/`;
 
 /** Cached lookup for rendering (logos, covers). Null when missing or not ready. */
 export async function getPublicMedia(id: string | null | undefined): Promise<PublicMedia | null> {
+  return withNames(await getPublicMediaInEnglish(id));
+}
+
+async function getPublicMediaInEnglish(id: string | null | undefined): Promise<PublicMedia | null> {
   "use cache";
   cacheLife("max");
   if (!id) return null;

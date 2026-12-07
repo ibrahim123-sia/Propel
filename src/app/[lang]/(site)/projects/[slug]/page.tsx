@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { listingTitles } from "@/features/translations/queries";
+import { listingTitles, withNames } from "@/features/translations/queries";
+import { suggestSummaryLabel } from "@/features/payment-plans/schema";
 import { currentLocale } from "@/lib/i18n/server";
 import { CompareButton } from "@/components/site/account/compare-button";
 import { SaveHomeButton } from "@/components/site/account/save-home-button";
@@ -398,7 +399,9 @@ export default async function ProjectPage(props: PageProps<"/[lang]/projects/[sl
                 words={(await texts()).property.plan}
                 locale={locale}
                 steps={p.plan.steps}
-                summaryLabel={p.plan.summaryLabel}
+                summaryLabel={await withNames(
+                  p.plan.summaryLabel || suggestSummaryLabel(p.plan.steps),
+                )}
                 notes={p.plan.notes}
                 headingLevel={2}
                 price={p.startingPrice ? { amount: p.startingPrice, currency } : null}

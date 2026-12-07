@@ -1,5 +1,11 @@
 import Link from "@/components/i18n/link";
-import { listingTitles, localizeListing, siteSettings } from "@/features/translations/queries";
+import {
+  listingTitles,
+  localizeListing,
+  siteSettings,
+  withNames,
+} from "@/features/translations/queries";
+import { suggestSummaryLabel } from "@/features/payment-plans/schema";
 import { currentLocale } from "@/lib/i18n/server";
 import { ArrowRightIcon } from "lucide-react";
 import type { Metadata } from "next";
@@ -265,7 +271,9 @@ export default async function PropertyPage(props: PageProps<"/[lang]/property/[s
                   headingLevel={3}
                   scheduleHref={`/api/brochure/property/${l.id}/schedule`}
                   steps={l.plan.steps}
-                  summaryLabel={l.plan.summaryLabel}
+                  summaryLabel={await withNames(
+                    l.plan.summaryLabel || suggestSummaryLabel(l.plan.steps),
+                  )}
                   notes={l.plan.notes}
                   price={
                     l.price != null && listedFormat
