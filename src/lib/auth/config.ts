@@ -61,7 +61,14 @@ export function createAuth(
     appName: options.productName ?? "Propel",
     baseURL,
     secret: e.BETTER_AUTH_SECRET,
-    trustedOrigins: [e.APP_URL, baseURL],
+    // A Vercel preview also answers on its own deployment URL.
+    trustedOrigins: [
+      e.APP_URL,
+      baseURL,
+      ...(process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
+        ? [`https://${process.env.VERCEL_URL}`]
+        : []),
+    ],
     database: drizzleAdapter(db, {
       provider: "pg",
       schema: {

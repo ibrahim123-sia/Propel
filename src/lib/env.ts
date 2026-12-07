@@ -80,6 +80,9 @@ export function env(): ServerEnv {
   // Renamed variables: the old KEYLINE_* name still counts when the new one is not set.
   for (const name of Object.keys(legacyEnvNames) as RenamedEnv[])
     source[name] = readEnv(name, source);
+  // A Vercel preview has no fixed address: its branch URL is the site's URL (links, sign-in).
+  if (!source.APP_URL && source.VERCEL_ENV === "preview" && source.VERCEL_BRANCH_URL)
+    source.APP_URL = `https://${source.VERCEL_BRANCH_URL}`;
   const parsed = serverEnvSchema.safeParse(source);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
