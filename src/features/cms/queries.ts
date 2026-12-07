@@ -13,12 +13,17 @@ import { searchableStatuses } from "@/features/properties/status";
 import { parseSearch } from "@/features/search/params";
 import { searchListings } from "@/features/search/query";
 import { tags } from "@/lib/cache-tags";
+import { withNames } from "@/features/translations/queries";
 import { lastPublishedAt, toPublicPage, type PublicPage } from "./page-public";
 
 export type { PublicPage } from "./page-public";
 
 /** The published home page (08 §1 "set as home"), or null before one is published. */
 export async function getHomePage(): Promise<PublicPage | null> {
+  return withNames(await getHomePageInEnglish());
+}
+
+async function getHomePageInEnglish(): Promise<PublicPage | null> {
   "use cache";
   cacheLife("max");
   cacheTag(tags.homePage, tags.pages);
@@ -49,6 +54,15 @@ const live = () =>
 
 /** Cards for a "Featured listings" section (08 §1 source: manual, featured, newest, filter). */
 export async function featuredListingCards(props: {
+  source: "featured" | "newest" | "manual" | "filter";
+  listingIds: string[];
+  filter: string;
+  count: number;
+}): Promise<ListingCardData[]> {
+  return withNames(await featuredListingCardsInEnglish(props));
+}
+
+async function featuredListingCardsInEnglish(props: {
   source: "featured" | "newest" | "manual" | "filter";
   listingIds: string[];
   filter: string;
@@ -97,6 +111,14 @@ export type AreaCardData = {
 
 /** Areas with live listing counts (including what is inside them) and a photo from one. */
 export async function areaCards(props: {
+  source: "featured" | "manual";
+  locationIds: string[];
+  count: number;
+}): Promise<AreaCardData[]> {
+  return withNames(await areaCardsInEnglish(props));
+}
+
+async function areaCardsInEnglish(props: {
   source: "featured" | "manual";
   locationIds: string[];
   count: number;
@@ -152,10 +174,16 @@ export async function areaCards(props: {
 }
 
 /** What the hero search card offers: property types and budget steps from real prices. */
-export async function heroSearchOptions(): Promise<{
+type HeroOptions = {
   types: Array<{ slug: string; name: string }>;
   budgets: { sale: number[]; rent: number[] };
-}> {
+};
+
+export async function heroSearchOptions(): Promise<HeroOptions> {
+  return withNames(await heroSearchOptionsInEnglish());
+}
+
+async function heroSearchOptionsInEnglish(): Promise<HeroOptions> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.listings, tags.masterData("property-types"));

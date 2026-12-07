@@ -91,7 +91,6 @@ export function parseProjectFilters(
   };
 }
 
-
 const handoverYear = sql`coalesce(extract(year from ${projects.handoverDate})::int, substring(${projects.handoverText} from '(\\d{4})')::int)`;
 
 function publicWhere(f?: ProjectFilters): SQL[] {
@@ -230,6 +229,15 @@ export async function showcaseProjectCards(props: {
   locationId: string | null;
   count: number;
 }): Promise<ProjectCardData[]> {
+  return withNames(await showcaseProjectCardsInEnglish(props));
+}
+
+async function showcaseProjectCardsInEnglish(props: {
+  source: "featured" | "manual" | "area";
+  projectIds: string[];
+  locationId: string | null;
+  count: number;
+}): Promise<ProjectCardData[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.projects, tags.developers, tags.locations);
@@ -250,11 +258,17 @@ export async function showcaseProjectCards(props: {
 }
 
 /** Choices for the /projects filters: only areas, developers and years that have projects. */
-export async function publicProjectFilterOptions(): Promise<{
+type ProjectFilterOptions = {
   areas: Array<{ slug: string; name: string }>;
   developers: Array<{ slug: string; name: string }>;
   years: number[];
-}> {
+};
+
+export async function publicProjectFilterOptions(): Promise<ProjectFilterOptions> {
+  return withNames(await publicProjectFilterOptionsInEnglish());
+}
+
+async function publicProjectFilterOptionsInEnglish(): Promise<ProjectFilterOptions> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.projects, tags.developers, tags.locations);
