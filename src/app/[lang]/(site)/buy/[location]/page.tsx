@@ -13,7 +13,7 @@ export async function generateMetadata(props: PageProps<"/[lang]/buy/[location]"
     await redirectIfMoved(`/buy/${location}`);
     notFound();
   }
-  return searchMetadata({ purpose: "sale", loc: [location] }, props.searchParams);
+  return searchMetadata({ purpose: "sale", loc: [location] }, props.searchParams, props.params);
 }
 
 /** SEO landing: homes for sale in one area (06 §1). */

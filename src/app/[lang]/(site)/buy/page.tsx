@@ -7,7 +7,7 @@ export const instant = false;
 const preset = { purpose: "sale" } as const;
 
 export function generateMetadata(props: PageProps<"/[lang]/buy">) {
-  return searchMetadata(preset, props.searchParams);
+  return searchMetadata(preset, props.searchParams, props.params);
 }
 
 /** Homes for sale (06 §1). */

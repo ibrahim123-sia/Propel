@@ -16,7 +16,11 @@ export async function generateMetadata(props: PageProps<"/[lang]/buy/[location]/
     });
     notFound();
   }
-  return searchMetadata({ purpose: "sale", loc: [location], type: [type] }, props.searchParams);
+  return searchMetadata(
+    { purpose: "sale", loc: [location], type: [type] },
+    props.searchParams,
+    props.params,
+  );
 }
 
 /** SEO landing: one property type in one area, e.g. /buy/dubai-marina/apartments (06 §1). */

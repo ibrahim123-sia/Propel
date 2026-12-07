@@ -7,7 +7,7 @@ export const instant = false;
 const preset = { purpose: "rent" } as const;
 
 export function generateMetadata(props: PageProps<"/[lang]/rent">) {
-  return searchMetadata(preset, props.searchParams);
+  return searchMetadata(preset, props.searchParams, props.params);
 }
 
 /** Homes for rent (06 §1). */

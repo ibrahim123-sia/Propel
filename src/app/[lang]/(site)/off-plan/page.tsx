@@ -7,7 +7,7 @@ export const instant = false;
 const preset = { purpose: "sale", completion: "off_plan" } as const;
 
 export function generateMetadata(props: PageProps<"/[lang]/off-plan">) {
-  return searchMetadata(preset, props.searchParams);
+  return searchMetadata(preset, props.searchParams, props.params);
 }
 
 /** Off-plan homes (06 §1). */

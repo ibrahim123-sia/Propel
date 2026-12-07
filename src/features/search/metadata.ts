@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { landingIndexable } from "@/features/seo/landing";
 import { getSettings } from "@/features/settings/queries";
 import { format } from "@/lib/i18n";
-import { texts } from "@/lib/i18n/server";
+import { defaultLocale, isSiteLocale } from "@/lib/i18n/locales";
+import { textsFor } from "@/lib/i18n/texts";
 import { countText, searchHeading } from "./labels";
 import { countListings, searchLabels } from "./page-data";
 import { hasExtraFilters, parseSearch, searchPath, type SearchFilters } from "./params";
@@ -17,13 +18,16 @@ type Params = Record<string, string | string[] | undefined>;
 export async function searchMetadata(
   preset: Partial<Pick<SearchFilters, "purpose" | "completion" | "loc" | "type">>,
   searchParams: Promise<Params>,
+  /** The page's params, for its language (English when left out). */
+  params?: Promise<{ lang: string }>,
 ): Promise<Metadata> {
   const f = parseSearch(await searchParams, preset);
-  const [labels, count, seo, { search: t }] = await Promise.all([
+  const code = (await params)?.lang;
+  const { search: t } = textsFor(code && isSiteLocale(code) ? code : defaultLocale);
+  const [labels, count, seo] = await Promise.all([
     searchLabels(f),
     countListings(f),
     getSettings("seo"),
-    texts(),
   ]);
   const heading = searchHeading(f, labels, t);
   const { path } = searchPath(f);

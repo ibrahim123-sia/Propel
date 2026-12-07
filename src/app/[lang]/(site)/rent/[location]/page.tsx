@@ -13,7 +13,7 @@ export async function generateMetadata(props: PageProps<"/[lang]/rent/[location]
     await redirectIfMoved(`/rent/${location}`);
     notFound();
   }
-  return searchMetadata({ purpose: "rent", loc: [location] }, props.searchParams);
+  return searchMetadata({ purpose: "rent", loc: [location] }, props.searchParams, props.params);
 }
 
 /** SEO landing: homes for rent in one area (06 §1). */

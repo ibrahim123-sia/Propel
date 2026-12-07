@@ -16,7 +16,11 @@ export async function generateMetadata(props: PageProps<"/[lang]/rent/[location]
     });
     notFound();
   }
-  return searchMetadata({ purpose: "rent", loc: [location], type: [type] }, props.searchParams);
+  return searchMetadata(
+    { purpose: "rent", loc: [location], type: [type] },
+    props.searchParams,
+    props.params,
+  );
 }
 
 /** SEO landing: one property type in one area, e.g. /rent/dubai-marina/apartments (06 §1). */
