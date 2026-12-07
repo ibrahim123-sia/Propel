@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localeDir, localePath, splitLocale } from "@/lib/i18n/locales";
+import { localeDir, localePath, localizeHtmlLinks, splitLocale } from "@/lib/i18n/locales";
 
 describe("site languages", () => {
   it("prefixes every language but English", () => {
@@ -38,5 +38,16 @@ describe("links in a language", () => {
     expect(localePath("ar", "/feeds/bayut.xml")).toBe("/feeds/bayut.xml");
     expect(localePath("ar", "/ar/property/x")).toBe("/ar/property/x");
     expect(localePath("ar", "/insights/x?page=2")).toBe("/ar/insights/x?page=2");
+  });
+});
+
+describe("links inside rich text", () => {
+  it("keep the page's language for site pages only", () => {
+    const html =
+      '<a href="/property/x-hd-1">a</a> <a href="https://example.com/">b</a> <a href="//cdn.x/y">c</a> <a href="/media/p.jpg">d</a> <a href="/ar/buy">e</a>';
+    expect(localizeHtmlLinks(html, "ar")).toBe(
+      '<a href="/ar/property/x-hd-1">a</a> <a href="https://example.com/">b</a> <a href="//cdn.x/y">c</a> <a href="/media/p.jpg">d</a> <a href="/ar/buy">e</a>',
+    );
+    expect(localizeHtmlLinks(html, "en")).toBe(html);
   });
 });

@@ -1,12 +1,14 @@
 import { ChevronDownIcon } from "lucide-react";
 import { JsonLd } from "@/components/site/json-ld";
+import { currentLocale } from "@/lib/i18n/server";
+import { localizeHtmlLinks } from "@/lib/i18n/locales";
 import { faqJsonLd } from "@/features/content/json-ld";
 
 /**
  * Questions and answers (08 §5) as native disclosure widgets (no script needed), with
  * FAQPage structured data. Answers are HTML built on the server from allowlisted rich text.
  */
-export function FaqList({
+export async function FaqList({
   id,
   title,
   faqs,
@@ -15,6 +17,7 @@ export function FaqList({
   title: string;
   faqs: Array<{ id: string; question: string; answerHtml: string }>;
 }) {
+  const locale = await currentLocale();
   if (faqs.length === 0) return null;
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4">
@@ -33,7 +36,7 @@ export function FaqList({
             </summary>
             <div
               className="rich-text pb-4 text-[15.5px] leading-relaxed text-text"
-              dangerouslySetInnerHTML={{ __html: f.answerHtml }}
+              dangerouslySetInnerHTML={{ __html: localizeHtmlLinks(f.answerHtml, locale) }}
             />
           </details>
         ))}

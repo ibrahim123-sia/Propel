@@ -1,5 +1,6 @@
 import { Anchor } from "@/components/i18n/anchor";
 import Link from "@/components/i18n/link";
+import { localizeHtmlLinks } from "@/lib/i18n/locales";
 import { ArrowRightIcon, BadgeCheckIcon, Building2Icon, InfoIcon } from "lucide-react";
 import { cn } from "cn";
 import { handoverLabel } from "@/components/site/listings/listing-card";
@@ -146,6 +147,7 @@ export async function FactsBar({ listing: l, ctx }: { listing: PublicListing; ct
 /* 5. About ------------------------------------------------------------------- */
 
 export async function About({ listing }: { listing: PublicListing }) {
+  const locale = await currentLocale();
   const { property: t } = await texts();
   if (!listing.descriptionHtml && listing.highlights.length === 0) return null;
   return (
@@ -155,7 +157,7 @@ export async function About({ listing }: { listing: PublicListing }) {
           <div
             className="rich-text text-[16px] leading-relaxed text-text"
             // Rendered on the server from the editor's allowlisted document (lib/rich-text.ts).
-            dangerouslySetInnerHTML={{ __html: listing.descriptionHtml }}
+            dangerouslySetInnerHTML={{ __html: localizeHtmlLinks(listing.descriptionHtml, locale) }}
           />
         </ReadMore>
       )}

@@ -8,6 +8,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "@/components/i18n/link";
+import { localizeHtmlLinks } from "@/lib/i18n/locales";
 import { Fragment, Suspense, type ReactNode } from "react";
 import { ListingCard } from "@/components/site/listings/listing-card";
 import { MediaImage } from "@/components/site/media-image";
@@ -18,7 +19,6 @@ import { areaCards, featuredListingCards, heroSearchOptions } from "@/features/c
 import { sectionCatalog } from "@/features/cms/section-catalog";
 import { showcaseProjectCards } from "@/features/projects/public";
 import type { Section, SiteTool } from "@/features/cms/sections";
-import { getSettings } from "@/features/settings/queries";
 import { siteSettings } from "@/features/translations/queries";
 import { ChatPromptChips } from "@/components/site/chat/chat-controls";
 import { Icon } from "@/lib/icons";
@@ -53,7 +53,7 @@ import {
 
 export type { SectionContext } from "./section-parts";
 import { SectionHeading, SectionShell } from "./section-shell";
-import { texts } from "@/lib/i18n/server";
+import { texts, currentLocale } from "@/lib/i18n/server";
 
 async function HeroSearch({
   s,
@@ -303,20 +303,24 @@ function PromiseStrip({ s }: { s: Extract<Section, { type: "promise_strip" }> })
   );
 }
 
-function TextSection({
+async function TextSection({
   s,
   headingIds,
 }: {
   s: Extract<Section, { type: "text" }>;
   headingIds?: string[];
 }) {
+  const locale = await currentLocale();
   return (
     <SectionShell style={s.style}>
       <div
         className={`rich-text text-[17px] text-text ${s.props.maxWidth === "narrow" ? "max-w-2xl" : "max-w-4xl"}`}
         // Rendered from the validated document by our own allowlist renderer (lib/rich-text).
         dangerouslySetInnerHTML={{
-          __html: withHeadingIds(renderRichText(s.props.body), headingIds),
+          __html: localizeHtmlLinks(
+            withHeadingIds(renderRichText(s.props.body), headingIds),
+            locale,
+          ),
         }}
       />
     </SectionShell>

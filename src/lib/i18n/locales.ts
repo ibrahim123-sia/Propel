@@ -70,3 +70,12 @@ export function splitLocale(pathname: string): { locale: SiteLocale; path: strin
   }
   return { locale: defaultLocale, path: pathname };
 }
+
+/** Rich text from the editor in a page's language: its links to the site keep the language. */
+export function localizeHtmlLinks(html: string, locale: SiteLocale): string {
+  if (locale === defaultLocale || !html.includes('href="/')) return html;
+  return html.replace(
+    /href="(\/(?!\/)[^"]*)"/g,
+    (_, path: string) => `href="${localePath(locale, path)}"`,
+  );
+}

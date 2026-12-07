@@ -8,6 +8,7 @@ import {
   StarIcon,
 } from "lucide-react";
 import { localizeFaqs, localizePosts } from "@/features/translations/queries";
+import { localizeHtmlLinks } from "@/lib/i18n/locales";
 import { cn } from "cn";
 import { resolveMapStyle } from "@/components/maps/map-style";
 import { JsonLd } from "@/components/site/json-ld";
@@ -98,6 +99,7 @@ export async function SearchEmbed({ s, ctx }: { s: Of<"search_embed">; ctx: Sect
 const shapes = { portrait: "4 / 5", square: "1 / 1", landscape: "4 / 3" } as const;
 
 export async function TextImage({ s, headingIds }: { s: Of<"text_image">; headingIds?: string[] }) {
+  const locale = await currentLocale();
   const image = await getPublicMedia(s.props.imageId);
   return (
     <SectionShell style={s.style} label={s.props.heading}>
@@ -109,7 +111,10 @@ export async function TextImage({ s, headingIds }: { s: Of<"text_image">; headin
             className="rich-text mt-4 max-w-2xl text-[17px] text-text"
             // Rendered from the validated document by our own allowlist renderer (lib/rich-text).
             dangerouslySetInnerHTML={{
-              __html: withHeadingIds(renderRichText(s.props.body), headingIds),
+              __html: localizeHtmlLinks(
+                withHeadingIds(renderRichText(s.props.body), headingIds),
+                locale,
+              ),
             }}
           />
           <Buttons buttons={s.props.buttons} />
@@ -218,6 +223,7 @@ export async function Testimonials({ s }: { s: Of<"testimonials"> }) {
 }
 
 export async function Faq({ s, schema }: { s: Of<"faq">; schema: boolean }) {
+  const locale = await currentLocale();
   const items = await localizeFaqs(await faqItems(s.props));
   if (items.length === 0) return null;
   return (
@@ -237,7 +243,7 @@ export async function Faq({ s, schema }: { s: Of<"faq">; schema: boolean }) {
               <div
                 className="rich-text mt-3 text-[16px] text-text"
                 // Rendered from the stored document by our own allowlist renderer (lib/rich-text).
-                dangerouslySetInnerHTML={{ __html: f.answerHtml }}
+                dangerouslySetInnerHTML={{ __html: localizeHtmlLinks(f.answerHtml, locale) }}
               />
             </details>
           ))}
@@ -752,6 +758,7 @@ export function Divider({ s }: { s: Of<"divider"> }) {
 }
 
 export async function CustomHtml({ s }: { s: Of<"custom_html"> }) {
+  const locale = await currentLocale();
   const security = await getSettings("security");
   const { html, scripts } = sanitizeHtml(s.props.html, {
     allowScripts: security.allowCustomHtmlScripts,
@@ -762,7 +769,7 @@ export async function CustomHtml({ s }: { s: Of<"custom_html"> }) {
       <div
         className="rich-text custom-html text-[16px] text-text"
         // Cleaned by the allowlist sanitizer (lib/html-sanitize): only safe tags and attributes.
-        dangerouslySetInnerHTML={{ __html: html }}
+        dangerouslySetInnerHTML={{ __html: localizeHtmlLinks(html, locale) }}
       />
       {scripts.length > 0 && <CustomHtmlScripts scripts={scripts} />}
     </SectionShell>

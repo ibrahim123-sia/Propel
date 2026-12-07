@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { listingTitles, withNames } from "@/features/translations/queries";
+import { localizeHtmlLinks } from "@/lib/i18n/locales";
 import { suggestSummaryLabel } from "@/features/payment-plans/schema";
 import { currentLocale } from "@/lib/i18n/server";
 import { CompareButton } from "@/components/site/account/compare-button";
@@ -261,7 +262,7 @@ export default async function ProjectPage(props: PageProps<"/[lang]/projects/[sl
                 <div
                   className="rich-text max-w-prose text-[16px] leading-relaxed text-text"
                   // Rendered on the server from the editor's allowlisted JSON (lib/rich-text).
-                  dangerouslySetInnerHTML={{ __html: p.descriptionHtml }}
+                  dangerouslySetInnerHTML={{ __html: localizeHtmlLinks(p.descriptionHtml, locale) }}
                 />
               )}
               {p.highlights.length > 0 && (

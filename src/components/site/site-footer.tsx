@@ -2,7 +2,6 @@ import { Anchor } from "@/components/i18n/anchor";
 import { getSiteMenus } from "@/features/menus/site";
 import type { SiteLink } from "@/features/menus/schema";
 import { getPublicMedia } from "@/features/media/queries";
-import { getSettings } from "@/features/settings/queries";
 import { siteSettings } from "@/features/translations/queries";
 import { socialKeys } from "@/features/settings/schema";
 import { currentYear } from "@/features/site/time";
