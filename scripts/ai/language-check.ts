@@ -1,4 +1,4 @@
-import "./_env";
+import "../lib/env";
 import { eq } from "drizzle-orm";
 import { closeDb, getDb } from "@/db/client";
 import { contacts } from "@/db/schema/crm";
@@ -9,9 +9,9 @@ import { suggestedModels } from "@/features/ai/provider-labels";
 import type { AiMessage, AiProviderName } from "@/features/ai/types";
 import { patchSettings } from "@/features/settings/mutations";
 import { loadSettings } from "@/features/settings/queries";
-import { seedEvalWorld } from "../tests/ai/fixtures";
-import { patient } from "./ai-patient";
-import { startTestDatabase } from "./test-db";
+import { seedEvalWorld } from "../../tests/ai/fixtures";
+import { patient } from "./patient";
+import { startTestDatabase } from "../lib/test-db";
 
 /**
  * Does the customer assistant answer in the visitor's language? `pnpm ai:languages` sends

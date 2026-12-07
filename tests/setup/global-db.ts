@@ -1,5 +1,5 @@
 import type { TestProject } from "vitest/node";
-import { startTestDatabase } from "../../scripts/test-db";
+import { startTestDatabase } from "../../scripts/lib/test-db";
 
 declare module "vitest" {
   export interface ProvidedContext {

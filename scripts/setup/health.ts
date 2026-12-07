@@ -1,6 +1,6 @@
-import "./_env";
-import { closeDb, getDb } from "../src/db/client";
-import { runHealthCheck } from "../src/features/system/health";
+import "../lib/env";
+import { closeDb, getDb } from "../../src/db/client";
+import { runHealthCheck } from "../../src/features/system/health";
 
 /** `pnpm health` — the same checks as Settings -> System, for the install's own terminal. */
 try {

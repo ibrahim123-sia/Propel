@@ -1,9 +1,9 @@
 import { execFileSync, spawn } from "node:child_process";
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { localDataPath } from "../../scripts/paths";
+import { localDataPath } from "../../scripts/lib/paths";
 
-/** The e2e database started by scripts/e2e-server.ts. */
+/** The e2e database started by scripts/dev/e2e-server.ts. */
 export const E2E_DB_URL = `postgres://postgres:postgres@127.0.0.1:${process.env.E2E_DB_PORT ?? 5434}/postgres`;
 export const INTERNAL_SECRET = process.env.INTERNAL_JOB_SECRET ?? "e2e-internal-secret";
 
@@ -25,7 +25,7 @@ export function createAdmin(email: string, password: string, name = "E2E Admin")
     [
       "--import",
       "tsx",
-      "scripts/create-admin.ts",
+      "scripts/setup/create-admin.ts",
       "--email",
       email,
       "--name",
@@ -226,7 +226,7 @@ export async function seedDemo(
         "--import",
         "tsx",
         "--import",
-        "./scripts/register-server-only.mjs",
+        "./scripts/lib/register-server-only.mjs",
         "src/db/seed/index.ts",
         `--preset=${preset}`,
         "--reset",

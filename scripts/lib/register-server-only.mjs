@@ -1,7 +1,7 @@
 /**
  * Lets tsx scripts (seed, cron runner, admin setup) load modules marked `import "server-only"`.
  * Next.js and Vitest resolve that marker themselves; plain Node does not, so it becomes an
- * empty module here. Use: tsx --import ./scripts/register-server-only.mjs <script>
+ * empty module here. Use: tsx --import ./scripts/lib/register-server-only.mjs <script>
  */
 import { register } from "node:module";
 

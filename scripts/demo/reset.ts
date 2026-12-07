@@ -1,13 +1,13 @@
-import "./_env";
+import "../lib/env";
 import { parseArgs } from "node:util";
-import { closeDb, getDb } from "../src/db/client";
-import { demoPresets, isDemoPresetKey, type DemoPresetKey } from "../src/db/seed/presets";
-import { seedPreset } from "../src/db/seed/run";
-import { backfillEmbeddings } from "../src/features/ai/embeddings";
-import { DEMO_TAGS, nextDemoPreset } from "../src/features/demo/reset";
+import { closeDb, getDb } from "../../src/db/client";
+import { demoPresets, isDemoPresetKey, type DemoPresetKey } from "../../src/db/seed/presets";
+import { seedPreset } from "../../src/db/seed/run";
+import { backfillEmbeddings } from "../../src/features/ai/embeddings";
+import { DEMO_TAGS, nextDemoPreset } from "../../src/features/demo/reset";
 import { sql } from "drizzle-orm";
-import { env } from "../src/lib/env";
-import { getStorage } from "../src/lib/storage";
+import { env } from "../../src/lib/env";
+import { getStorage } from "../../src/lib/storage";
 
 /**
  * `pnpm demo:reset [--preset=haven-dune|us-demo]` (16 §2-3): puts the public demo back to the

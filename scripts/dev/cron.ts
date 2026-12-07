@@ -1,4 +1,4 @@
-import "./_env";
+import "../lib/env";
 
 /**
  * `pnpm dev:cron` — local stand-in for the Worker's every-minute cron trigger.

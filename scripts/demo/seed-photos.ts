@@ -1,7 +1,7 @@
-import "./_env";
+import "../lib/env";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { localDataPath } from "./paths";
+import { localDataPath } from "../lib/paths";
 
 /**
  * `pnpm seed:photos`: downloads real property photos into ~/.propel/seed-photos/<kind>/, with

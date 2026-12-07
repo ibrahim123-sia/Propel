@@ -1,15 +1,15 @@
-import "./_env";
+import "../lib/env";
 import { closeDb, getDb } from "@/db/client";
 import { createProvider, setProviderOverride } from "@/features/ai/config";
 import { suggestedModels } from "@/features/ai/provider-labels";
 import { aiProviderNames, type AiProviderName } from "@/features/ai/types";
 import { patchSettings } from "@/features/settings/mutations";
 import { loadSettings } from "@/features/settings/queries";
-import { evalAgents } from "../tests/ai/agents";
-import { seedEvalWorld } from "../tests/ai/fixtures";
-import { formatReport, loadEvalCases, runEval } from "../tests/ai/runner";
-import { patient } from "./ai-patient";
-import { startTestDatabase } from "./test-db";
+import { evalAgents } from "../../tests/ai/agents";
+import { seedEvalWorld } from "../../tests/ai/fixtures";
+import { formatReport, loadEvalCases, runEval } from "../../tests/ai/runner";
+import { patient } from "./patient";
+import { startTestDatabase } from "../lib/test-db";
 
 /**
  * `pnpm ai:eval`: runs the eval set (tests/ai/cases) against a throwaway in-memory database

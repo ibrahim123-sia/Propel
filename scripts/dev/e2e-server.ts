@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { createRequire } from "node:module";
-import { localDataPath } from "./paths";
-import { startTestDatabase } from "./test-db";
+import { localDataPath } from "../lib/paths";
+import { startTestDatabase } from "../lib/test-db";
 
 /**
  * Starts everything the Playwright suite needs:

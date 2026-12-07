@@ -1,4 +1,4 @@
-import "./_env";
+import "../lib/env";
 import { parseArgs } from "node:util";
 import { closeDb, getDb } from "@/db/client";
 import { embeddingEntityTypes, type EmbeddingEntityType } from "@/db/schema/ai";

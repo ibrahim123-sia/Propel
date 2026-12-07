@@ -1,16 +1,16 @@
-import "./_env";
+import "../lib/env";
 import { writeFileSync } from "node:fs";
-import { closeDb, getDb } from "../src/db/client";
-import { translateTexts } from "../src/features/ai/helpers";
-import { bundleTypes, exportTranslations } from "../src/features/translations/bundle";
+import { closeDb, getDb } from "../../src/db/client";
+import { translateTexts } from "../../src/features/ai/helpers";
+import { bundleTypes, exportTranslations } from "../../src/features/translations/bundle";
 import {
   englishOf,
   savedTranslations,
   translationItems,
   writeTranslation,
-} from "../src/features/translations/admin";
-import type { TranslationValues } from "../src/features/translations/registry";
-import { isSiteLocale, localeEnglishNames } from "../src/lib/i18n/locales";
+} from "../../src/features/translations/admin";
+import type { TranslationValues } from "../../src/features/translations/registry";
+import { isSiteLocale, localeEnglishNames } from "../../src/lib/i18n/locales";
 
 /**
  * `pnpm translate:content <code> [--all] [--export <file>]`: drafts translations of every

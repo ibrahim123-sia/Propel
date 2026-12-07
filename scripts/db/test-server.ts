@@ -1,7 +1,7 @@
-import { startTestDatabase } from "./test-db";
+import { startTestDatabase } from "../lib/test-db";
 
 /**
- * `tsx scripts/test-db-server.ts [port]` — a throwaway, fully migrated in-memory database
+ * `tsx scripts/db/test-server.ts [port]` — a throwaway, fully migrated in-memory database
  * that keeps running (CI uses it for the Workers build, which prerenders against a database).
  */
 const port = Number(process.argv[2] ?? 5433);

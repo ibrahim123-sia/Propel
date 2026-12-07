@@ -16,7 +16,7 @@ import { log } from "@/lib/log";
  * switch the market (Haven & Dune: AED, sq ft <-> Maple & Main: USD, miles). Only with
  * DEMO_MODE=true.
  *
- * The seeding itself lives in `scripts/demo-reset.ts`: it draws photos with sharp, which only
+ * The seeding itself lives in `scripts/demo/reset.ts`: it draws photos with sharp, which only
  * runs on Node and must stay out of the Worker bundle. On a Node host the app runs that script
  * as a child process (the `demo.reset` job, nightly and on "Switch demo market"); on
  * Cloudflare the nightly GitHub Action runs it (.github/workflows/demo-reset.yml) with the
@@ -74,7 +74,7 @@ export async function switchDemoMarket(db: Db, actor: AuditActor): Promise<Switc
   return { preset: target, when: "now" };
 }
 
-/** Runs `scripts/demo-reset.ts` next to the app (Node hosts), then expires the site's caches. */
+/** Runs `scripts/demo/reset.ts` next to the app (Node hosts), then expires the site's caches. */
 async function runResetScript(preset: DemoPresetKey): Promise<{ preset: DemoPresetKey }> {
   const { spawn } = await import(/* turbopackIgnore: true */ "node:child_process");
   const { createRequire } = await import(/* turbopackIgnore: true */ "node:module");
@@ -86,8 +86,8 @@ async function runResetScript(preset: DemoPresetKey): Promise<{ preset: DemoPres
         "--import",
         tsx,
         "--import",
-        "./scripts/register-server-only.mjs",
-        "scripts/demo-reset.ts",
+        "./scripts/lib/register-server-only.mjs",
+        "scripts/demo/reset.ts",
         `--preset=${preset}`,
       ],
       { cwd: process.cwd(), env: process.env, stdio: "inherit" },

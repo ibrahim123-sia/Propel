@@ -101,7 +101,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Start a database for prerendering
         run: |
-          nohup pnpm exec tsx scripts/test-db-server.ts 5433 > test-db.log 2>&1 &
+          nohup pnpm exec tsx scripts/db/test-server.ts 5433 > test-db.log 2>&1 &
           for i in $(seq 1 60); do (echo > /dev/tcp/127.0.0.1/5433) 2>/dev/null && break; sleep 2; done
       - run: scripts/ci/run.sh "OpenNext build" pnpm exec opennextjs-cloudflare build
       - name: Bundle size

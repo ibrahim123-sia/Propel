@@ -1,8 +1,8 @@
-import "./_env";
+import "../lib/env";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { localDataPath } from "./paths";
-import { startPgliteServer } from "./pglite";
+import { localDataPath } from "../lib/paths";
+import { startPgliteServer } from "../lib/pglite";
 
 /**
  * `pnpm db:start` — local database for development.

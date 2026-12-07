@@ -8,7 +8,7 @@ import {
   promptVariables,
   PromptVariableError,
 } from "@/features/ai/prompts";
-import { readPromptSources } from "../../scripts/build-ai-prompts";
+import { readPromptSources } from "../../scripts/ai/build-prompts";
 
 describe("AI prompt files (10 §6)", () => {
   it("the bundle matches the .md files (run `pnpm ai:prompts` after editing one)", () => {

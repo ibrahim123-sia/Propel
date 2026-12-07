@@ -209,9 +209,13 @@ users, bulk exports and publishing are not available to the AI at all.
 | `pnpm db:seed [--reset]`                                 | Load the demo agency                                            |
 | `pnpm db:reset --yes`                                    | Drop everything and re-apply migrations (refuses in production) |
 | `pnpm admin:create --email … [--name …]`                 | Create or promote an admin                                      |
+| `pnpm setup:fresh` / `pnpm health`                       | Set up an empty install / check a running install               |
 | `pnpm dev:cron`                                          | Call the cron endpoint every minute (stands in for the Worker)  |
 | `pnpm ai:eval`                                           | Run the AI eval set (`AI_EVAL_PROVIDER=groq` etc. for a model)  |
 | `pnpm demo:reset [--preset=…]`                           | Reseed the public demo (`DEMO_MODE=true`, `DEMO_PASSWORD`)      |
+| `pnpm demo:remove`                                       | Remove the demo data before going live                          |
+| `pnpm translate:content <code>`                          | Translate the site content into a language with the AI          |
+| `pnpm translations:export <code> <file>`                 | Export a language's content translations as JSON                |
 | `pnpm ai:backfill` / `pnpm ai:prompts`                   | Rebuild the search index / bundle the prompt files              |
 | `pnpm lint` / `pnpm typecheck` / `pnpm format:check`     | Quality checks                                                  |
 | `pnpm test:unit` / `pnpm test:integration` / `pnpm test` | Vitest (integration tests use an in-memory database)            |
@@ -287,7 +291,7 @@ only allows in Developer Mode.
 
 ```
 src/
-  app/          routes: (site) public website, (account) customer area, admin portal, api
+  app/          routes: [lang] public website and customer area (one folder per language), admin portal, api
   components/   ui (shadcn), site (with the page-builder sections), account, admin, maps, forms
   features/     one folder per domain module: queries, actions, validation, jobs, the AI layer
   db/           Drizzle schema, migrations and the demo seed
@@ -296,7 +300,19 @@ src/
   emails/       React Email templates
   worker/       Cloudflare Worker entry (queue consumer and cron)
   middleware.ts edge middleware (sign-in redirect, visitor id, redirects, CSP)
-scripts/        local database, test database, setup and CI helpers
+scripts/
+  setup/        fresh install, first admin, health check
+  db/           local and test database servers, reset
+  demo/         demo reset and removal, seed photos
+  ai/           prompt bundle, search index backfill, eval set
+  i18n/         content translation and export
+  dev/          local cron, e2e server, screenshot and console checks
+  ci/           CI step runner
+  lib/          shared helpers (env loading, paths, PGlite, test database)
+deploy/         the Workers redirect to the Vercel demo
+docs/           install, admin, architecture, operations, handover and customizing guides
+patches/        pnpm patches for Next.js and OpenNext
+public/         static files (favicon, service worker, offline page)
 tests/          unit, integration, end-to-end and AI eval tests
 .github/        CI workflow, issue and pull request templates, contributing and security guides
 ```

@@ -1,4 +1,4 @@
-import "../../../scripts/_env";
+import "../../../scripts/lib/env";
 import { parseArgs } from "node:util";
 import { and, like, ne } from "drizzle-orm";
 import { users } from "@/db/schema/auth";

@@ -1,4 +1,4 @@
-import "../../scripts/_env";
+import "../../scripts/lib/env";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { closeDb, getDb } from "./client";
 

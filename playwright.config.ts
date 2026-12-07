@@ -6,7 +6,7 @@ const devMode = process.env.E2E_MODE !== "prod";
 
 /**
  * End-to-end tests (14 §6). One shared database, so tests run one at a time.
- * `pnpm test:e2e` starts the e2e database + app via scripts/e2e-server.ts.
+ * `pnpm test:e2e` starts the e2e database + app via scripts/dev/e2e-server.ts.
  */
 export default defineConfig({
   testDir: "tests/e2e",
@@ -44,7 +44,7 @@ export default defineConfig({
     { name: "phone", use: { ...devices["Pixel 7"] }, grep: /@phone/ },
   ],
   webServer: {
-    command: "pnpm exec tsx scripts/e2e-server.ts",
+    command: "pnpm exec tsx scripts/dev/e2e-server.ts",
     url: `http://localhost:${port}/api/health`,
     timeout: 600_000,
     reuseExistingServer: !process.env.CI,

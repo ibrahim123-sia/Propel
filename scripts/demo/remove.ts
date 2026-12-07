@@ -1,7 +1,7 @@
-import "./_env";
-import { closeDb, getDb } from "../src/db/client";
-import { removeDemoData } from "../src/db/seed/empty";
-import { env } from "../src/lib/env";
+import "../lib/env";
+import { closeDb, getDb } from "../../src/db/client";
+import { removeDemoData } from "../../src/db/seed/empty";
+import { env } from "../../src/lib/env";
 
 /**
  * `pnpm demo:remove --yes` — deletes the demo data (listings, leads, pages, people and the

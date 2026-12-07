@@ -1,7 +1,7 @@
-import "./_env";
+import "../lib/env";
 import { writeFileSync } from "node:fs";
-import { closeDb, getDb } from "../src/db/client";
-import { exportTranslations } from "../src/features/translations/bundle";
+import { closeDb, getDb } from "../../src/db/client";
+import { exportTranslations } from "../../src/features/translations/bundle";
 
 /** `pnpm translations:export <code> <file>`: saved translations to a file (see translate:content). */
 const [locale, file] = process.argv.slice(2);

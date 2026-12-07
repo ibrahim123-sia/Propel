@@ -1,9 +1,12 @@
-import "./_env";
+import "../lib/env";
 import { parseArgs } from "node:util";
-import { closeDb, getDb } from "../src/db/client";
-import { runMigrations } from "../src/db/migrate";
-import { setUpBaseData } from "../src/db/seed/empty";
-import { createOrPromoteAdmin, generatePassword } from "../src/features/admin-users/create-admin";
+import { closeDb, getDb } from "../../src/db/client";
+import { runMigrations } from "../../src/db/migrate";
+import { setUpBaseData } from "../../src/db/seed/empty";
+import {
+  createOrPromoteAdmin,
+  generatePassword,
+} from "../../src/features/admin-users/create-admin";
 
 /**
  * `pnpm setup:fresh [--admin-email owner@agency.com] [--admin-name "Owner"]` — a new agency's

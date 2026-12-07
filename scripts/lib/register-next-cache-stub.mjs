@@ -2,7 +2,7 @@
  * Lets offline tsx scripts (the AI eval) call public data loaders that use Cache Components.
  * Outside a Next server `cacheLife()` and `cacheTag()` throw, so `next/cache` becomes no-ops
  * here, as in the Vitest setup (tests/setup/next-mocks.ts). Never used by the app itself.
- * Use: tsx --import ./scripts/register-server-only.mjs --import ./scripts/register-next-cache-stub.mjs <script>
+ * Use: tsx --import ./scripts/lib/register-server-only.mjs --import ./scripts/lib/register-next-cache-stub.mjs <script>
  */
 import { register } from "node:module";
 

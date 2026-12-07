@@ -7,7 +7,7 @@ import type { Picture } from "./images";
 
 /**
  * Real photos for the demo listings, when `pnpm seed:photos` has downloaded them (CC0 photos
- * free to use; see scripts/seed-photos.ts): ~/.propel/seed-photos/<kind>/*.jpg with
+ * free to use; see scripts/demo/seed-photos.ts): ~/.propel/seed-photos/<kind>/*.jpg with
  * credits.json. Without them the seed draws its placeholder scenes as before.
  */
 

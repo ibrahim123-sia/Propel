@@ -2,7 +2,7 @@ import { inject, describe, expect, it, afterAll } from "vitest";
 import { Client, Pool } from "pg";
 
 /**
- * Locks in the wire-protocol behaviour of scripts/pglite.ts (the local/test database).
+ * Locks in the wire-protocol behaviour of scripts/lib/pglite.ts (the local/test database).
  * A regression here means silently wrong query results after an error.
  */
 const url = inject("databaseUrl");
