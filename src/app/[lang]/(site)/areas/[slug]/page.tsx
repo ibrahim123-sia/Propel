@@ -24,7 +24,7 @@ import { fillTitlePattern } from "@/features/site/seo";
 import { siteOrigin, siteUrl } from "@/features/site/url";
 import { format } from "@/lib/i18n";
 
-import { areaUnitLabels, perAreaFromSqm } from "@/lib/units";
+import { areaUnitLabel, perAreaFromSqm } from "@/lib/units";
 import { shareImage } from "@/features/og/cards";
 import { texts } from "@/lib/i18n/server";
 
@@ -59,7 +59,7 @@ export async function generateMetadata(
 
 /** /areas/[slug] (06 §7): the guide, live numbers, places, homes, projects and questions. */
 export default async function AreaGuidePage(props: PageProps<"/[lang]/areas/[slug]">) {
-  const { content, pages } = await texts();
+  const { content, pages, search } = await texts();
   const { slug } = await props.params;
   const found = await getPublicGuide(slug);
   const g = found && (await localizeGuides([found]))[0]!;
@@ -137,7 +137,7 @@ export default async function AreaGuidePage(props: PageProps<"/[lang]/areas/[slu
             {g.average && (
               <div className="rounded-[20px] bg-surface p-5 shadow-soft">
                 <dt className="text-[13.5px] text-text-muted">
-                  {format(t.averagePrice, { unit: areaUnitLabels[market.areaUnit] })}
+                  {format(t.averagePrice, { unit: areaUnitLabel(market.areaUnit, search.units) })}
                 </dt>
                 <dd className="mt-1">
                   <PriceTag

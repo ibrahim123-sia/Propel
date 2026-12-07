@@ -22,7 +22,7 @@ export async function ProjectCard({
   priority?: boolean;
   headingLevel?: 2 | 3;
 }) {
-  const { pages } = await texts();
+  const { pages, search } = await texts();
   const t = pages.projects;
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const href = `/projects/${p.slug}`;
@@ -78,7 +78,7 @@ export async function ProjectCard({
           {p.handover && (
             <p className="flex items-center gap-1">
               <CalendarClockIcon className="size-3.5" aria-hidden />
-              {format(t.handoverLabel, { when: handoverLabel(p.handover) })}
+              {format(t.handoverLabel, { when: handoverLabel(p.handover, search.card.quarter) })}
             </p>
           )}
           {p.unitTypes && <p>{p.unitTypes}</p>}

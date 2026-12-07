@@ -24,7 +24,7 @@ export function NearbyList({
   distanceUnit: DistanceUnit;
   icons: Record<string, ReactNode>;
 }) {
-  const { property: t } = useTexts();
+  const { property: t, search } = useTexts();
   const [category, setCategory] = useState<PoiCategory | null>(null);
   if (places.length === 0)
     return <p className="text-[14.5px] text-text-muted">{t.location.empty}</p>;
@@ -79,12 +79,12 @@ export function NearbyList({
                     <span className="shrink-0 text-end text-[13.5px] text-text-muted tabular">
                       {p.overrideText ?? (
                         <>
-                          {formatDistance(p.distanceM, distanceUnit)}
+                          {formatDistance(p.distanceM, distanceUnit, search.units)}
                           {seconds != null && (
                             <>
                               {" · "}
                               {format(mode === "walk" ? t.location.walk : t.location.drive, {
-                                time: formatDuration(seconds),
+                                time: formatDuration(seconds, search.units),
                               })}
                             </>
                           )}

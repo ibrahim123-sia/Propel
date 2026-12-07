@@ -2,6 +2,10 @@
  * Areas are stored in m² and distances in metres; the admin and the site use the units from
  * Settings -> Market (05 §5, 04 §3). Conversions happen at the edges only.
  */
+import { search } from "./i18n/dictionaries/search";
+
+const englishUnits = search.units;
+
 export type AreaUnit = "sqft" | "sqm";
 export type DistanceUnit = "km" | "mi";
 
@@ -30,24 +34,39 @@ export const areaInputValue = (sqm: number | null, unit: AreaUnit): number | nul
 const whole = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
 const oneDecimal = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
 
+/** Unit words of the page's language (`texts().search.units`); English by default. */
+export type UnitWords = { readonly [K in keyof typeof englishUnits]: string };
+
+const fill = (template: string, values: Record<string, string | number>) =>
+  template.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));
+
+/** "sq ft" or "m²" in the page's words. */
+export const areaUnitLabel = (unit: AreaUnit, w: UnitWords = englishUnits): string =>
+  unit === "sqft" ? w.sqft : w.sqm;
+
 /** "1,200 sq ft", "111.5 m²". */
-export function formatArea(sqm: number, unit: AreaUnit): string {
+export function formatArea(sqm: number, unit: AreaUnit, w: UnitWords = englishUnits): string {
   const v = areaFromSqm(sqm, unit);
-  return `${(unit === "sqft" ? whole : oneDecimal).format(v)} ${areaUnitLabels[unit]}`;
+  return `${(unit === "sqft" ? whole : oneDecimal).format(v)} ${unit === "sqft" ? w.sqft : w.sqm}`;
 }
 
 /** "850 m", "1.2 km", "0.4 mi". */
-export function formatDistance(metres: number, unit: DistanceUnit): string {
-  if (unit === "mi") return `${oneDecimal.format(Math.max(0.1, metres / M_PER_MI))} mi`;
-  if (metres < 1000) return `${whole.format(Math.max(10, Math.round(metres / 10) * 10))} m`;
-  return `${oneDecimal.format(metres / 1000)} km`;
+export function formatDistance(
+  metres: number,
+  unit: DistanceUnit,
+  w: UnitWords = englishUnits,
+): string {
+  if (unit === "mi") return fill(w.mi, { n: oneDecimal.format(Math.max(0.1, metres / M_PER_MI)) });
+  if (metres < 1000)
+    return fill(w.m, { n: whole.format(Math.max(10, Math.round(metres / 10) * 10)) });
+  return fill(w.km, { n: oneDecimal.format(metres / 1000) });
 }
 
 /** "4 min", "1 h 5 min". */
-export function formatDuration(seconds: number): string {
+export function formatDuration(seconds: number, w: UnitWords = englishUnits): string {
   const minutes = Math.max(1, Math.round(seconds / 60));
-  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 60) return fill(w.min, { n: minutes });
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  return m ? `${h} h ${m} min` : `${h} h`;
+  return m ? fill(w.hoursMinutes, { h, m }) : fill(w.hours, { h });
 }

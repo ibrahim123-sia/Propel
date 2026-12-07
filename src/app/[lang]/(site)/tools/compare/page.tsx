@@ -24,13 +24,14 @@ import { displayPrice, toBaseMinor, type Rates } from "@/lib/currency-display";
 import { format } from "@/lib/i18n";
 
 import {
-  areaUnitLabels,
+  areaUnitLabel,
   formatArea,
   formatDistance,
   formatDuration,
   perAreaFromSqm,
   type AreaUnit,
   type DistanceUnit,
+  type UnitWords,
 } from "@/lib/units";
 import { texts } from "@/lib/i18n/server";
 import type { Texts } from "@/lib/i18n/texts";
@@ -51,9 +52,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const longDate = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" });
 
-function handoverText(value: string): string {
+function handoverText(value: string, quarter: string): string {
   const m = value.match(/^(\d{4})-(\d{2})-\d{2}$/);
-  return m ? `Q${Math.ceil(Number(m[2]) / 3)} ${m[1]}` : value;
+  return m ? format(quarter, { quarter: Math.ceil(Number(m[2]) / 3), year: m[1]! }) : value;
 }
 
 type CompareText = Texts["compare"];
@@ -93,24 +94,29 @@ function numbers(i: CompareItem, rates: Rates): CompareNumbers {
   };
 }
 
-function sizeText(i: CompareItem, unit: AreaUnit): string {
+function sizeText(i: CompareItem, unit: AreaUnit, w: UnitWords): string {
   if (i.sizeMin == null) return "—";
   if (i.sizeMax != null && Math.round(i.sizeMax) !== Math.round(i.sizeMin))
-    return `${formatArea(i.sizeMin, unit).split(" ")[0]}–${formatArea(i.sizeMax, unit)}`;
-  return formatArea(i.sizeMin, unit);
+    return `${formatArea(i.sizeMin, unit, w).split(" ")[0]}–${formatArea(i.sizeMax, unit, w)}`;
+  return formatArea(i.sizeMin, unit, w);
 }
 
-function place(p: NearestPlace | null, unit: DistanceUnit, t: CompareText): ReactNode {
+function place(
+  p: NearestPlace | null,
+  unit: DistanceUnit,
+  t: CompareText,
+  w: UnitWords,
+): ReactNode {
   if (!p) return "—";
   const time =
     p.seconds != null
-      ? format(p.mode === "walk" ? t.walkTime : t.driveTime, { time: formatDuration(p.seconds) })
+      ? format(p.mode === "walk" ? t.walkTime : t.driveTime, { time: formatDuration(p.seconds, w) })
       : null;
   return (
     <>
       <span className="block font-medium text-ink">{p.name}</span>
       <span className="block text-[13px] text-text-muted">
-        {p.overrideText ?? [formatDistance(p.distanceM, unit), time].filter(Boolean).join(" · ")}
+        {p.overrideText ?? [formatDistance(p.distanceM, unit, w), time].filter(Boolean).join(" · ")}
       </span>
     </>
   );
@@ -134,7 +140,7 @@ async function ownIds(): Promise<{ ids: string[]; accountEmail: string | null }>
  * On phones the table scrolls sideways with the row names kept in view.
  */
 export default async function ComparePage(props: PageProps<"/[lang]/tools/compare">) {
-  const { compare: t } = await texts();
+  const { compare: t, search: words } = await texts();
   const search = await props.searchParams;
   const shared = search.ids !== undefined;
   const own = shared ? null : await ownIds();
@@ -151,7 +157,7 @@ export default async function ComparePage(props: PageProps<"/[lang]/tools/compar
     getSettings("market"),
   ]);
   const ctx: Ctx = { code, rates, areaUnit: market.areaUnit, distanceUnit: market.distanceUnit };
-  const unit = areaUnitLabels[ctx.areaUnit];
+  const unit = areaUnitLabel(ctx.areaUnit, words.units);
   const best = compareHighlights(items.map((i) => numbers(i, rates)));
 
   if (items.length === 0)
@@ -216,12 +222,16 @@ export default async function ComparePage(props: PageProps<"/[lang]/tools/compar
       label: t.rows.baths,
       cells: items.map((i) => (i.baths == null ? "—" : String(i.baths))),
     },
-    { key: "size", label: t.rows.size, cells: items.map((i) => sizeText(i, ctx.areaUnit)) },
+    {
+      key: "size",
+      label: t.rows.size,
+      cells: items.map((i) => sizeText(i, ctx.areaUnit, words.units)),
+    },
     { key: "area", label: t.rows.area, cells: items.map((i) => i.areaName ?? "—") },
     {
       key: "handover",
       label: t.rows.handover,
-      cells: items.map((i) => (i.handover ? handoverText(i.handover) : "—")),
+      cells: items.map((i) => (i.handover ? handoverText(i.handover, words.card.quarter) : "—")),
     },
     { key: "plan", label: t.rows.plan, cells: items.map((i) => i.planLabel ?? "—") },
     {
@@ -253,19 +263,19 @@ export default async function ComparePage(props: PageProps<"/[lang]/tools/compar
       key: "school",
       label: t.rows.school,
       best: "school",
-      cells: items.map((i) => place(i.nearest.school, ctx.distanceUnit, t)),
+      cells: items.map((i) => place(i.nearest.school, ctx.distanceUnit, t, words.units)),
     },
     {
       key: "transport",
       label: t.rows.transport,
       best: "transport",
-      cells: items.map((i) => place(i.nearest.transport, ctx.distanceUnit, t)),
+      cells: items.map((i) => place(i.nearest.transport, ctx.distanceUnit, t, words.units)),
     },
     {
       key: "shopping",
       label: t.rows.shopping,
       best: "shopping",
-      cells: items.map((i) => place(i.nearest.shopping, ctx.distanceUnit, t)),
+      cells: items.map((i) => place(i.nearest.shopping, ctx.distanceUnit, t, words.units)),
     },
     ...facilityNames.map((name) => ({
       key: `facility:${name}`,

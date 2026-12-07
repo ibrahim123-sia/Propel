@@ -5,7 +5,7 @@ import type { PublicListing } from "@/features/listings/public";
 import { displayPrice } from "@/lib/currency-display";
 import { format } from "@/lib/i18n";
 
-import { areaUnitLabels, perAreaFromSqm } from "@/lib/units";
+import { areaUnitLabel, perAreaFromSqm } from "@/lib/units";
 import { verifiedDate, type PageContext } from "./blocks";
 import { ContactActions, type ContactInfo } from "./contact-actions";
 import { InquiryForm } from "./inquiry-form";
@@ -28,7 +28,7 @@ export async function ContactCard({
   info: ContactInfo;
   agencyName: string;
 }) {
-  const { property: t } = await texts();
+  const { property: t, search } = await texts();
   const perArea =
     l.price != null && l.size
       ? displayPrice(
@@ -56,7 +56,10 @@ export async function ContactCard({
           />
           {perArea && l.purpose === "sale" && (
             <p className="text-[13.5px] text-text-muted tabular">
-              {format(t.contact.perArea, { amount: perArea, unit: areaUnitLabels[ctx.areaUnit] })}
+              {format(t.contact.perArea, {
+                amount: perArea,
+                unit: areaUnitLabel(ctx.areaUnit, search.units),
+              })}
             </p>
           )}
         </div>

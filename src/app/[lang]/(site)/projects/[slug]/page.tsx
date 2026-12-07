@@ -30,7 +30,13 @@ import { formatFor } from "@/features/properties/format";
 import type { Rates } from "@/lib/currency-display";
 import { format } from "@/lib/i18n";
 import { Icon } from "@/lib/icons";
-import { formatArea, formatDistance, formatDuration, type AreaUnit } from "@/lib/units";
+import {
+  formatArea,
+  formatDistance,
+  formatDuration,
+  type AreaUnit,
+  type UnitWords,
+} from "@/lib/units";
 import { redirectIfMoved } from "@/features/seo/serve";
 import { shareImage } from "@/features/og/cards";
 import { texts } from "@/lib/i18n/server";
@@ -83,11 +89,11 @@ function projectDescription(p: PublicProject): string {
   );
 }
 
-function sizeRange(min: number | null, max: number | null, unit: AreaUnit): string {
+function sizeRange(min: number | null, max: number | null, unit: AreaUnit, w: UnitWords): string {
   if (min == null && max == null) return "—";
   if (min != null && max != null && Math.round(min) !== Math.round(max))
-    return `${formatArea(min, unit).split(" ")[0]}–${formatArea(max, unit)}`;
-  return formatArea((min ?? max)!, unit);
+    return `${formatArea(min, unit, w).split(" ")[0]}–${formatArea(max, unit, w)}`;
+  return formatArea((min ?? max)!, unit, w);
 }
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
@@ -101,7 +107,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 
 /** /projects/[slug] (06 §6). Only published projects; others are a 404. */
 export default async function ProjectPage(props: PageProps<"/[lang]/projects/[slug]">) {
-  const { pages } = await texts();
+  const { pages, search } = await texts();
   const { slug } = await props.params;
   const p = await getPublicProject(slug);
   if (!p) {
@@ -198,7 +204,9 @@ export default async function ProjectPage(props: PageProps<"/[lang]/projects/[sl
             <dl className="grid grid-cols-2 gap-6 rounded-[20px] bg-surface p-6 shadow-soft md:grid-cols-4">
               {p.developer && <Fact label={t.factDeveloper}>{p.developer.name}</Fact>}
               {area && <Fact label={t.factLocation}>{area.name}</Fact>}
-              {p.handover && <Fact label={t.factHandover}>{handoverLabel(p.handover)}</Fact>}
+              {p.handover && (
+                <Fact label={t.factHandover}>{handoverLabel(p.handover, search.card.quarter)}</Fact>
+              )}
               <Fact label={t.factStartingPrice}>
                 <PriceTag
                   price={p.startingPrice}
@@ -314,7 +322,7 @@ export default async function ProjectPage(props: PageProps<"/[lang]/projects/[sl
                           {u.beds == null ? "—" : u.beds === 0 ? t.studio : u.beds}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
-                          {sizeRange(u.sizeMin, u.sizeMax, market.areaUnit)}
+                          {sizeRange(u.sizeMin, u.sizeMax, market.areaUnit, search.units)}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           {u.priceFrom != null ? (
@@ -445,8 +453,8 @@ export default async function ProjectPage(props: PageProps<"/[lang]/projects/[sl
                             <span className="shrink-0 text-end text-text-muted tabular">
                               {n.overrideText ??
                                 (n.seconds
-                                  ? `${formatDuration(n.seconds)} ${n.mode === "walk" ? pages.nearby.walk : pages.nearby.drive}`
-                                  : formatDistance(n.distanceM, market.distanceUnit))}
+                                  ? `${formatDuration(n.seconds, search.units)} ${n.mode === "walk" ? pages.nearby.walk : pages.nearby.drive}`
+                                  : formatDistance(n.distanceM, market.distanceUnit, search.units))}
                             </span>
                           </li>
                         ))}

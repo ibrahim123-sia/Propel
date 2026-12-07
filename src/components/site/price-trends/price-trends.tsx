@@ -5,7 +5,7 @@ import { getSettings } from "@/features/settings/queries";
 import { format } from "@/lib/i18n";
 
 import { formatMoney, type CurrencyFormat } from "@/lib/money";
-import { areaUnitLabels, perAreaFromSqm, type AreaUnit } from "@/lib/units";
+import { areaUnitLabel, perAreaFromSqm, type AreaUnit } from "@/lib/units";
 import { texts } from "@/lib/i18n/server";
 
 const monthLabel = (period: string) =>
@@ -127,8 +127,8 @@ async function PurposeTrend({
   area: string;
   units: Units;
 }) {
-  const { priceTrends: t } = await texts();
-  const unitLabel = areaUnitLabels[units.unit];
+  const { priceTrends: t, search } = await texts();
+  const unitLabel = areaUnitLabel(units.unit, search.units);
   const what =
     purpose === "rent"
       ? format(t.perUnitRent, { unit: unitLabel, period: t.periods[units.rentPeriod] })

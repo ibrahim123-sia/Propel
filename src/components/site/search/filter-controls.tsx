@@ -21,7 +21,7 @@ import { displayPrice, type Rates } from "@/lib/currency-display";
 import { format } from "@/lib/i18n";
 import type { SearchDictionary } from "@/lib/i18n/dictionaries/search";
 import type { CurrencyFormat } from "@/lib/money";
-import { areaUnitLabels, type AreaUnit } from "@/lib/units";
+import { areaUnitLabel, type AreaUnit } from "@/lib/units";
 import { useTexts } from "@/components/i18n/texts";
 
 export type FilterContext = {
@@ -369,7 +369,7 @@ export function AllFilters({
   ctx: FilterContext;
 }) {
   const { search: t } = useTexts();
-  const unit = areaUnitLabels[ctx.areaUnit];
+  const unit = areaUnitLabel(ctx.areaUnit, t.units);
   const keywordId = useId();
   const offPlan = f.completion === "off_plan";
   // Rentals and off-plan can be switched off (Settings -> Modules).

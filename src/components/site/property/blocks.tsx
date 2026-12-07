@@ -11,7 +11,7 @@ import { displayPrice, type Rates } from "@/lib/currency-display";
 import { Icon } from "@/lib/icons";
 import { format } from "@/lib/i18n";
 
-import { formatArea, perAreaFromSqm, areaUnitLabels, type AreaUnit } from "@/lib/units";
+import { formatArea, perAreaFromSqm, areaUnitLabel, type AreaUnit } from "@/lib/units";
 import { ReadMore } from "./read-more";
 import { texts } from "@/lib/i18n/server";
 
@@ -80,7 +80,7 @@ export async function StatusBanner({ listing }: { listing: PublicListing }) {
 /* 4. Facts bar --------------------------------------------------------------- */
 
 export async function FactsBar({ listing: l, ctx }: { listing: PublicListing; ctx: PageContext }) {
-  const { property: t } = await texts();
+  const { property: t, search } = await texts();
   const hidden = new Set<string>(l.type?.hidden ?? []);
   const facts: Array<{ label: string; value: string }> = [];
   if (l.beds != null && !hidden.has("beds"))
@@ -88,9 +88,9 @@ export async function FactsBar({ listing: l, ctx }: { listing: PublicListing; ct
   if (l.baths != null && !hidden.has("baths"))
     facts.push({ label: t.facts.baths, value: String(l.baths) });
   if (l.size != null && !hidden.has("size"))
-    facts.push({ label: t.facts.size, value: formatArea(l.size, ctx.areaUnit) });
+    facts.push({ label: t.facts.size, value: formatArea(l.size, ctx.areaUnit, search.units) });
   if (l.plotSize != null && !hidden.has("plotSize"))
-    facts.push({ label: t.facts.plot, value: formatArea(l.plotSize, ctx.areaUnit) });
+    facts.push({ label: t.facts.plot, value: formatArea(l.plotSize, ctx.areaUnit, search.units) });
   if (l.purpose === "rent" && l.rentPaymentOptions.length)
     facts.push({
       label: t.facts.payments,
@@ -177,9 +177,9 @@ export async function DetailsTable({
   listing: PublicListing;
   ctx: PageContext;
 }) {
-  const { property: t } = await texts();
+  const { property: t, search } = await texts();
   const hidden = new Set<string>(l.type?.hidden ?? []);
-  const unit = areaUnitLabels[ctx.areaUnit];
+  const unit = areaUnitLabel(ctx.areaUnit, search.units);
   const rows: Array<[string, string]> = [];
   if (l.type) rows.push([t.details.type, l.type.name]);
   rows.push([t.details.reference, l.reference]);
@@ -187,7 +187,7 @@ export async function DetailsTable({
     t.details.completion,
     l.completion === "off_plan" ? t.details.offPlan : t.details.ready,
   ]);
-  if (l.handover) rows.push([t.details.handover, handoverLabel(l.handover)]);
+  if (l.handover) rows.push([t.details.handover, handoverLabel(l.handover, search.card.quarter)]);
   if (l.completion === "off_plan" && l.constructionProgress != null)
     rows.push([t.details.progress, format(t.details.progressValue, { n: l.constructionProgress })]);
   if (l.yearBuilt) rows.push([t.details.yearBuilt, String(l.yearBuilt)]);
@@ -453,7 +453,7 @@ export async function PriceHistory({
 /* 14. Project ---------------------------------------------------------------- */
 
 export async function ProjectBlock({ listing: l }: { listing: PublicListing }) {
-  const { property: t } = await texts();
+  const { property: t, search } = await texts();
   const p = l.project;
   if (!p) return null;
   const href = p.published ? `/projects/${p.slug}` : null;
@@ -472,7 +472,8 @@ export async function ProjectBlock({ listing: l }: { listing: PublicListing }) {
         {[
           p.developerName && format(t.project.developer, { name: p.developerName }),
           p.progress != null && format(t.project.progress, { n: p.progress }),
-          p.handover && format(t.project.handover, { when: handoverLabel(p.handover) }),
+          p.handover &&
+            format(t.project.handover, { when: handoverLabel(p.handover, search.card.quarter) }),
         ]
           .filter(Boolean)
           .join(" · ")}

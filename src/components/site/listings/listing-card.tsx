@@ -19,14 +19,16 @@ import { textsFor } from "@/lib/i18n/texts";
 
 import { VerifiedAgo } from "./verified-ago";
 
-/** "Q3 2027" for a date; quarter texts as they are. */
-export function handoverLabel(value: string): string {
+/** "Q3 2027" for a date (`quarter`: the page's words); quarter texts as they are. */
+export function handoverLabel(value: string, quarter = "Q{quarter} {year}"): string {
   const m = value.match(/^(\d{4})-(\d{2})-\d{2}$/);
-  return m ? `Q${Math.ceil(Number(m[2]) / 3)} ${m[1]}` : value;
+  return m ? format(quarter, { quarter: Math.ceil(Number(m[2]) / 3), year: m[1]! }) : value;
 }
 
-export const bedsText = (beds: number) =>
-  beds === 0 ? "Studio" : `${beds} ${beds === 1 ? "bed" : "beds"}`;
+type CardWords = ReturnType<typeof textsFor>["search"]["card"];
+
+export const bedsText = (beds: number, w: CardWords = textsFor("en").search.card) =>
+  beds === 0 ? w.studio : beds === 1 ? w.bedOne : format(w.bedMany, { count: beds });
 
 export type CardContext = {
   visitorCurrency: string;
@@ -60,6 +62,7 @@ export function ListingCard({
   headingLevel?: 2 | 3;
 }) {
   const { search: t } = textsFor(ctx.locale ?? "en");
+  const w = t.card;
   const href = localePath(ctx.locale ?? "en", `/property/${l.slug}`);
   const title = ctx.titles?.[l.id] ?? l.title;
   const Heading = headingLevel === 2 ? "h2" : "h3";
@@ -72,8 +75,8 @@ export function ListingCard({
   const nearby = l.nearby
     ? `${l.nearby.typeName} · ${
         l.nearby.seconds
-          ? `${formatDuration(l.nearby.seconds)} ${l.nearby.mode === "walk" ? "walk" : "drive"}`
-          : formatDistance(l.nearby.distanceM, ctx.distanceUnit)
+          ? `${formatDuration(l.nearby.seconds, t.units)} ${l.nearby.mode === "walk" ? t.commute.walk : t.commute.drive}`
+          : formatDistance(l.nearby.distanceM, ctx.distanceUnit, t.units)
       }`
     : null;
 
@@ -124,7 +127,7 @@ export function ListingCard({
         </div>
         {l.photos.length > 1 && (
           <span className="pointer-events-none absolute end-3 bottom-3 rounded-full bg-ink/70 px-2 py-0.5 text-[11.5px] font-medium text-surface">
-            {l.photos.length} photos
+            {format(w.photos, { count: l.photos.length })}
           </span>
         )}
       </div>
@@ -154,24 +157,24 @@ export function ListingCard({
         )}
         <ul
           className="flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] text-text"
-          aria-label="Key facts"
+          aria-label={w.keyFacts}
         >
           {l.beds != null && (
             <li className="flex items-center gap-1">
               <BedDoubleIcon className="size-4 text-text-muted" aria-hidden />
-              {bedsText(l.beds)}
+              {bedsText(l.beds, w)}
             </li>
           )}
           {l.baths != null && (
             <li className="flex items-center gap-1">
               <BathIcon className="size-4 text-text-muted" aria-hidden />
-              {l.baths} {l.baths === 1 ? "bath" : "baths"}
+              {l.baths === 1 ? w.bathOne : format(w.bathMany, { count: l.baths })}
             </li>
           )}
           {l.size != null && (
             <li className="flex items-center gap-1">
               <RulerIcon className="size-4 text-text-muted" aria-hidden />
-              {formatArea(l.size, ctx.areaUnit)}
+              {formatArea(l.size, ctx.areaUnit, t.units)}
             </li>
           )}
         </ul>
@@ -186,12 +189,14 @@ export function ListingCard({
                 })}
               </p>
             )}
-            {l.handover && <p>Handover {handoverLabel(l.handover)}</p>}
+            {l.handover && (
+              <p>{format(w.handover, { when: handoverLabel(l.handover, w.quarter) })}</p>
+            )}
             {nearby && <p>{nearby}</p>}
             {l.verifiedAt && (
               <p className="flex items-center gap-1 text-success">
                 <BadgeCheckIcon className="size-3.5" aria-hidden />
-                <VerifiedAgo iso={l.verifiedAt} />
+                <VerifiedAgo iso={l.verifiedAt} words={w} locale={ctx.locale ?? "en"} />
               </p>
             )}
           </div>

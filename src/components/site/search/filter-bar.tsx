@@ -15,7 +15,7 @@ import type { Rates } from "@/lib/currency-display";
 import { format } from "@/lib/i18n";
 
 import type { CurrencyFormat } from "@/lib/money";
-import { areaUnitLabels, type AreaUnit } from "@/lib/units";
+import { areaUnitLabel, type AreaUnit } from "@/lib/units";
 import {
   BedsField,
   FilterPopover,
@@ -180,7 +180,9 @@ export function FilterBar({
           >
             {searchSorts.map((s) => (
               <option key={s} value={s}>
-                {s === "ppa" ? format(t.sort.ppa, { unit: areaUnitLabels[areaUnit] }) : t.sort[s]}
+                {s === "ppa"
+                  ? format(t.sort.ppa, { unit: areaUnitLabel(areaUnit, t.units) })
+                  : t.sort[s]}
               </option>
             ))}
           </select>

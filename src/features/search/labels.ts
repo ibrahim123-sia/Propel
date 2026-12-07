@@ -1,7 +1,7 @@
 import { search as english } from "@/lib/i18n/dictionaries/search";
 import { format } from "@/lib/i18n";
 import { formatMoney, type CurrencyFormat } from "@/lib/money";
-import { areaUnitLabels, type AreaUnit } from "@/lib/units";
+import { areaUnitLabel, type AreaUnit } from "@/lib/units";
 import { PAGE_SIZE, searchHref, searchPath, type SearchFilters } from "./params";
 
 /**
@@ -188,7 +188,7 @@ export function searchChips(
       remove: reset({ baths: null }),
     });
   if (f.smin !== null || f.smax !== null) {
-    const u = areaUnitLabels[units.areaUnit];
+    const u = areaUnitLabel(units.areaUnit, w.units);
     const n = (v: number) => `${v.toLocaleString("en")} ${u}`;
     const label =
       f.smin !== null && f.smax !== null

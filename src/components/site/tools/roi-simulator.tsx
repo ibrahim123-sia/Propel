@@ -29,7 +29,7 @@ import { formatPct, roiAssumptions } from "@/features/tools/roi-text";
 import { format } from "@/lib/i18n";
 
 import { formatMoney, type CurrencyFormat } from "@/lib/money";
-import { areaUnitLabels, type AreaUnit } from "@/lib/units";
+import { areaUnitLabel, type AreaUnit } from "@/lib/units";
 import { LineChart } from "./charts";
 import { CalcMoney, CalcNumber, ResultTile } from "./fields";
 import { ShareLink, useCalculatorUrl } from "./share-link";
@@ -63,7 +63,7 @@ export function RoiSimulator({
   currency: CurrencyFormat;
   areaUnit: AreaUnit;
 }) {
-  const { calculators: c } = useTexts();
+  const { calculators: c, search: words } = useTexts();
   const t = c.roi;
   const [s, setS] = useState(initial);
   const [open, setOpen] = useState(false);
@@ -73,7 +73,7 @@ export function RoiSimulator({
   const search = roiSearch(s, currency.decimals);
   useCalculatorUrl(PATH, search, "rental_returns");
   const ranges = roiRanges(roiDefaults);
-  const unit = areaUnitLabels[areaUnit];
+  const unit = areaUnitLabel(areaUnit, words.units);
   const f = 10 ** currency.decimals;
   const moneyProps = { decimals: currency.decimals, currencyCode: currency.code };
   const needsRates = s.mode === "short" && s.nightlyHigh === 0 && s.nightlyLow === 0;
