@@ -5,11 +5,12 @@ import { getHomePage } from "@/features/cms/queries";
 import { localizePage } from "@/features/translations/queries";
 import { getPublicMedia } from "@/features/media/queries";
 import { getSettings } from "@/features/settings/queries";
+import { siteSettings } from "@/features/translations/queries";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [page, general, seo] = await Promise.all([
     getHomePage(),
-    getSettings("general"),
+    siteSettings("general"),
     getSettings("seo"),
   ]);
   const og = await getPublicMedia(page?.ogImageId ?? seo.defaultOgImageId);
@@ -29,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const [home, general, market] = await Promise.all([
     getHomePage(),
-    getSettings("general"),
+    siteSettings("general"),
     getSettings("market"),
   ]);
   const page = home && (await localizePage(home));

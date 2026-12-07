@@ -19,6 +19,7 @@ import { sectionCatalog } from "@/features/cms/section-catalog";
 import { showcaseProjectCards } from "@/features/projects/public";
 import type { Section, SiteTool } from "@/features/cms/sections";
 import { getSettings } from "@/features/settings/queries";
+import { siteSettings } from "@/features/translations/queries";
 import { ChatPromptChips } from "@/components/site/chat/chat-controls";
 import { Icon } from "@/lib/icons";
 import { format } from "@/lib/i18n";
@@ -391,7 +392,7 @@ async function Tools({ s }: { s: Extract<Section, { type: "tools" }> }) {
  */
 async function AiTeaser({ s }: { s: Extract<Section, { type: "ai_teaser" }> }) {
   const { sectionsText: t } = await texts();
-  const ai = await getSettings("ai");
+  const ai = await siteSettings("ai");
   if (!ai.webChat.enabled) return null;
   const first = s.props.prompts[0];
   return (

@@ -6,6 +6,10 @@ import { pages } from "@/db/schema/cms";
 import { areaGuides, faqs, menus, posts } from "@/db/schema/content";
 import { badges, facilities, locations, poiTypes, propertyTypes } from "@/db/schema/master-data";
 import { media } from "@/db/schema/media";
+import { paymentPlanSteps, paymentPlans } from "@/db/schema/payment-plans";
+import { agents } from "@/db/schema/people";
+import { areaPriceStats } from "@/db/schema/stats";
+import { loadSettings } from "@/features/settings/queries";
 import { properties, propertyMedia } from "@/db/schema/properties";
 import { pluralType } from "@/features/search/labels";
 import { contentTranslations } from "@/db/schema/translations";
@@ -124,30 +128,54 @@ export async function translationItems(
 /**
  * The names the site shows from the agency's data, each by its English (what the "names"
  * glossary translates): areas, property types and their plurals, facilities, badges, kinds of
- * nearby places, and short photo texts.
+ * nearby places, short photo texts, agents' titles and reply times, payment plan labels, price
+ * sources, and the site's own texts from Settings (description, opening hours, assistant).
  */
 export async function englishNames(db: DbOrTx): Promise<Record<string, string>> {
   const a = agency();
-  const [locs, types, facs, bdgs, kinds, alts, propAlts] = await Promise.all([
-    db.select({ v: locations.name }).from(locations).where(eq(locations.agencyId, a)),
-    db.select({ v: propertyTypes.name }).from(propertyTypes).where(eq(propertyTypes.agencyId, a)),
-    db.select({ v: facilities.name }).from(facilities).where(eq(facilities.agencyId, a)),
-    db.select({ v: badges.name }).from(badges).where(eq(badges.agencyId, a)),
-    db.select({ v: poiTypes.name }).from(poiTypes).where(eq(poiTypes.agencyId, a)),
-    db
-      .selectDistinct({ alt: media.alt, caption: media.caption })
-      .from(media)
-      .where(eq(media.agencyId, a)),
-    db
-      .selectDistinct({ alt: propertyMedia.alt, caption: propertyMedia.caption })
-      .from(propertyMedia)
-      .innerJoin(properties, eq(properties.id, propertyMedia.propertyId))
-      .where(eq(properties.agencyId, a)),
+  const [locs, types, facs, bdgs, kinds, alts, propAlts, people, plans, steps, sources] =
+    await Promise.all([
+      db.select({ v: locations.name }).from(locations).where(eq(locations.agencyId, a)),
+      db.select({ v: propertyTypes.name }).from(propertyTypes).where(eq(propertyTypes.agencyId, a)),
+      db.select({ v: facilities.name }).from(facilities).where(eq(facilities.agencyId, a)),
+      db.select({ v: badges.name }).from(badges).where(eq(badges.agencyId, a)),
+      db.select({ v: poiTypes.name }).from(poiTypes).where(eq(poiTypes.agencyId, a)),
+      db
+        .selectDistinct({ alt: media.alt, caption: media.caption })
+        .from(media)
+        .where(eq(media.agencyId, a)),
+      db
+        .selectDistinct({ alt: propertyMedia.alt, caption: propertyMedia.caption })
+        .from(propertyMedia)
+        .innerJoin(properties, eq(properties.id, propertyMedia.propertyId))
+        .where(eq(properties.agencyId, a)),
+      db
+        .select({ title: agents.title, reply: agents.replyTimeText })
+        .from(agents)
+        .where(eq(agents.agencyId, a)),
+      db
+        .select({ name: paymentPlans.name, summary: paymentPlans.summaryLabel })
+        .from(paymentPlans)
+        .where(eq(paymentPlans.agencyId, a)),
+      db
+        .selectDistinct({ label: paymentPlanSteps.label, timing: paymentPlanSteps.timingText })
+        .from(paymentPlanSteps)
+        .where(eq(paymentPlanSteps.agencyId, a)),
+      db
+        .selectDistinct({ note: areaPriceStats.sourceNote })
+        .from(areaPriceStats)
+        .where(eq(areaPriceStats.agencyId, a)),
+    ]);
+  const [general, contact, ai, website] = await Promise.all([
+    loadSettings("general", db),
+    loadSettings("contact", db),
+    loadSettings("ai", db),
+    loadSettings("website", db),
   ]);
   const out: Record<string, string> = {};
   const add = (v: string | null | undefined) => {
     const s = v?.trim();
-    if (s && s.length <= 120) out[s] = s;
+    if (s && s.length <= 300) out[s] = s;
   };
   for (const r of [...locs, ...facs, ...bdgs, ...kinds]) add(r.v);
   for (const r of types) {
@@ -158,6 +186,27 @@ export async function englishNames(db: DbOrTx): Promise<Record<string, string>> 
     add(r.alt);
     add(r.caption);
   }
+  for (const r of people) {
+    add(r.title);
+    add(r.reply);
+  }
+  for (const r of plans) {
+    add(r.name);
+    add(r.summary);
+  }
+  for (const r of steps) {
+    add(r.label);
+    add(r.timing);
+  }
+  for (const r of sources) add(r.note);
+  for (const v of [
+    general.shortDescription,
+    general.poweredBy.text,
+    contact.openingHours,
+    ai.assistantName,
+    website.footer.text,
+  ])
+    add(v);
   return Object.fromEntries(Object.entries(out).sort(([x], [y]) => x.localeCompare(y)));
 }
 

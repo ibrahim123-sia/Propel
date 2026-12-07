@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { getSettings } from "@/features/settings/queries";
+import { siteSettings } from "@/features/translations/queries";
 
 import { ChatLauncher } from "./chat/chat-launcher";
 import { AnnouncementBar } from "./announcement-bar";
@@ -27,7 +28,7 @@ export async function SiteChrome({
 }) {
   const { site } = await texts();
   const legal = await getSettings("legal");
-  const ai = await getSettings("ai");
+  const ai = await siteSettings("ai");
   const modules = await getSettings("modules");
   return (
     <SiteModulesProvider value={modules}>

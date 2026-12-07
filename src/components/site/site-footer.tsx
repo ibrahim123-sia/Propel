@@ -3,6 +3,7 @@ import { getSiteMenus } from "@/features/menus/site";
 import type { SiteLink } from "@/features/menus/schema";
 import { getPublicMedia } from "@/features/media/queries";
 import { getSettings } from "@/features/settings/queries";
+import { siteSettings } from "@/features/translations/queries";
 import { socialKeys } from "@/features/settings/schema";
 import { currentYear } from "@/features/site/time";
 import { getLegalLinks } from "@/features/website/site";
@@ -32,9 +33,9 @@ const socialLabels: Record<(typeof socialKeys)[number], string> = {
 export async function SiteFooter() {
   const { site, pages } = await texts();
   const [general, contact, website, year, menus, legalLinks] = await Promise.all([
-    getSettings("general"),
-    getSettings("contact"),
-    getSettings("website"),
+    siteSettings("general"),
+    siteSettings("contact"),
+    siteSettings("website"),
     currentYear(),
     getSiteMenus(),
     getLegalLinks(),

@@ -2,18 +2,23 @@ import { cn } from "cn";
 import { getPriceTrends, type PriceTrends } from "@/features/price-trends/queries";
 import type { Series, StatPoint } from "@/features/price-trends/series";
 import { getSettings } from "@/features/settings/queries";
+import { withNames } from "@/features/translations/queries";
 import { format } from "@/lib/i18n";
 
 import { formatMoney, type CurrencyFormat } from "@/lib/money";
 import { areaUnitLabel, perAreaFromSqm, type AreaUnit } from "@/lib/units";
-import { texts } from "@/lib/i18n/server";
+import { currentLocale, texts } from "@/lib/i18n/server";
 
-const monthLabel = (period: string) =>
-  new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }).format(
-    new Date(`${period}T00:00:00Z`),
-  );
+const monthLabel = (period: string, locale: string) =>
+  new Intl.DateTimeFormat(locale === "en" ? "en-GB" : locale, {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${period}T00:00:00Z`));
 
 type Units = {
+  /** The page's language, for month names. */
+  locale: string;
   unit: AreaUnit;
   rentPeriod: "year" | "month";
   currency: CurrencyFormat;
@@ -101,7 +106,7 @@ function Chart({
         );
       })}
       <text x={PAD.left} y={H - 8} fontSize="12" fill="var(--color-text-muted)">
-        {monthLabel(periods[0]!)}
+        {monthLabel(periods[0]!, units.locale)}
       </text>
       <text
         x={W - PAD.right}
@@ -110,7 +115,7 @@ function Chart({
         textAnchor="end"
         fill="var(--color-text-muted)"
       >
-        {monthLabel(periods.at(-1)!)}
+        {monthLabel(periods.at(-1)!, units.locale)}
       </text>
     </svg>
   );
@@ -161,7 +166,7 @@ async function PurposeTrend({
       <dl className="grid grid-cols-2 gap-3 text-[13.5px]">
         <div>
           <dt className="text-text-muted">
-            {format(t.latest, { month: monthLabel(data.latest.period) })}
+            {format(t.latest, { month: monthLabel(data.latest.period, units.locale) })}
           </dt>
           <dd className="text-[19px] font-semibold text-ink tabular">{money(data.latest.value)}</dd>
         </div>
@@ -200,8 +205,8 @@ async function PurposeTrend({
         label={format(t.chartLabel, {
           what,
           area,
-          from: monthLabel(periods[0]!),
-          to: monthLabel(periods.at(-1)!),
+          from: monthLabel(periods[0]!, units.locale),
+          to: monthLabel(periods.at(-1)!, units.locale),
           latest: money(data.latest.value),
         })}
       />
@@ -246,7 +251,7 @@ async function PurposeTrend({
             <tbody>
               {rows.map((p) => (
                 <tr key={`${p.period}-${p.source}`} className="border-t border-border">
-                  <td className="py-1">{monthLabel(p.period)}</td>
+                  <td className="py-1">{monthLabel(p.period, units.locale)}</td>
                   <td className="py-1">{t.sources[p.source]}</td>
                   <td className="py-1 text-end tabular">{money(p.value)}</td>
                 </tr>
@@ -280,11 +285,12 @@ export async function PriceTrendsSection({
 }) {
   const { priceTrends: t } = await texts();
   const [trends, market] = await Promise.all([
-    getPriceTrends(locationId, typeSlug),
+    getPriceTrends(locationId, typeSlug).then(withNames),
     getSettings("market"),
   ]);
   if (!trends) return null;
   const units: Units = {
+    locale: await currentLocale(),
     unit: market.areaUnit,
     rentPeriod: market.rentPeriod,
     currency:

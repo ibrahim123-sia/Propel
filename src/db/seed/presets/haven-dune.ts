@@ -11,11 +11,17 @@ import { havenDunePages } from "./haven-dune-pages";
  * listings are fictional; prices are samples, not market data.
  */
 export const havenDune: SeedPreset = {
-  // Arabic for /ar, drafted by the AI (pnpm translate:content ar --export ...).
+  // The site's languages, drafted by the AI (pnpm translate:content <code> --export
+  // src/db/seed/presets/haven-dune.<code>.json); a language without its file is left out.
   translations: async () => {
     const { readFile } = await import("node:fs/promises");
-    const file = new URL("./haven-dune.ar.json", import.meta.url);
-    return [JSON.parse(await readFile(file, "utf8")) as TranslationBundle];
+    const bundles: TranslationBundle[] = [];
+    for (const code of ["ar", "de", "ru", "hi"]) {
+      const file = new URL(`./haven-dune.${code}.json`, import.meta.url);
+      const text = await readFile(file, "utf8").catch(() => null);
+      if (text) bundles.push(JSON.parse(text) as TranslationBundle);
+    }
+    return bundles;
   },
   key: "haven-dune",
   agencyName: "Haven & Dune",

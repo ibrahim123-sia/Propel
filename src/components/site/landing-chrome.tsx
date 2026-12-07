@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { legalPageLinks } from "@/features/cms/page-public";
 import { getPublicMedia } from "@/features/media/queries";
 import { getSettings } from "@/features/settings/queries";
+import { siteSettings } from "@/features/translations/queries";
 import { currentYear } from "@/features/site/time";
 import { format } from "@/lib/i18n";
 
@@ -19,8 +20,8 @@ import { texts } from "@/lib/i18n/server";
 export async function LandingChrome({ children }: { children: ReactNode }) {
   const { site, cms } = await texts();
   const [general, contact, legal, year, links] = await Promise.all([
-    getSettings("general"),
-    getSettings("contact"),
+    siteSettings("general"),
+    siteSettings("contact"),
     getSettings("legal"),
     currentYear(),
     legalPageLinks(),

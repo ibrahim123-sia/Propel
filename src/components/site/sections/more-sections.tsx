@@ -29,6 +29,7 @@ import {
 import type { Section } from "@/features/cms/sections";
 import { getPublicMedia } from "@/features/media/queries";
 import { getSettings } from "@/features/settings/queries";
+import { siteSettings } from "@/features/translations/queries";
 import { sanitizeHtml } from "@/lib/html-sanitize";
 import { format } from "@/lib/i18n";
 
@@ -422,7 +423,7 @@ export async function BlogPosts({ s }: { s: Of<"blog_posts"> }) {
 export async function ContactBlock({ s, ctx }: { s: Of<"contact_block">; ctx: SectionContext }) {
   const { cms } = await texts();
   const [contact, integrations] = await Promise.all([
-    getSettings("contact"),
+    siteSettings("contact"),
     getSettings("integrations"),
   ]);
   const whatsapp = contact.whatsapp.replace(/\D/g, "");
@@ -693,7 +694,7 @@ export async function MapSection({ s }: { s: Of<"map"> }) {
   const { cms } = await texts();
   const [market, contact, integrations, data] = await Promise.all([
     getSettings("market"),
-    getSettings("contact"),
+    siteSettings("contact"),
     getSettings("integrations"),
     mapSectionData(s.props),
   ]);

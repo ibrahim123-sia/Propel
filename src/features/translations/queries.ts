@@ -7,6 +7,9 @@ import { contentTranslations } from "@/db/schema/translations";
 import { log } from "@/lib/log";
 import { defaultLocale, type SiteLocale } from "@/lib/i18n/locales";
 import { currentLocale } from "@/lib/i18n/server";
+import { getSettings } from "@/features/settings/queries";
+import type { SettingGroup } from "@/db/schema/system";
+import type { SettingsOf } from "@/features/settings/schema";
 import { tags } from "@/lib/cache-tags";
 import {
   swapNames,
@@ -226,4 +229,9 @@ export async function namesGlossary(locale?: SiteLocale): Promise<Record<string,
 export async function withNames<T>(value: T): Promise<T> {
   const glossary = await namesGlossary();
   return Object.keys(glossary).length ? swapNames(value, glossary) : value;
+}
+
+/** A settings group for the public site, with its texts in the page's language (names glossary). */
+export async function siteSettings<G extends SettingGroup>(group: G): Promise<SettingsOf<G>> {
+  return withNames(await getSettings(group));
 }
