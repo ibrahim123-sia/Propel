@@ -16,9 +16,12 @@
 
 1. `git fetch upstream && git merge upstream/main` in the agency's copy (see `CUSTOMIZING.md`).
 2. `pnpm install`, `pnpm typecheck`, `pnpm test`.
-3. Run new migrations against the direct database host: `pnpm db:migrate`. Migrations only add
-   tables and columns unless the release notes say otherwise.
-4. Deploy (push to the production branch). Check `CHANGELOG.md` for new settings or env vars.
+3. Deploy (push or merge to the production branch). Check `CHANGELOG.md` for new settings or
+   env vars.
+4. Migrations run after the merge, never before: the `Migrate production` GitHub Action does it
+   when the secret `PRODUCTION_DATABASE_URL` (direct host) is set; otherwise run `pnpm db:migrate`
+   against the direct host right after the deploy. Every migration works with both the old and
+   the new code (CI checks it), so the order does not break the site.
 5. Run the health check.
 
 ## Logs

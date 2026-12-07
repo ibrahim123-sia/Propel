@@ -37,6 +37,7 @@ jobs:
             git status --porcelain src/db/migrations
             exit 1
           fi
+      - run: pnpm db:check-migrations
       - run: scripts/ci/run.sh "Unit tests" pnpm test:unit
       # PDF rendering (brochures, reports) uses Chromium outside Workers.
       - run: pnpm exec playwright install --with-deps chromium

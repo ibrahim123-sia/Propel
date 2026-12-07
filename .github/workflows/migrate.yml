@@ -1,0 +1,50 @@
+name: Migrate production
+
+# Production migrations run here, right after a merge to main, never before (the owner's rule).
+# Vercel builds the same commit at the same time, so every migration must work with the code
+# before AND after it: add columns, tables and indexes first; drop or rename only in a later
+# release, once no deployed code reads them (`pnpm db:check-migrations` enforces this in CI).
+# Needs the secret PRODUCTION_DATABASE_URL (direct host, not -pooler); DEMO_DATABASE_URL is used
+# when it is missing, because the demo is this project's production. Without either: a notice.
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/db/migrations/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: migrate-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    name: Apply migrations to production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL || secrets.DEMO_DATABASE_URL }}
+    steps:
+      - name: No production database set up
+        if: env.DATABASE_URL == ''
+        run: echo "::notice::PRODUCTION_DATABASE_URL is not set; nothing to migrate."
+      - uses: actions/checkout@v7
+        if: env.DATABASE_URL != ''
+      - uses: pnpm/action-setup@v6
+        if: env.DATABASE_URL != ''
+      - uses: actions/setup-node@v7
+        if: env.DATABASE_URL != ''
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        if: env.DATABASE_URL != ''
+      - name: Backward-compatible migrations only
+        if: env.DATABASE_URL != ''
+        run: pnpm db:check-migrations
+      - name: Migrate
+        if: env.DATABASE_URL != ''
+        run: pnpm db:migrate

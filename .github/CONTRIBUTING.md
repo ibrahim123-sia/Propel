@@ -34,6 +34,12 @@ migration with it. CI fails when the schema and the migrations disagree. Add a c
 feature needs it and give the reason in the pull request. Removing or renaming anything in
 the data model needs agreement first.
 
+Migrations must be backward-compatible, because production migrates right after the merge while
+the previous code may still be serving: add columns (nullable or with a default), tables and
+indexes first, and drop or rename only in a later release, once no deployed code uses the old
+shape. `pnpm db:check-migrations` (also in CI) fails otherwise; a planned removal is marked in
+its migration with `-- breaking-ok: <reason>`.
+
 ## Checks to run before pushing
 
 ```bash

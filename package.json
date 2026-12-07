@@ -23,6 +23,7 @@
     "db:start": "tsx scripts/db/server.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
+    "db:check-migrations": "tsx scripts/db/check-migrations.ts",
     "db:seed": "tsx --import ./scripts/lib/register-server-only.mjs src/db/seed/index.ts",
     "db:reset": "tsx --import ./scripts/lib/register-server-only.mjs scripts/db/reset.ts",
     "seed:photos": "tsx scripts/demo/seed-photos.ts",
