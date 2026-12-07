@@ -83,8 +83,8 @@ async function SearchContent({
     visitorCurrency(),
   ]);
   const units = { currency: market.baseCurrency, areaUnit: market.areaUnit };
-  const heading = searchHeading(f, labels);
-  const chips = searchChips(f, labels, units);
+  const heading = searchHeading(f, labels, t);
+  const chips = searchChips(f, labels, units, t);
   const ctx: CardContext = {
     visitorCurrency: visitor.code,
     rates: visitor.rates,
@@ -119,7 +119,7 @@ async function SearchContent({
         <div className="min-w-0">
           <h1 className="text-h1 text-ink">{heading}</h1>
           <p className="mt-2 text-meta text-text-muted" aria-live="polite">
-            {countText(result.total)}
+            {countText(result.total, t)}
           </p>
         </div>
         <SaveSearchButton query={searchQuery({ ...f, page: 1 })} defaultName={heading} />
@@ -170,7 +170,7 @@ async function SearchContent({
             </Anchor>
           ))}
           <Anchor
-            href={searchHref(clearedSearch(f, labels, units))}
+            href={searchHref(clearedSearch(f, labels, units, t))}
             className="text-[13px] font-medium text-accent underline-offset-2 hover:underline"
           >
             {t.filters.clearAll}
@@ -190,7 +190,7 @@ async function SearchContent({
           <NoResults f={f} labels={labels} units={units} />
         ) : (
           <section aria-label={t.results.label} className="flex flex-col gap-4">
-            <p className="text-[13px] text-text-muted">{showingText(result.total, result.page)}</p>
+            <p className="text-[13px] text-text-muted">{showingText(result.total, result.page, t)}</p>
             <ol className="flex flex-col gap-4 [&_[data-highlight=true]]:outline-2 [&_[data-highlight=true]]:outline-offset-2 [&_[data-highlight=true]]:outline-accent">
               {result.cards.map((card, i) => (
                 <li key={card.id}>
@@ -293,8 +293,8 @@ async function NoResults({
   units: Parameters<typeof searchChips>[2];
 }) {
   const { search: t } = await texts();
-  const [relax, nearby] = await Promise.all([relaxSuggestions(f, labels, units), siblingAreas(f)]);
-  const cleared = searchHref(clearedSearch(f, labels, units));
+  const [relax, nearby] = await Promise.all([relaxSuggestions(f, labels, units, t), siblingAreas(f)]);
+  const cleared = searchHref(clearedSearch(f, labels, units, t));
   return (
     <section
       aria-label={t.empty.title}

@@ -75,7 +75,7 @@ describe("search headings", () => {
   });
 
   it("counts and shows ranges", () => {
-    expect([0, 1, 1234].map(countText)).toEqual(["No homes", "1 home", "1,234 homes"]);
+    expect([0, 1, 1234].map((n) => countText(n))).toEqual(["No homes", "1 home", "1,234 homes"]);
     expect(showingText(45, 3)).toBe("Showing 41–45 of 45");
     expect(compactMoney(1_500_000, aed)).toBe("AED 1.5M");
     expect(

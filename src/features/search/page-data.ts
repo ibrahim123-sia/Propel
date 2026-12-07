@@ -19,7 +19,7 @@ import { loadListingCards, type ListingCardData } from "@/features/listings/card
 import { searchableStatuses } from "@/features/properties/status";
 import { loadSettings } from "@/features/settings/queries";
 import { tags } from "@/lib/cache-tags";
-import { searchChips, type SearchLabels } from "./labels";
+import { searchChips, type SearchLabels, type SearchWords } from "./labels";
 import { searchHref, type SearchFilters } from "./params";
 import { searchConditions } from "./query";
 
@@ -275,8 +275,9 @@ export async function relaxSuggestions(
   f: SearchFilters,
   labels: SearchLabels,
   units: Parameters<typeof searchChips>[2],
+  words?: SearchWords,
 ): Promise<Suggestion[]> {
-  const chips = searchChips(f, labels, units);
+  const chips = searchChips(f, labels, units, words);
   const out: Suggestion[] = [];
   for (const chip of chips) {
     const next = chip.remove(f);

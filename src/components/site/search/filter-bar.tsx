@@ -80,7 +80,7 @@ export function FilterBar({
     },
   ];
   const selected = f.loc.map((value) => ({ value, label: labels.places[value] ?? value }));
-  const chips = searchChips(f, labels, { currency, areaUnit });
+  const chips = searchChips(f, labels, { currency, areaUnit }, t);
   const moreCount = chips.filter((c) => !c.key.startsWith("loc:")).length;
 
   const typeSummary =
