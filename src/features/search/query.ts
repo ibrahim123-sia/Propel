@@ -11,6 +11,7 @@ import { searchableStatuses } from "@/features/properties/status";
 import { loadSettings } from "@/features/settings/queries";
 import { tags } from "@/lib/cache-tags";
 import { areaToSqm } from "@/lib/units";
+import { withNames } from "@/features/translations/queries";
 import { PAGE_SIZE, type SearchCommute, type SearchFilters } from "./params";
 
 type Market = Awaited<ReturnType<typeof loadSettings<"market">>>;
@@ -206,6 +207,10 @@ function orderBy(f: SearchFilters, market: Market): SQL[] {
 
 /** One page of results with card data (cached; listing changes expire the "search" tag). */
 export async function searchListings(f: SearchFilters): Promise<SearchResult> {
+  return withNames(await searchListingsInEnglish(f));
+}
+
+async function searchListingsInEnglish(f: SearchFilters): Promise<SearchResult> {
   "use cache";
   cacheLife("minutes");
   cacheTag(tags.search, tags.listings);

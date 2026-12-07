@@ -87,7 +87,7 @@ export function FilterBar({
     f.type.length === 0
       ? null
       : f.type.length === 1
-        ? pluralType(labels.types[f.type[0]!] ?? f.type[0]!)
+        ? (labels.plurals?.[f.type[0]!] ?? pluralType(labels.types[f.type[0]!] ?? f.type[0]!))
         : `${t.filters.type} (${f.type.length})`;
   const priceSummary =
     f.min === null && f.max === null

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   menuLabels,
+  swapNames,
   sectionTexts,
   withMenuLabels,
   withSectionTexts,
@@ -47,5 +48,29 @@ describe("content translations", () => {
       { id: "a", label: "شراء", children: [{ id: "b", label: "فلل" }] },
       { id: "c", label: "Rent" },
     ]);
+  });
+});
+
+describe("names glossary", () => {
+  const glossary = { "Dubai Marina": "دبي مارينا", Apartment: "شقة", Apartments: "شقق" };
+
+  it("swaps names exactly, keeps keys, codes and other text", () => {
+    const card = {
+      id: "Apartment",
+      slug: "dubai-marina",
+      locationName: "Dubai Marina",
+      type: { name: "Apartment", slug: "apartment" },
+      badges: [{ name: "Apartment" }],
+      title: "Apartment in Dubai Marina",
+      price: 100,
+      at: new Date(0),
+    };
+    expect(swapNames(card, glossary)).toEqual({
+      ...card,
+      locationName: "دبي مارينا",
+      type: { name: "شقة", slug: "apartment" },
+      badges: [{ name: "شقة" }],
+    });
+    expect(swapNames(card, {})).toEqual(card);
   });
 });

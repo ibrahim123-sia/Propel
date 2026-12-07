@@ -24,6 +24,7 @@ import { isPlanComplete, suggestSummaryLabel } from "@/features/payment-plans/sc
 import { loadPlans, type PlanRecord } from "@/features/payment-plans/store";
 import { liveStatuses } from "@/features/properties/status";
 import { tags } from "@/lib/cache-tags";
+import { withNames } from "@/features/translations/queries";
 import { grossYield } from "./best";
 
 /**
@@ -392,6 +393,10 @@ async function unitItems(db: DbOrTx, ids: string[]): Promise<CompareItem[]> {
 
 /** The picked homes, in the order given (cached; listing and project saves expire it). */
 export async function compareItems(ids: string[]): Promise<CompareItem[]> {
+  return withNames(await compareItemsInEnglish(ids));
+}
+
+async function compareItemsInEnglish(ids: string[]): Promise<CompareItem[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag(tags.listings, tags.projects);

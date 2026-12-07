@@ -13,6 +13,8 @@ export type SearchLabels = {
   places: Record<string, string>;
   /** Type slug -> name as entered (singular). */
   types: Record<string, string>;
+  /** Type slug -> plural in the page's language ("Apartments"); pluralType() when missing. */
+  plurals?: Record<string, string>;
   facilities: Record<string, string>;
   /** Manual badge id -> name. */
   badges: Record<string, string>;
@@ -57,13 +59,13 @@ export function searchHeading(
   w: SearchWords = english,
 ): string {
   const typeNames = f.type.map((s) => labels.types[s]).filter(Boolean) as string[];
+  const onePlural =
+    f.type.length === 1 && labels.types[f.type[0]!]
+      ? (labels.plurals?.[f.type[0]!] ?? pluralType(labels.types[f.type[0]!]!))
+      : null;
   const offPlan = f.completion === "off_plan" && f.purpose === "sale";
   const types =
-    typeNames.length === 1
-      ? pluralType(typeNames[0]!)
-      : offPlan
-        ? w.heading.homesOffPlan
-        : w.heading.homes;
+    typeNames.length === 1 ? onePlural! : offPlan ? w.heading.homesOffPlan : w.heading.homes;
   const base = offPlan
     ? format(w.heading.offPlan, { types: typeNames.length === 1 ? types.toLowerCase() : types })
     : format(f.purpose === "rent" ? w.heading.rent : w.heading.sale, { types });
@@ -161,7 +163,7 @@ export function searchChips(
     if (preset?.type?.includes(s)) continue;
     chips.push({
       key: `type:${s}`,
-      label: pluralType(labels.types[s] ?? s),
+      label: labels.plurals?.[s] ?? pluralType(labels.types[s] ?? s),
       remove: (x) => ({ ...x, type: x.type.filter((v) => v !== s), page: 1 }),
     });
   }

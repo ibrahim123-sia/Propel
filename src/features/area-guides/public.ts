@@ -19,6 +19,7 @@ import { loadSettings } from "@/features/settings/queries";
 import { siteOrigin } from "@/features/site/url";
 import { tags } from "@/lib/cache-tags";
 import type { LngLat } from "@/lib/geo";
+import { withNames } from "@/features/translations/queries";
 import { postReferences, renderPostSegments, type PostSegment } from "@/lib/rich-text-post";
 
 /** Area guides on the site (06 §7): /areas, /areas/[slug] and the area's search pages. */
@@ -64,6 +65,10 @@ export type GuideCardData = {
 
 /** /areas: every published guide with the homes on the site in its area. */
 export async function listPublicGuides(): Promise<GuideCardData[]> {
+  return withNames(await listPublicGuidesInEnglish());
+}
+
+async function listPublicGuidesInEnglish(): Promise<GuideCardData[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.areaGuides, tags.listings, tags.locations);
@@ -111,6 +116,10 @@ export type LandingGuide = { slug: string; title: string; intro: string | null; 
 
 /** The published guide of an area, for its SEO landing pages (intro and FAQs, 08 §6). */
 export async function guideForLocation(locationId: string): Promise<LandingGuide | null> {
+  return withNames(await guideForLocationInEnglish(locationId));
+}
+
+async function guideForLocationInEnglish(locationId: string): Promise<LandingGuide | null> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.areaGuides, tags.faqs);
@@ -172,6 +181,10 @@ const parent = alias(locations, "parent");
 
 /** /areas/[slug]: the guide with its live counts, homes, projects, places and questions. */
 export async function getPublicGuide(slug: string): Promise<PublicGuide | null> {
+  return withNames(await getPublicGuideInEnglish(slug));
+}
+
+async function getPublicGuideInEnglish(slug: string): Promise<PublicGuide | null> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.areaGuides);

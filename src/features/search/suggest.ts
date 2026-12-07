@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/db/client";
 import { currentAgencyId } from "@/db/schema/_common";
+import { withNames } from "@/features/translations/queries";
 import { tags } from "@/lib/cache-tags";
 
 /** One autocomplete row (06 §4.3). */
@@ -36,6 +37,10 @@ export function normalizeQuery(q: string): string {
  * Cached per normalized query, so common prefixes answer from the cache.
  */
 export async function suggest(normalized: string): Promise<Suggestion[]> {
+  return withNames(await suggestInEnglish(normalized));
+}
+
+async function suggestInEnglish(normalized: string): Promise<Suggestion[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.locations, tags.projects, tags.developers, tags.listings);

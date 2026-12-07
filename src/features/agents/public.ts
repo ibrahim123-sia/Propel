@@ -9,6 +9,7 @@ import { properties } from "@/db/schema/properties";
 import { loadListingCards, type ListingCardData } from "@/features/listings/cards";
 import { getPublicMedia, type PublicMedia } from "@/features/media/queries";
 import { searchableStatuses } from "@/features/properties/status";
+import { withNames } from "@/features/translations/queries";
 import { tags } from "@/lib/cache-tags";
 
 export type AgentTile = {
@@ -34,6 +35,10 @@ async function areaNames(ids: string[]): Promise<Map<string, { name: string; slu
 
 /** /agents (06 §8): active agent profiles in the agency's order. */
 export async function listPublicAgents(): Promise<AgentTile[]> {
+  return withNames(await listPublicAgentsInEnglish());
+}
+
+async function listPublicAgentsInEnglish(): Promise<AgentTile[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.agents, tags.locations);
@@ -76,6 +81,10 @@ export type PublicAgent = AgentTile & {
 
 /** /agents/[slug]: an active agent with their live listings. Turned-off profiles are a 404. */
 export async function getPublicAgent(slug: string): Promise<PublicAgent | null> {
+  return withNames(await getPublicAgentInEnglish(slug));
+}
+
+async function getPublicAgentInEnglish(slug: string): Promise<PublicAgent | null> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.agents);

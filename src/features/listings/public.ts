@@ -31,6 +31,7 @@ import { liveStatuses } from "@/features/properties/status";
 import { servedRedirect } from "@/features/seo/serve";
 import { tags } from "@/lib/cache-tags";
 import { richTextToPlain } from "@/lib/rich-text";
+import { withNames } from "@/features/translations/queries";
 import { publicPoint, type PublicPoint } from "./public-point";
 
 /**
@@ -172,6 +173,10 @@ async function placesFor(db: DbOrTx, locationId: string | null) {
 
 /** The public listing for a slug, or null (cached; editor saves expire `listing:<id>`). */
 export async function getPublicListing(slug: string): Promise<PublicListing | null> {
+  return withNames(await getPublicListingInEnglish(slug));
+}
+
+async function getPublicListingInEnglish(slug: string): Promise<PublicListing | null> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.listings);

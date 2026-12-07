@@ -77,6 +77,8 @@ async function itemsOf(db: DbOrTx, type: TranslatableType): Promise<Item[]> {
           .from(pages)
           .where(and(eq(pages.agencyId, agency), isNull(pages.deletedAt)))
       ).map((r) => ({ id: r.id, key: r.key, sectionIds: r.sections.map((s) => s.id) }));
+    case "names":
+      return [{ id: agency, key: "names" }];
   }
 }
 
@@ -122,7 +124,15 @@ function byId(item: Item, values: TranslationValues): TranslationValues {
   return out;
 }
 
-const TYPES: TranslatableType[] = ["property", "post", "area_guide", "faq", "menu", "page"];
+const TYPES: TranslatableType[] = [
+  "property",
+  "post",
+  "area_guide",
+  "faq",
+  "menu",
+  "page",
+  "names",
+];
 
 /** Every saved translation in a language, by what each item is. */
 export async function exportTranslations(db: DbOrTx, locale: string): Promise<TranslationBundle> {

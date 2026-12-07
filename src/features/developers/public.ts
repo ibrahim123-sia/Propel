@@ -10,6 +10,7 @@ import { loadListingCards, type ListingCardData } from "@/features/listings/card
 import { getPublicMedia, type PublicMedia } from "@/features/media/queries";
 import { listPublicProjects, type ProjectCardData } from "@/features/projects/public";
 import { searchableStatuses } from "@/features/properties/status";
+import { withNames } from "@/features/translations/queries";
 import { tags } from "@/lib/cache-tags";
 
 export type DeveloperTile = {
@@ -23,6 +24,10 @@ export type DeveloperTile = {
 
 /** /developers: every developer of the agency with how many published projects it has. */
 export async function listPublicDevelopers(): Promise<DeveloperTile[]> {
+  return withNames(await listPublicDevelopersInEnglish());
+}
+
+async function listPublicDevelopersInEnglish(): Promise<DeveloperTile[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.developers, tags.projects);
@@ -85,6 +90,10 @@ export type PublicDeveloper = {
 
 /** /developers/[slug]: the developer, its published projects and live listings in them. */
 export async function getPublicDeveloper(slug: string): Promise<PublicDeveloper | null> {
+  return withNames(await getPublicDeveloperInEnglish(slug));
+}
+
+async function getPublicDeveloperInEnglish(slug: string): Promise<PublicDeveloper | null> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.developers);

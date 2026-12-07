@@ -6,10 +6,15 @@ import { currentAgencyId } from "@/db/schema/_common";
 import { properties } from "@/db/schema/properties";
 import { liveStatuses } from "@/features/properties/status";
 import { tags } from "@/lib/cache-tags";
+import { withNames } from "@/features/translations/queries";
 import { loadListingCards, type ListingCardData } from "./cards";
 
 /** Card data for live listings only, in the order asked (recently viewed, 06 §5.16). */
 export async function publicCards(ids: string[]): Promise<ListingCardData[]> {
+  return withNames(await publicCardsInEnglish(ids));
+}
+
+async function publicCardsInEnglish(ids: string[]): Promise<ListingCardData[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag(tags.listings);

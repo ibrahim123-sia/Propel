@@ -220,7 +220,7 @@ export function TypesField({
                   set({ type: on ? f.type.filter((s) => s !== type.slug) : [...f.type, type.slug] })
                 }
               />
-              {pluralType(type.name)}
+              {type.plural ?? pluralType(type.name)}
             </label>
           );
         })}

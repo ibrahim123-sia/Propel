@@ -8,7 +8,12 @@ import { log } from "@/lib/log";
 import { defaultLocale, type SiteLocale } from "@/lib/i18n/locales";
 import { currentLocale } from "@/lib/i18n/server";
 import { tags } from "@/lib/cache-tags";
-import { withSectionTexts, type TranslatableType, type TranslationValues } from "./registry";
+import {
+  swapNames,
+  withSectionTexts,
+  type TranslatableType,
+  type TranslationValues,
+} from "./registry";
 
 /**
  * Every translation of one kind of content in one language, by item id (cached; saving a
@@ -200,4 +205,25 @@ export async function localizeGuides<
   return Promise.all(
     out.map(async (g) => (g.faqs ? { ...g, faqs: await localizeFaqs(g.faqs) } : g)),
   );
+}
+
+/* Names ------------------------------------------------------------------------------------ */
+
+/** The "names" glossary in a language: English name -> translation (empty for English). */
+export async function namesGlossary(locale?: SiteLocale): Promise<Record<string, string>> {
+  const l = locale ?? (await currentLocale());
+  if (l === defaultLocale) return {};
+  const all = await translationsOf("names", l);
+  return Object.fromEntries(
+    Object.entries(map(all[currentAgencyId()]?.names)).filter(([, v]) => str(v)),
+  );
+}
+
+/**
+ * Site data with its names (areas, types, facilities, badges, places, photo texts) in the
+ * page's language. English pages, and languages without names, get the data as it is.
+ */
+export async function withNames<T>(value: T): Promise<T> {
+  const glossary = await namesGlossary();
+  return Object.keys(glossary).length ? swapNames(value, glossary) : value;
 }

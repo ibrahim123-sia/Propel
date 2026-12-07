@@ -25,6 +25,7 @@ import { loadPlans } from "@/features/payment-plans/store";
 import { listProjectPois } from "@/features/pois/nearby-queries";
 import { searchableStatuses } from "@/features/properties/status";
 import { tags } from "@/lib/cache-tags";
+import { withNames } from "@/features/translations/queries";
 import type { LngLat } from "@/lib/geo";
 
 /** Public project data (06 §6): published, not deleted, of this agency. */
@@ -218,6 +219,10 @@ async function cards(db: DbOrTx, where: SQL[], limit: number): Promise<ProjectCa
 
 /** /projects (06 §6): published projects matching the filters, featured first. */
 export async function listPublicProjects(f: ProjectFilters): Promise<ProjectCardData[]> {
+  return withNames(await listPublicProjectsInEnglish(f));
+}
+
+async function listPublicProjectsInEnglish(f: ProjectFilters): Promise<ProjectCardData[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.projects, tags.developers, tags.locations);
@@ -356,6 +361,10 @@ export type PublicProject = {
 
 /** /projects/[slug]: everything the page shows (cached; the editor expires project tags). */
 export async function getPublicProject(slug: string): Promise<PublicProject | null> {
+  return withNames(await getPublicProjectInEnglish(slug));
+}
+
+async function getPublicProjectInEnglish(slug: string): Promise<PublicProject | null> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.projects);

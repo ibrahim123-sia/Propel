@@ -16,7 +16,8 @@ export type FieldKind =
   /** Many short texts by their place (menu labels, page section texts). */
   | "map";
 
-export type TranslatableType = "property" | "post" | "area_guide" | "faq" | "menu" | "page";
+export type TranslatableType =
+  "property" | "post" | "area_guide" | "faq" | "menu" | "page" | "names";
 
 export const translatable: Record<
   TranslatableType,
@@ -63,6 +64,14 @@ export const translatable: Record<
       title: { label: "Title", kind: "text" },
       texts: { label: "Texts on the page", kind: "map" },
     },
+  },
+  /**
+   * One item per agency: the short names the site shows from its data (areas, property types
+   * and their plurals, facilities, badges, kinds of nearby places, photo texts), by English.
+   */
+  names: {
+    label: "Names",
+    fields: { names: { label: "Areas, types, facilities, badges, places", kind: "map" } },
   },
 };
 
@@ -141,4 +150,32 @@ export function withMenuLabels<T extends MenuItemLike>(
     label: labels[i.id]?.trim() ? labels[i.id]! : i.label,
     ...(i.children ? { children: withMenuLabels(i.children, labels) } : {}),
   }));
+}
+
+/* Names (the "names" glossary) --------------------------------------------------------------- */
+
+/** Fields that hold addresses, keys or codes, never a name to show. */
+const NOT_NAMES = new Set([
+  "id",
+  "slug",
+  "href",
+  "url",
+  "src",
+  "path",
+  "reference",
+  "email",
+  "key",
+]);
+
+/** `value` with every string that is exactly a glossary name replaced by its translation. */
+export function swapNames<T>(value: T, glossary: Record<string, string>): T {
+  if (typeof value === "string") return (glossary[value] ?? value) as T;
+  if (Array.isArray(value)) return value.map((v) => swapNames(v, glossary)) as T;
+  if (value && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype) {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value))
+      out[k] = NOT_NAMES.has(k) ? v : swapNames(v, glossary);
+    return out as T;
+  }
+  return value;
 }

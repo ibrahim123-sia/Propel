@@ -4,7 +4,10 @@ import type { DbOrTx } from "@/db/client";
 import { currentAgencyId } from "@/db/schema/_common";
 import { pages } from "@/db/schema/cms";
 import { areaGuides, faqs, menus, posts } from "@/db/schema/content";
-import { properties } from "@/db/schema/properties";
+import { badges, facilities, locations, poiTypes, propertyTypes } from "@/db/schema/master-data";
+import { media } from "@/db/schema/media";
+import { properties, propertyMedia } from "@/db/schema/properties";
+import { pluralType } from "@/features/search/labels";
 import { contentTranslations } from "@/db/schema/translations";
 import {
   menuLabels,
@@ -113,7 +116,49 @@ export async function translationItems(
           .orderBy(desc(pages.updatedAt))
           .limit(limit)
       ).map((r) => ({ id: r.id, label: r.title, hint: `/${r.slug}` }));
+    case "names":
+      return [{ id: agency(), label: "Names", hint: "areas, types, facilities, badges, places" }];
   }
+}
+
+/**
+ * The names the site shows from the agency's data, each by its English (what the "names"
+ * glossary translates): areas, property types and their plurals, facilities, badges, kinds of
+ * nearby places, and short photo texts.
+ */
+export async function englishNames(db: DbOrTx): Promise<Record<string, string>> {
+  const a = agency();
+  const [locs, types, facs, bdgs, kinds, alts, propAlts] = await Promise.all([
+    db.select({ v: locations.name }).from(locations).where(eq(locations.agencyId, a)),
+    db.select({ v: propertyTypes.name }).from(propertyTypes).where(eq(propertyTypes.agencyId, a)),
+    db.select({ v: facilities.name }).from(facilities).where(eq(facilities.agencyId, a)),
+    db.select({ v: badges.name }).from(badges).where(eq(badges.agencyId, a)),
+    db.select({ v: poiTypes.name }).from(poiTypes).where(eq(poiTypes.agencyId, a)),
+    db
+      .selectDistinct({ alt: media.alt, caption: media.caption })
+      .from(media)
+      .where(eq(media.agencyId, a)),
+    db
+      .selectDistinct({ alt: propertyMedia.alt, caption: propertyMedia.caption })
+      .from(propertyMedia)
+      .innerJoin(properties, eq(properties.id, propertyMedia.propertyId))
+      .where(eq(properties.agencyId, a)),
+  ]);
+  const out: Record<string, string> = {};
+  const add = (v: string | null | undefined) => {
+    const s = v?.trim();
+    if (s && s.length <= 120) out[s] = s;
+  };
+  for (const r of [...locs, ...facs, ...bdgs, ...kinds]) add(r.v);
+  for (const r of types) {
+    add(r.v);
+    add(pluralType(r.v));
+  }
+  for (const r of [...alts, ...propAlts]) {
+    add(r.alt);
+    add(r.caption);
+  }
+  return Object.fromEntries(Object.entries(out).sort(([x], [y]) => x.localeCompare(y)));
 }
 
 /** The item's English, field by field (what a translation replaces). Null when it is gone. */
@@ -174,6 +219,8 @@ export async function englishOf(
         .where(own(pages));
       return r ? { title: r.title, texts: sectionTexts(r.sections) } : null;
     }
+    case "names":
+      return id === agency() ? { names: await englishNames(db) } : null;
   }
 }
 

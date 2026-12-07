@@ -11,6 +11,7 @@ import {
   type SearchLabels,
 } from "@/features/search/labels";
 import { parseSearch, searchHref } from "@/features/search/params";
+import { textsFor } from "@/lib/i18n/texts";
 
 const aed = { code: "AED", symbol: "AED", symbolPosition: "before", decimals: 2 } as const;
 const units = { currency: aed, areaUnit: "sqft" as const };
@@ -56,6 +57,21 @@ describe("search headings", () => {
         labels,
       ),
     ).toBe("Homes for sale in your drawn area");
+  });
+
+  it("uses the page's words and the plural it is given", () => {
+    const ar = textsFor("ar").search;
+    const f = parseSearch({}, { purpose: "sale", loc: ["dubai-marina"], type: ["apartments"] });
+    const arabic = {
+      ...labels,
+      places: { ...labels.places, "dubai-marina": "دبي مارينا" },
+      types: { ...labels.types, apartments: "شقة" },
+      plurals: { apartments: "شقق" },
+    };
+    const heading = searchHeading(f, arabic, ar);
+    expect(heading).toContain("شقق");
+    expect(heading).toContain("دبي مارينا");
+    expect(heading).not.toMatch(/[A-Za-z]/);
   });
 
   it("makes plural type names", () => {

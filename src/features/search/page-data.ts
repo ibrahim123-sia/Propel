@@ -19,8 +19,10 @@ import { loadListingCards, type ListingCardData } from "@/features/listings/card
 import { searchableStatuses } from "@/features/properties/status";
 import { loadSettings } from "@/features/settings/queries";
 import { tags } from "@/lib/cache-tags";
-import { searchChips, type SearchLabels, type SearchWords } from "./labels";
+import { searchChips, type SearchLabels, type SearchWords, pluralType } from "./labels";
 import { searchHref, type SearchFilters } from "./params";
+import { namesGlossary, withNames } from "@/features/translations/queries";
+import { swapNames } from "@/features/translations/registry";
 import { searchConditions } from "./query";
 
 /* Landing routes ---------------------------------------------------------------------- */
@@ -79,8 +81,18 @@ export async function landingFor(
 
 /* Labels for headings and chips ------------------------------------------------------- */
 
-/** Names for the slugs and ids in a search (cached per set of values). */
+/** Names for the slugs and ids in a search, in the page's language. */
 export async function searchLabels(f: SearchFilters): Promise<SearchLabels> {
+  const labels = await searchLabelsInEnglish(f);
+  const glossary = await namesGlossary();
+  const plurals = Object.fromEntries(
+    Object.entries(labels.types).map(([slug, name]) => [slug, pluralIn(name, glossary)]),
+  );
+  return { ...swapNames(labels, glossary), plurals };
+}
+
+/** Names for the slugs and ids in a search (cached per set of values). */
+async function searchLabelsInEnglish(f: SearchFilters): Promise<SearchLabels> {
   "use cache";
   cacheLife("hours");
   cacheTag(
@@ -153,7 +165,8 @@ export async function searchLabels(f: SearchFilters): Promise<SearchLabels> {
 /* Filter options ---------------------------------------------------------------------- */
 
 export type SearchOptions = {
-  types: Array<{ slug: string; name: string }>;
+  /** `plural`: in the page's language ("Apartments"). */
+  types: Array<{ slug: string; name: string; plural?: string }>;
   facilities: Array<{ id: string; name: string; group: string }>;
   furnishing: string[];
   rentPaymentOptions: number[];
@@ -164,6 +177,25 @@ export type SearchOptions = {
 };
 
 export async function searchOptions(): Promise<SearchOptions> {
+  const options = await searchOptionsInEnglish();
+  const glossary = await namesGlossary();
+  const swapped = swapNames(options, glossary);
+  return {
+    ...swapped,
+    types: options.types.map((t, i) => ({
+      ...swapped.types[i]!,
+      plural: pluralIn(t.name, glossary),
+    })),
+  };
+}
+
+/** A type's plural in the page's language: the glossary's plural, else its name. */
+function pluralIn(name: string, glossary: Record<string, string>): string {
+  const plural = pluralType(name);
+  return glossary[plural] ?? glossary[name] ?? plural;
+}
+
+async function searchOptionsInEnglish(): Promise<SearchOptions> {
   "use cache";
   cacheLife("hours");
   cacheTag(
@@ -242,6 +274,10 @@ export async function liveListingSlugByRef(ref: string): Promise<string | null> 
 
 /** One card for the map's selected pin; only listings that show in search. */
 export async function publicCard(id: string): Promise<ListingCardData | null> {
+  return withNames(await publicCardInEnglish(id));
+}
+
+async function publicCardInEnglish(id: string): Promise<ListingCardData | null> {
   "use cache";
   cacheLife("minutes");
   cacheTag(tags.listing(id), tags.search);

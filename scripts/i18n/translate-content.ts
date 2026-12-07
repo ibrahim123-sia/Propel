@@ -51,12 +51,16 @@ function unflatten(english: TranslationValues, flat: Record<string, string>): Tr
 }
 
 /** Long texts go to the model in parts so each answer stays within its length. */
-function chunks(source: Record<string, string>, max = 6000): Array<Record<string, string>> {
+function chunks(
+  source: Record<string, string>,
+  max = 6000,
+  maxTexts = 40,
+): Array<Record<string, string>> {
   const out: Array<Record<string, string>> = [];
   let cur: Record<string, string> = {};
   let size = 0;
   for (const [k, v] of Object.entries(source)) {
-    if (size + v.length > max && size > 0) {
+    if ((size + v.length > max || Object.keys(cur).length >= maxTexts) && size > 0) {
       out.push(cur);
       cur = {};
       size = 0;
@@ -75,14 +79,17 @@ try {
   for (const type of bundleTypes) {
     const items = await translationItems(db, type, "", 10_000);
     for (const item of items) {
-      if (
-        !all &&
-        Object.keys((await savedTranslations(db, type, item.id))[locale]?.values ?? {}).length
-      )
-        continue;
+      const saved = (await savedTranslations(db, type, item.id))[locale]?.values ?? {};
+      // Names grow with the data: only the ones not translated yet (all of them with --all).
+      const names = type === "names";
+      if (!all && !names && Object.keys(saved).length) continue;
       const english = await englishOf(db, type, item.id);
       if (!english) continue;
-      const source = flatten(english);
+      const known = names && !all ? ((saved.names ?? {}) as Record<string, string>) : {};
+      const source = Object.fromEntries(
+        Object.entries(flatten(english)).filter(([k]) => !(k.slice(6) in known)),
+      );
+      if (names && Object.keys(source).length === 0) continue;
       const result: Record<string, string> = {};
       let ok = true;
       for (const part of chunks(source)) {
@@ -114,6 +121,7 @@ try {
         continue;
       }
       const values = unflatten(english, result);
+      if (names) values.names = { ...known, ...(values.names as Record<string, string>) };
       await writeTranslation(db, {
         type,
         id: item.id,
