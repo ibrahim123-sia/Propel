@@ -25,6 +25,9 @@ export function createAdmin(email: string, password: string, name = "E2E Admin")
     [
       "--import",
       "tsx",
+      // Like `pnpm admin:create`: server-only modules load outside Next.js.
+      "--import",
+      "./scripts/lib/register-server-only.mjs",
       "scripts/setup/create-admin.ts",
       "--email",
       email,
