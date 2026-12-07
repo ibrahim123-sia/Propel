@@ -190,7 +190,9 @@ async function SearchContent({
           <NoResults f={f} labels={labels} units={units} />
         ) : (
           <section aria-label={t.results.label} className="flex flex-col gap-4">
-            <p className="text-[13px] text-text-muted">{showingText(result.total, result.page, t)}</p>
+            <p className="text-[13px] text-text-muted">
+              {showingText(result.total, result.page, t)}
+            </p>
             <ol className="flex flex-col gap-4 [&_[data-highlight=true]]:outline-2 [&_[data-highlight=true]]:outline-offset-2 [&_[data-highlight=true]]:outline-accent">
               {result.cards.map((card, i) => (
                 <li key={card.id}>
@@ -293,7 +295,10 @@ async function NoResults({
   units: Parameters<typeof searchChips>[2];
 }) {
   const { search: t } = await texts();
-  const [relax, nearby] = await Promise.all([relaxSuggestions(f, labels, units, t), siblingAreas(f)]);
+  const [relax, nearby] = await Promise.all([
+    relaxSuggestions(f, labels, units, t),
+    siblingAreas(f),
+  ]);
   const cleared = searchHref(clearedSearch(f, labels, units, t));
   return (
     <section
