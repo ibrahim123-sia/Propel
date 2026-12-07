@@ -13,6 +13,7 @@ import { format } from "@/lib/i18n";
 
 import { formatArea, perAreaFromSqm, areaUnitLabel, type AreaUnit } from "@/lib/units";
 import { ReadMore } from "./read-more";
+import { dateLocale } from "@/lib/i18n/dates";
 import { texts, currentLocale } from "@/lib/i18n/server";
 
 export type PageContext = {
@@ -23,10 +24,16 @@ export type PageContext = {
   permitsEnabled: boolean;
 };
 
-const longDate = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" });
-const shortDate = new Intl.DateTimeFormat("en", { month: "short", year: "numeric" });
+const longDate = (locale: string) =>
+  new Intl.DateTimeFormat(dateLocale(locale, "en"), {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+const shortDate = (locale: string) =>
+  new Intl.DateTimeFormat(dateLocale(locale, "en"), { month: "short", year: "numeric" });
 
-export const verifiedDate = (iso: string) => longDate.format(new Date(iso));
+export const verifiedDate = (iso: string, locale = "en") => longDate(locale).format(new Date(iso));
 
 const money = (amount: number, l: PublicListing, ctx: PageContext) =>
   displayPrice(amount, l.currency, ctx.visitorCurrency, ctx.rates).text;
@@ -217,7 +224,8 @@ export async function DetailsTable({
   if (l.agencyFeeText) rows.push([t.details.agencyFee, l.agencyFeeText]);
   if (l.isTenanted) rows.push([t.details.tenanted, t.details.tenantedValue]);
   if (ctx.permitsEnabled && l.permitNumber) rows.push([ctx.permitLabel, l.permitNumber]);
-  if (l.verifiedAt) rows.push([t.details.lastVerified, verifiedDate(l.verifiedAt)]);
+  if (l.verifiedAt)
+    rows.push([t.details.lastVerified, verifiedDate(l.verifiedAt, await currentLocale())]);
 
   return (
     <Section id="details" title={t.details.title}>
@@ -383,6 +391,7 @@ export async function PriceHistory({
   listing: PublicListing;
   ctx: PageContext;
 }) {
+  const locale = await currentLocale();
   const { property: t } = await texts();
   const changes = l.priceHistory.filter((h) => h.newPrice != null);
   if (changes.length === 0) return null;
@@ -430,7 +439,7 @@ export async function PriceHistory({
               className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"
             >
               <span className="text-text-muted">
-                {shortDate.format(new Date(p.at))} ·{" "}
+                {shortDate(locale).format(new Date(p.at))} ·{" "}
                 {i === 0 ? t.history.listed : t.history.changed}
               </span>
               <span className="font-semibold text-ink tabular">

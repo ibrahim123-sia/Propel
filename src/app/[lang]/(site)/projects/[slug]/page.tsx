@@ -39,17 +39,19 @@ import {
 } from "@/lib/units";
 import { redirectIfMoved } from "@/features/seo/serve";
 import { shareImage } from "@/features/og/cards";
+import { dateLocale } from "@/lib/i18n/dates";
 import { texts } from "@/lib/i18n/server";
 
 /** Per request: the slug (and the visitor's currency cookie) decide what renders; data is cached. */
 export const instant = false;
 
-const dateFormat = new Intl.DateTimeFormat("en", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
+const dateFormat = (locale: string) =>
+  new Intl.DateTimeFormat(dateLocale(locale, "en"), {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 
 export async function generateMetadata(
   props: PageProps<"/[lang]/projects/[slug]">,
@@ -238,7 +240,7 @@ export default async function ProjectPage(props: PageProps<"/[lang]/projects/[sl
                     {p.progressUpdatedAt && (
                       <span className="text-[12.5px] font-normal text-text-muted">
                         {format(t.progressUpdated, {
-                          date: dateFormat.format(new Date(p.progressUpdatedAt)),
+                          date: dateFormat(locale).format(new Date(p.progressUpdatedAt)),
                         })}
                       </span>
                     )}

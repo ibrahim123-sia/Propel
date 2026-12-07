@@ -97,7 +97,9 @@ export async function ContactCard({
         {l.verifiedAt && (
           <li className="flex items-center gap-2 text-success">
             <BadgeCheckIcon className="size-4 shrink-0" aria-hidden />
-            {format(t.contact.trustVerified, { date: verifiedDate(l.verifiedAt) })}
+            {format(t.contact.trustVerified, {
+              date: verifiedDate(l.verifiedAt, await currentLocale()),
+            })}
           </li>
         )}
         {ctx.permitsEnabled && l.permitNumber && (

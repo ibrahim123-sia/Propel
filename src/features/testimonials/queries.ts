@@ -8,6 +8,7 @@ import { media } from "@/db/schema/media";
 import { listingOptionsById, type ListingOption } from "@/features/content/listing-options";
 import { getPublicMedia, mediaUrl, type PublicMedia } from "@/features/media/queries";
 import { tags } from "@/lib/cache-tags";
+import { withNames } from "@/features/translations/queries";
 import type { TestimonialInput } from "./schema";
 
 export type TestimonialRow = {
@@ -64,6 +65,10 @@ export type PublicTestimonial = {
 
 /** Published testimonials in order (for the page builder's testimonials section). */
 export async function listPublicTestimonials(ids?: string[]): Promise<PublicTestimonial[]> {
+  return withNames(await listPublicTestimonialsInEnglish(ids));
+}
+
+async function listPublicTestimonialsInEnglish(ids?: string[]): Promise<PublicTestimonial[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.testimonials);

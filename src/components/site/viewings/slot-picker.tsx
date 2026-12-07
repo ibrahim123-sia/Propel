@@ -3,6 +3,8 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { format } from "@/lib/i18n";
+import { dateLocale } from "@/lib/i18n/dates";
+import { useLocale } from "@/components/i18n/locale-provider";
 import { useTexts } from "@/components/i18n/texts";
 
 type SlotData = { timeZone: string; slots: string[] };
@@ -23,17 +25,19 @@ const dayKey = (iso: string, timeZone: string) =>
     month: "2-digit",
     day: "2-digit",
   }).format(new Date(iso));
-const dayLabel = (iso: string, timeZone: string) =>
-  new Intl.DateTimeFormat("en-GB", {
+const dayLabel = (iso: string, timeZone: string, locale: string) =>
+  new Intl.DateTimeFormat(dateLocale(locale), {
     timeZone,
     weekday: "short",
     day: "numeric",
     month: "short",
   }).format(new Date(iso));
-const timeLabel = (iso: string, timeZone: string) =>
-  new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit" }).format(
-    new Date(iso),
-  );
+const timeLabel = (iso: string, timeZone: string, locale = "en") =>
+  new Intl.DateTimeFormat(dateLocale(locale), {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
 
 const field =
   "h-11 w-full rounded-input border border-input bg-surface px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-accent";
@@ -59,6 +63,7 @@ export function SlotPicker({
   error?: string;
 }) {
   const { viewings: t } = useTexts();
+  const locale = useLocale();
   const id = useId();
   const [data, setData] = useState<SlotData | null>(null);
   const [failed, setFailed] = useState(false);
@@ -140,8 +145,8 @@ export function SlotPicker({
             <option value="">{t.booking.pickTimePlaceholder}</option>
             {times.map((s) => (
               <option key={s} value={s}>
-                {timeLabel(s, zone)}
-                {showAgency ? ` (${timeLabel(s, data.timeZone)})` : ""}
+                {timeLabel(s, zone, locale)}
+                {showAgency ? ` (${timeLabel(s, data.timeZone, locale)})` : ""}
               </option>
             ))}
           </select>
@@ -154,10 +159,12 @@ export function SlotPicker({
         >
           <span>
             {t.booking.noTimesThatDay}{" "}
-            {format(t.booking.nextFree, { day: dayLabel(days.get(nextFree)![0]!, zone) })}
+            {format(t.booking.nextFree, { day: dayLabel(days.get(nextFree)![0]!, zone, locale) })}
           </span>
           <Button type="button" variant="outline-site" size="sm" onClick={() => pickDay(nextFree)}>
-            {format(t.booking.useNextFree, { day: dayLabel(days.get(nextFree)![0]!, zone) })}
+            {format(t.booking.useNextFree, {
+              day: dayLabel(days.get(nextFree)![0]!, zone, locale),
+            })}
           </Button>
         </div>
       )}

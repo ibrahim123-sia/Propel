@@ -12,12 +12,14 @@ import { format } from "@/lib/i18n";
 
 import { useHydrated } from "@/lib/use-hydrated";
 import { SlotPicker, visitorZone } from "./slot-picker";
+import { dateLocale } from "@/lib/i18n/dates";
+import { useLocale } from "@/components/i18n/locale-provider";
 import { useTexts } from "@/components/i18n/texts";
 
 type Errors = Partial<Record<"start" | "name" | "phone" | "email" | "notes" | "consent", string>>;
 
-const longTime = (iso: string) =>
-  new Intl.DateTimeFormat("en-GB", {
+const longTime = (iso: string, locale: string) =>
+  new Intl.DateTimeFormat(dateLocale(locale), {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -86,6 +88,7 @@ function SiteBookingForm({
   agentName: string;
 }) {
   const { viewings: t } = useTexts();
+  const locale = useLocale();
   const hydrated = useHydrated();
   const honeypotId = useId();
   const [type, setType] = useState<"in_person" | "video">("in_person");
@@ -105,7 +108,7 @@ function SiteBookingForm({
     return (
       <div className="flex flex-col gap-3">
         <FormAlert tone="success">
-          {format(t.booking.booked, { when: longTime(booked.start) })}{" "}
+          {format(t.booking.booked, { when: longTime(booked.start, locale) })}{" "}
           {format(t.booking.bookedNote, { agent: agentName })}
         </FormAlert>
         {booked.token && (

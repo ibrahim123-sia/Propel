@@ -9,7 +9,8 @@ import type { PublicPage } from "@/features/cms/page-public";
 import { getSettings } from "@/features/settings/queries";
 import { siteOrigin } from "@/features/site/url";
 import { format } from "@/lib/i18n";
-import { texts } from "@/lib/i18n/server";
+import { dateLocale } from "@/lib/i18n/dates";
+import { texts, currentLocale } from "@/lib/i18n/server";
 
 const heroTypes = new Set(["hero_search", "hero_simple"]);
 
@@ -90,9 +91,10 @@ async function LegalLayout({
 }) {
   const { pages: pagesText, cms } = await texts();
   const updated = page.publishedAt
-    ? new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone }).format(
-        new Date(page.publishedAt),
-      )
+    ? new Intl.DateTimeFormat(dateLocale(await currentLocale(), "en"), {
+        dateStyle: "long",
+        timeZone,
+      }).format(new Date(page.publishedAt))
     : null;
   return (
     <div className="pt-10 pb-6 lg:pt-14">
@@ -145,7 +147,7 @@ export async function PreviewBanner({
   timeZone: string;
 }) {
   const { cms } = await texts();
-  const until = new Intl.DateTimeFormat("en", {
+  const until = new Intl.DateTimeFormat(dateLocale(await currentLocale(), "en"), {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone,

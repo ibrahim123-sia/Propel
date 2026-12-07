@@ -24,6 +24,7 @@ import { getPublicMedia, type PublicMedia } from "@/features/media/queries";
 import { htmlToText } from "@/features/site/seo";
 import { siteOrigin } from "@/features/site/url";
 import { tags } from "@/lib/cache-tags";
+import { withNames } from "@/features/translations/queries";
 import {
   postReferences,
   postWordCount,
@@ -123,6 +124,12 @@ async function toCards(rows: CardRow[]): Promise<PostCardData[]> {
 export async function listPublicPosts(
   query: InsightsQuery,
 ): Promise<{ cards: PostCardData[]; total: number; page: number; pages: number }> {
+  return withNames(await listPublicPostsInEnglish(query));
+}
+
+async function listPublicPostsInEnglish(
+  query: InsightsQuery,
+): Promise<{ cards: PostCardData[]; total: number; page: number; pages: number }> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.posts);
@@ -183,6 +190,10 @@ export type PublicCategory = {
 
 /** Every category with its number of published posts, in the admin's order. */
 export async function publicCategories(): Promise<PublicCategory[]> {
+  return withNames(await publicCategoriesInEnglish());
+}
+
+async function publicCategoriesInEnglish(): Promise<PublicCategory[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.posts);
@@ -263,6 +274,10 @@ export type PublicPost = {
 
 /** The post page: the post with its byline, body pieces, tags and up to three related posts. */
 export async function getPublicPost(slug: string): Promise<PublicPost | null> {
+  return withNames(await getPublicPostInEnglish(slug));
+}
+
+async function getPublicPostInEnglish(slug: string): Promise<PublicPost | null> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.posts);
@@ -362,6 +377,10 @@ export async function getPublicPost(slug: string): Promise<PublicPost | null> {
 
 /** Published posts by id, in the order given (an area guide's related posts). */
 export async function publicPostCards(ids: string[]): Promise<PostCardData[]> {
+  return withNames(await publicPostCardsInEnglish(ids));
+}
+
+async function publicPostCardsInEnglish(ids: string[]): Promise<PostCardData[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.posts);

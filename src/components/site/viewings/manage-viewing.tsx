@@ -7,10 +7,12 @@ import { cancelViewingAction, rescheduleViewingAction } from "@/features/viewing
 import { format } from "@/lib/i18n";
 
 import { SlotPicker } from "./slot-picker";
+import { dateLocale } from "@/lib/i18n/dates";
+import { useLocale } from "@/components/i18n/locale-provider";
 import { useTexts } from "@/components/i18n/texts";
 
-const longTime = (iso: string) =>
-  new Intl.DateTimeFormat("en-GB", {
+const longTime = (iso: string, locale: string) =>
+  new Intl.DateTimeFormat(dateLocale(locale), {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -21,6 +23,7 @@ const longTime = (iso: string) =>
 /** Move or cancel a viewing from its private link (09 §5, no login needed). */
 export function ManageViewing({ token, bookUrl }: { token: string; bookUrl: string }) {
   const { viewings: t } = useTexts();
+  const locale = useLocale();
   const [mode, setMode] = useState<"idle" | "move" | "cancel">("idle");
   const [start, setStart] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
@@ -48,7 +51,7 @@ export function ManageViewing({ token, bookUrl }: { token: string; bookUrl: stri
       setMode("idle");
       return setMessage({
         tone: "success",
-        text: format(t.manage.moved, { when: longTime(start) }),
+        text: format(t.manage.moved, { when: longTime(start, locale) }),
       });
     }
     if (res.code === "SLOT_TAKEN") {

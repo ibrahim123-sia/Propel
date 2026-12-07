@@ -15,6 +15,7 @@ import { parseSearch, searchHref, type SearchFilters } from "@/features/search/p
 import { searchListings, searchPins, type SearchPin } from "@/features/search/query";
 import { tags } from "@/lib/cache-tags";
 import { renderRichText, richTextToPlain } from "@/lib/rich-text";
+import { withNames } from "@/features/translations/queries";
 import type { SectionPropsOf } from "./sections";
 
 /** What the newer section types show (08 §1), read from the agency's own records. */
@@ -35,6 +36,12 @@ export type TestimonialCard = {
 };
 
 export async function testimonialCards(
+  props: Pick<SectionPropsOf<"testimonials">, "source" | "testimonialIds" | "count">,
+): Promise<TestimonialCard[]> {
+  return withNames(await testimonialCardsInEnglish(props));
+}
+
+async function testimonialCardsInEnglish(
   props: Pick<SectionPropsOf<"testimonials">, "source" | "testimonialIds" | "count">,
 ): Promise<TestimonialCard[]> {
   "use cache";
@@ -145,6 +152,12 @@ export type PostCard = {
 };
 
 export async function postCards(
+  props: Pick<SectionPropsOf<"blog_posts">, "source" | "categoryId" | "count">,
+): Promise<PostCard[]> {
+  return withNames(await postCardsInEnglish(props));
+}
+
+async function postCardsInEnglish(
   props: Pick<SectionPropsOf<"blog_posts">, "source" | "categoryId" | "count">,
 ): Promise<PostCard[]> {
   "use cache";

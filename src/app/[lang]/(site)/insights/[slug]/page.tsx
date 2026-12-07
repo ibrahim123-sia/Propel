@@ -23,7 +23,7 @@ import { siteOrigin, siteUrl } from "@/features/site/url";
 import { format } from "@/lib/i18n";
 
 import { shareImage } from "@/features/og/cards";
-import { texts } from "@/lib/i18n/server";
+import { texts, currentLocale } from "@/lib/i18n/server";
 
 /** Per request: the slug (and the visitor's currency for listing cards) decide what renders. */
 export const instant = false;
@@ -144,7 +144,9 @@ export default async function PostPage(props: PageProps<"/[lang]/insights/[slug]
                 )}
               </span>
             )}
-            <time dateTime={p.publishedAt}>{postDate(p.publishedAt, zone)}</time>
+            <time dateTime={p.publishedAt}>
+              {postDate(p.publishedAt, zone, await currentLocale())}
+            </time>
             <span aria-hidden>·</span>
             <span>{format(t.readingTime, { minutes: p.readingMinutes })}</span>
           </div>

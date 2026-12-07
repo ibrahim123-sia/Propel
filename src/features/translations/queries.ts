@@ -6,7 +6,6 @@ import { currentAgencyId } from "@/db/schema/_common";
 import { contentTranslations } from "@/db/schema/translations";
 import { log } from "@/lib/log";
 import { defaultLocale, type SiteLocale } from "@/lib/i18n/locales";
-import { currentLocale } from "@/lib/i18n/server";
 import { getSettings } from "@/features/settings/queries";
 import type { SettingGroup } from "@/db/schema/system";
 import type { SettingsOf } from "@/features/settings/schema";
@@ -56,6 +55,18 @@ export async function translationsOf(
   }
 }
 
+/**
+ * The page's language, loaded only when asked: these loaders also run in scripts and tests,
+ * where there is no page (and no root params), and then show English.
+ */
+async function pageLocale(): Promise<SiteLocale> {
+  try {
+    return await (await import("@/lib/i18n/server")).currentLocale();
+  } catch {
+    return defaultLocale;
+  }
+}
+
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v : null);
 const map = (v: unknown): Record<string, string> =>
   v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, string>) : {};
@@ -72,7 +83,7 @@ export async function localized<T extends { id: string }>(
     t: { text: (field: string) => string | null; map: (field: string) => Record<string, string> },
   ) => T,
 ): Promise<T[]> {
-  const locale = await currentLocale();
+  const locale = await pageLocale();
   if (locale === defaultLocale || items.length === 0) return items;
   const all = await translationsOf(type, locale);
   return items.map((item) => {
@@ -131,7 +142,7 @@ export function localizeListing<
 
 /** Translated listing titles by id, for listing cards (see CardContext.titles). */
 export async function listingTitles(): Promise<Record<string, string> | undefined> {
-  const locale = await currentLocale();
+  const locale = await pageLocale();
   if (locale === defaultLocale) return undefined;
   const all = await translationsOf("property", locale);
   const out: Record<string, string> = {};
@@ -214,7 +225,7 @@ export async function localizeGuides<
 
 /** The "names" glossary in a language: English name -> translation (empty for English). */
 export async function namesGlossary(locale?: SiteLocale): Promise<Record<string, string>> {
-  const l = locale ?? (await currentLocale());
+  const l = locale ?? (await pageLocale());
   if (l === defaultLocale) return {};
   const all = await translationsOf("names", l);
   return Object.fromEntries(

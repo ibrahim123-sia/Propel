@@ -33,7 +33,8 @@ import {
   type DistanceUnit,
   type UnitWords,
 } from "@/lib/units";
-import { texts } from "@/lib/i18n/server";
+import { texts, currentLocale } from "@/lib/i18n/server";
+import { dateLocale } from "@/lib/i18n/dates";
 import type { Texts } from "@/lib/i18n/texts";
 
 /** Per visitor: their own picks (cookie or account), or the ids of a shared link. */
@@ -50,7 +51,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const longDate = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" });
+const longDate = (locale: string) =>
+  new Intl.DateTimeFormat(dateLocale(locale, "en"), {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 
 function handoverText(value: string, quarter: string): string {
   const m = value.match(/^(\d{4})-(\d{2})-\d{2}$/);
@@ -141,6 +147,7 @@ async function ownIds(): Promise<{ ids: string[]; accountEmail: string | null }>
  */
 export default async function ComparePage(props: PageProps<"/[lang]/tools/compare">) {
   const { compare: t, search: words } = await texts();
+  const locale = await currentLocale();
   const search = await props.searchParams;
   const shared = search.ids !== undefined;
   const own = shared ? null : await ownIds();
@@ -285,7 +292,9 @@ export default async function ComparePage(props: PageProps<"/[lang]/tools/compar
     {
       key: "verified",
       label: t.rows.verified,
-      cells: items.map((i) => (i.verifiedAt ? longDate.format(new Date(i.verifiedAt)) : "—")),
+      cells: items.map((i) =>
+        i.verifiedAt ? longDate(locale).format(new Date(i.verifiedAt)) : "—",
+      ),
     },
     {
       key: "agent",

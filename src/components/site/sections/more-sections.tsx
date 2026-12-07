@@ -7,7 +7,7 @@ import {
   PlusIcon,
   StarIcon,
 } from "lucide-react";
-import { localizeFaqs } from "@/features/translations/queries";
+import { localizeFaqs, localizePosts } from "@/features/translations/queries";
 import { cn } from "cn";
 import { resolveMapStyle } from "@/components/maps/map-style";
 import { JsonLd } from "@/components/site/json-ld";
@@ -39,7 +39,8 @@ import { PageForm } from "./page-form";
 import { Carousel, CustomHtmlScripts, SectionMap, VideoFacade } from "./section-clients";
 import { Buttons, withCurrency, type SectionContext } from "./section-parts";
 import { SectionHeading, SectionShell } from "./section-shell";
-import { texts } from "@/lib/i18n/server";
+import { dateLocale } from "@/lib/i18n/dates";
+import { texts, currentLocale } from "@/lib/i18n/server";
 
 /** Renderers of the section types added with the page builder (08 §1). Server components. */
 
@@ -357,11 +358,13 @@ export async function DeveloperLogos({ s }: { s: Of<"developer_logos"> }) {
   );
 }
 
-const postDate = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
+const postDate = (locale: string) =>
+  new Intl.DateTimeFormat(dateLocale(locale, "en"), { dateStyle: "medium", timeZone: "UTC" });
 
 export async function BlogPosts({ s }: { s: Of<"blog_posts"> }) {
   const { cms } = await texts();
-  const list = await postCards(s.props);
+  const list = await localizePosts(await postCards(s.props));
+  const locale = await currentLocale();
   if (list.length === 0) return null;
   return (
     <SectionShell style={s.style} label={s.props.heading}>
@@ -396,7 +399,7 @@ export async function BlogPosts({ s }: { s: Of<"blog_posts"> }) {
                 <p className="text-[13px] text-text-muted">
                   {[
                     p.category,
-                    p.publishedAt ? postDate.format(new Date(p.publishedAt)) : null,
+                    p.publishedAt ? postDate(locale).format(new Date(p.publishedAt)) : null,
                     format(cms.posts.minutes, { n: p.readingMinutes }),
                   ]
                     .filter(Boolean)
