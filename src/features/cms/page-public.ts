@@ -11,6 +11,7 @@ import { tags } from "@/lib/cache-tags";
 import { verifyToken } from "@/lib/signed-token";
 import { isValidSlug } from "@/lib/slug";
 import type { PageTemplate } from "./page-schema";
+import { withNames } from "@/features/translations/queries";
 import { parseSection, type Section } from "./sections";
 
 /** A page as the site renders it (06 §1 "any /[slug]", the home page, the preview). */
@@ -160,12 +161,14 @@ export async function findPublicPage(slug: string): Promise<PublicPage | null> {
 
 export type PageLink = { label: string; href: string };
 
+type LegalLinks = { privacy: PageLink | null; terms: PageLink | null; cookies: PageLink | null };
+
 /** The policy pages chosen in Settings -> Legal that are published, for footers and banners. */
-export async function legalPageLinks(): Promise<{
-  privacy: PageLink | null;
-  terms: PageLink | null;
-  cookies: PageLink | null;
-}> {
+export async function legalPageLinks(): Promise<LegalLinks> {
+  return withNames(await legalPageLinksInEnglish());
+}
+
+async function legalPageLinksInEnglish(): Promise<LegalLinks> {
   "use cache";
   cacheLife("max");
   cacheTag(tags.pages, tags.settings("legal"));

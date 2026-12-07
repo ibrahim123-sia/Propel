@@ -272,6 +272,15 @@ export async function englishNames(db: DbOrTx): Promise<Record<string, string>> 
     add(r.name);
     add(r.description);
   }
+  // Footer column titles and the links to the legal pages.
+  const [menuTitles, pageTitles] = await Promise.all([
+    db.select({ v: menus.title }).from(menus).where(eq(menus.agencyId, a)),
+    db
+      .select({ v: pages.title })
+      .from(pages)
+      .where(and(eq(pages.agencyId, a), isNull(pages.deletedAt))),
+  ]);
+  for (const r of [...menuTitles, ...pageTitles]) add(r.v);
   for (const v of [market.permit.label, ...market.ownershipTypes, ...market.furnishingOptions])
     add(v);
   for (const r of people) for (const v of r.languages) add(v);

@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/db/client";
 import { tags } from "@/lib/cache-tags";
-import { translationsOf } from "@/features/translations/queries";
+import { translationsOf, withNames } from "@/features/translations/queries";
 import { currentLocale } from "@/lib/i18n/server";
 import { buildSiteMenus } from "./queries";
 import type { SiteMenus } from "./schema";
@@ -13,6 +13,10 @@ import type { SiteMenus } from "./schema";
  * area guide or category expires that content's tag.
  */
 export async function getSiteMenus(): Promise<SiteMenus> {
+  return withNames(await getSiteMenusInEnglish());
+}
+
+async function getSiteMenusInEnglish(): Promise<SiteMenus> {
   "use cache";
   cacheLife("hours");
   cacheTag(

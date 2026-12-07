@@ -6,6 +6,7 @@ import { currentAgencyId } from "@/db/schema/_common";
 import { pages } from "@/db/schema/cms";
 import { loadSettings } from "@/features/settings/queries";
 import { tags } from "@/lib/cache-tags";
+import { withNames } from "@/features/translations/queries";
 import { announcementWindow, secondsUntil } from "./announcement";
 
 export type LiveAnnouncement = { text: string; link: { label: string; href: string } | null };
@@ -31,6 +32,10 @@ export async function getAnnouncement(): Promise<LiveAnnouncement | null> {
 
 /** Privacy, terms and cookie policy links for the footer (Settings -> Legal), when published. */
 export async function getLegalLinks(): Promise<Array<{ label: string; href: string }>> {
+  return withNames(await getLegalLinksInEnglish());
+}
+
+async function getLegalLinksInEnglish(): Promise<Array<{ label: string; href: string }>> {
   "use cache";
   cacheLife("hours");
   cacheTag(tags.settings("legal"), tags.pages);
