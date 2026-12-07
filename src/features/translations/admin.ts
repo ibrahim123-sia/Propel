@@ -3,15 +3,25 @@ import { and, asc, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
 import type { DbOrTx } from "@/db/client";
 import { currentAgencyId } from "@/db/schema/_common";
 import { pages } from "@/db/schema/cms";
-import { areaGuides, faqs, menus, posts } from "@/db/schema/content";
-import { badges, facilities, locations, poiTypes, propertyTypes } from "@/db/schema/master-data";
+import { areaGuides, faqs, menus, postCategories, posts, testimonials } from "@/db/schema/content";
+import {
+  badges,
+  developers,
+  facilities,
+  locations,
+  poiTypes,
+  propertyTypes,
+} from "@/db/schema/master-data";
 import { media } from "@/db/schema/media";
 import { paymentPlanSteps, paymentPlans } from "@/db/schema/payment-plans";
 import { agents } from "@/db/schema/people";
+import { projectUnitTypes, projects } from "@/db/schema/projects";
 import { areaPriceStats } from "@/db/schema/stats";
 import { loadSettings } from "@/features/settings/queries";
 import { properties, propertyMedia } from "@/db/schema/properties";
 import { pluralType } from "@/features/search/labels";
+import { suggestSummaryLabel } from "@/features/payment-plans/schema";
+import { bedsRange } from "@/features/projects/public";
 import { contentTranslations } from "@/db/schema/translations";
 import {
   menuLabels,
@@ -150,7 +160,7 @@ export async function englishNames(db: DbOrTx): Promise<Record<string, string>> 
         .innerJoin(properties, eq(properties.id, propertyMedia.propertyId))
         .where(eq(properties.agencyId, a)),
       db
-        .select({ title: agents.title, reply: agents.replyTimeText })
+        .select({ title: agents.title, reply: agents.replyTimeText, languages: agents.languages })
         .from(agents)
         .where(eq(agents.agencyId, a)),
       db
@@ -158,24 +168,69 @@ export async function englishNames(db: DbOrTx): Promise<Record<string, string>> 
         .from(paymentPlans)
         .where(eq(paymentPlans.agencyId, a)),
       db
-        .selectDistinct({ label: paymentPlanSteps.label, timing: paymentPlanSteps.timingText })
+        .select({
+          planId: paymentPlanSteps.paymentPlanId,
+          stage: paymentPlanSteps.stage,
+          percent: paymentPlanSteps.percent,
+          label: paymentPlanSteps.label,
+          timing: paymentPlanSteps.timingText,
+        })
         .from(paymentPlanSteps)
-        .where(eq(paymentPlanSteps.agencyId, a)),
+        .where(eq(paymentPlanSteps.agencyId, a))
+        .orderBy(asc(paymentPlanSteps.paymentPlanId), asc(paymentPlanSteps.sortOrder)),
       db
         .selectDistinct({ note: areaPriceStats.sourceNote })
         .from(areaPriceStats)
         .where(eq(areaPriceStats.agencyId, a)),
     ]);
-  const [general, contact, ai, website] = await Promise.all([
+  const [homes, projs, units, devs, quotes, cats] = await Promise.all([
+    db
+      .select({
+        fee: properties.agencyFeeText,
+        furnishing: properties.furnishing,
+        ownership: properties.ownership,
+        view: properties.view,
+        handover: properties.handoverText,
+      })
+      .from(properties)
+      .where(eq(properties.agencyId, a)),
+    db
+      .select({
+        summary: projects.unitTypesSummary,
+        highlights: projects.highlights,
+        handover: projects.handoverText,
+      })
+      .from(projects)
+      .where(eq(projects.agencyId, a)),
+    db
+      .select({
+        v: projectUnitTypes.name,
+        projectId: projectUnitTypes.projectId,
+        beds: projectUnitTypes.beds,
+      })
+      .from(projectUnitTypes)
+      .where(eq(projectUnitTypes.agencyId, a)),
+    db.select({ v: developers.description }).from(developers).where(eq(developers.agencyId, a)),
+    db
+      .select({ quote: testimonials.quote, role: testimonials.roleText })
+      .from(testimonials)
+      .where(eq(testimonials.agencyId, a)),
+    db
+      .select({ name: postCategories.name, description: postCategories.description })
+      .from(postCategories)
+      .where(eq(postCategories.agencyId, a)),
+  ]);
+  const [general, contact, ai, website, market] = await Promise.all([
     loadSettings("general", db),
     loadSettings("contact", db),
     loadSettings("ai", db),
     loadSettings("website", db),
+    loadSettings("market", db),
   ]);
   const out: Record<string, string> = {};
   const add = (v: string | null | undefined) => {
     const s = v?.trim();
-    if (s && s.length <= 300) out[s] = s;
+    if (s && s.length <= 600) out[s] = s;
   };
   for (const r of [...locs, ...facs, ...bdgs, ...kinds]) add(r.v);
   for (const r of types) {
@@ -199,6 +254,27 @@ export async function englishNames(db: DbOrTx): Promise<Record<string, string>> 
     add(r.timing);
   }
   for (const r of sources) add(r.note);
+  for (const r of homes) {
+    for (const v of [r.fee, r.furnishing, r.ownership, r.handover, ...r.view]) add(v);
+  }
+  for (const r of projs) for (const v of [r.summary, r.handover, ...r.highlights]) add(v);
+  for (const r of [...units, ...devs]) add(r.v);
+  // Texts the site builds from the data: "Studio to 3 beds", "70/30 post-handover".
+  const bedsByProject = Map.groupBy(units, (u) => u.projectId);
+  for (const list of bedsByProject.values()) add(bedsRange(list.map((u) => u.beds)));
+  for (const list of Map.groupBy(steps, (st) => st.planId).values())
+    add(suggestSummaryLabel(list.map((st) => ({ ...st, timingText: st.timing }))));
+  for (const r of quotes) {
+    add(r.quote);
+    add(r.role);
+  }
+  for (const r of cats) {
+    add(r.name);
+    add(r.description);
+  }
+  for (const v of [market.permit.label, ...market.ownershipTypes, ...market.furnishingOptions])
+    add(v);
+  for (const r of people) for (const v of r.languages) add(v);
   for (const v of [
     general.shortDescription,
     general.poweredBy.text,

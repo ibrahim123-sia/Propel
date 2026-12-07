@@ -1,5 +1,5 @@
 import Link from "@/components/i18n/link";
-import { listingTitles, localizeListing } from "@/features/translations/queries";
+import { listingTitles, localizeListing, siteSettings } from "@/features/translations/queries";
 import { currentLocale } from "@/lib/i18n/server";
 import { ArrowRightIcon } from "lucide-react";
 import type { Metadata } from "next";
@@ -118,7 +118,7 @@ export default async function PropertyPage(props: PageProps<"/[lang]/property/[s
   const [{ code, rates }, market, contact, general, integrations, leadSettings, modules] =
     await Promise.all([
       visitorCurrency(),
-      getSettings("market"),
+      siteSettings("market"),
       getSettings("contact"),
       getSettings("general"),
       getSettings("integrations"),
@@ -260,6 +260,8 @@ export default async function PropertyPage(props: PageProps<"/[lang]/property/[s
             {l.plan && (
               <Section id="plan" title={t.plan.title}>
                 <PaymentPlanView
+                  words={t.plan}
+                  locale={await currentLocale()}
                   headingLevel={3}
                   scheduleHref={`/api/brochure/property/${l.id}/schedule`}
                   steps={l.plan.steps}

@@ -400,7 +400,19 @@ export const de: Translation = {
       lastVerified: "Zuletzt geprüft",
     },
     facilities: { title: "Ausstattung" },
-    plan: { title: "Zahlungsplan" },
+    plan: {
+      title: "Zahlungsplan",
+      stages: {
+        booking: "Reservierung",
+        construction: "Bauphase",
+        handover: "Übergabe",
+        post_handover: "Nach Übergabe",
+      },
+      instalmentsAbout: "({count} × etwa {amount})",
+      instalments: "{count} Raten",
+      due: "Fällig am {date}",
+      download: "Zahlungsplan herunterladen (PDF)",
+    },
     rentPayments: {
       title: "Mietzahlungen",
       intro: "Wie die Jahresmiete gezahlt werden kann.",

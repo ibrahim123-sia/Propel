@@ -396,7 +396,19 @@ export const hi: Translation = {
       lastVerified: "आख़िरी जाँच",
     },
     facilities: { title: "सुविधाएँ" },
-    plan: { title: "भुगतान योजना" },
+    plan: {
+      title: "भुगतान योजना",
+      stages: {
+        booking: "बुकिंग",
+        construction: "निर्माण",
+        handover: "हैंडओवर",
+        post_handover: "हैंडओवर के बाद",
+      },
+      instalmentsAbout: "({count} × लगभग {amount})",
+      instalments: "{count} किस्तें",
+      due: "देय {date}",
+      download: "भुगतान अनुसूची डाउनलोड करें (PDF)",
+    },
     rentPayments: {
       title: "किराये का भुगतान",
       intro: "सालाना किराया कैसे चुकाया जा सकता है।",

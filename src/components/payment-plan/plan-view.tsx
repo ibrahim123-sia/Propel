@@ -11,7 +11,16 @@ import {
   type PlanStage,
   type PlanStep,
 } from "@/features/payment-plans/schema";
+import { format } from "@/lib/i18n";
+import { property as englishProperty } from "@/lib/i18n/dictionaries/property";
 import { formatMoney, type CurrencyFormat } from "@/lib/money";
+
+/** The block's words; the site passes the page's language, the admin keeps English. */
+export type PlanWords = {
+  readonly [K in keyof typeof englishProperty.plan]: K extends "stages"
+    ? Readonly<Record<PlanStage, string>>
+    : string;
+};
 
 /** One colour per stage, from the design tokens (02 §2). */
 export const stageColors: Record<PlanStage, string> = {
@@ -21,15 +30,13 @@ export const stageColors: Record<PlanStage, string> = {
   post_handover: "bg-text-muted",
 };
 
-const dueFormat = new Intl.DateTimeFormat("en", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
-export function formatDueDate(date: string): string {
-  return dueFormat.format(new Date(`${date}T00:00:00Z`));
+export function formatDueDate(date: string, locale = "en"): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
 }
 
 /**
@@ -45,6 +52,8 @@ export function PaymentPlanView({
   headingLevel = 3,
   preview,
   scheduleHref,
+  words = englishProperty.plan,
+  locale = "en",
 }: {
   steps: ReadonlyArray<Omit<PlanStep, "id"> & { id?: string }>;
   summaryLabel?: string | null;
@@ -56,6 +65,9 @@ export function PaymentPlanView({
   preview?: boolean;
   /** The site's "Download payment schedule" PDF (06 §5.8). */
   scheduleHref?: string;
+  words?: PlanWords;
+  /** The page's language (due dates). */
+  locale?: string;
 }) {
   const label = summaryLabel || suggestSummaryLabel(steps);
   const total = planTotalBasisPoints(steps);
@@ -65,9 +77,9 @@ export function PaymentPlanView({
   const width = Math.max(total, 10_000);
 
   return (
-    <section aria-label="Payment plan" className={cn("flex flex-col gap-4", className)}>
+    <section aria-label={words.title} className={cn("flex flex-col gap-4", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <Heading className="font-display text-[1.15rem] text-ink">Payment plan</Heading>
+        <Heading className="font-display text-[1.15rem] text-ink">{words.title}</Heading>
         {label && (
           <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[12.5px] font-semibold text-accent">
             {label}
@@ -106,7 +118,7 @@ export function PaymentPlanView({
             >
               <div className="flex items-center gap-2 text-[12px] font-semibold tracking-wide text-text-muted uppercase">
                 <span className={cn("size-2 rounded-full", stageColors[s.stage])} aria-hidden />
-                {stageLabels[s.stage]}
+                {words === englishProperty.plan ? stageLabels[s.stage] : words.stages[s.stage]}
               </div>
               <p className="flex items-baseline gap-2">
                 <span className="font-display text-[1.6rem] leading-none text-ink tabular">
@@ -120,8 +132,13 @@ export function PaymentPlanView({
                   {s.instalmentsCount ? (
                     <span className="font-normal text-text-muted">
                       {" "}
-                      ({s.instalmentsCount} × about{" "}
-                      {formatMoney(Math.round(amounts[i]! / s.instalmentsCount), price.currency)})
+                      {format(words.instalmentsAbout, {
+                        count: s.instalmentsCount,
+                        amount: formatMoney(
+                          Math.round(amounts[i]! / s.instalmentsCount),
+                          price.currency,
+                        ),
+                      })}
                     </span>
                   ) : null}
                 </p>
@@ -130,8 +147,10 @@ export function PaymentPlanView({
                 <p className="text-[13px] text-text">
                   {[
                     s.timingText,
-                    s.instalmentsCount && !amounts ? `${s.instalmentsCount} instalments` : "",
-                    s.dueDate ? `Due ${formatDueDate(s.dueDate)}` : "",
+                    s.instalmentsCount && !amounts
+                      ? format(words.instalments, { count: s.instalmentsCount })
+                      : "",
+                    s.dueDate ? format(words.due, { date: formatDueDate(s.dueDate, locale) }) : "",
                   ]
                     .filter(Boolean)
                     .join(" · ")}
@@ -150,7 +169,7 @@ export function PaymentPlanView({
           className="inline-flex items-center gap-2 self-start text-[14px] font-semibold text-accent hover:underline print:hidden"
         >
           <DownloadIcon className="size-4" aria-hidden />
-          Download payment schedule (PDF)
+          {words.download}
         </a>
       )}
       {preview && problem && steps.length > 0 && (

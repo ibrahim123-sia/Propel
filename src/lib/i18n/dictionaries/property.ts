@@ -84,7 +84,19 @@ export const property = {
     lastVerified: "Last verified",
   },
   facilities: { title: "Facilities" },
-  plan: { title: "Payment plan" },
+  plan: {
+    title: "Payment plan",
+    stages: {
+      booking: "Booking",
+      construction: "Construction",
+      handover: "Handover",
+      post_handover: "Post-handover",
+    },
+    instalmentsAbout: "({count} × about {amount})",
+    instalments: "{count} instalments",
+    due: "Due {date}",
+    download: "Download payment schedule (PDF)",
+  },
   rentPayments: {
     title: "Rent payments",
     intro: "How the yearly rent can be paid.",

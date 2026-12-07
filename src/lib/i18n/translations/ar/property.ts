@@ -82,7 +82,19 @@ export const property: Translation["property"] = {
     lastVerified: "آخر تحقق",
   },
   facilities: { title: "المرافق" },
-  plan: { title: "خطة الدفع" },
+  plan: {
+    title: "خطة الدفع",
+    stages: {
+      booking: "الحجز",
+      construction: "البناء",
+      handover: "التسليم",
+      post_handover: "بعد التسليم",
+    },
+    instalmentsAbout: "({count} × حوالي {amount})",
+    instalments: "{count} دفعات",
+    due: "تستحق في {date}",
+    download: "تنزيل جدول الدفعات (PDF)",
+  },
   rentPayments: {
     title: "دفعات الإيجار",
     intro: "طريقة دفع الإيجار السنوي.",

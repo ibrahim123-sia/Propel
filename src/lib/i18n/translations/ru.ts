@@ -390,7 +390,19 @@ export const ru: Translation = {
       lastVerified: "Последняя проверка",
     },
     facilities: { title: "Удобства" },
-    plan: { title: "План оплаты" },
+    plan: {
+      title: "План оплаты",
+      stages: {
+        booking: "Бронирование",
+        construction: "Строительство",
+        handover: "Сдача",
+        post_handover: "После сдачи",
+      },
+      instalmentsAbout: "({count} × около {amount})",
+      instalments: "Платежей: {count}",
+      due: "Срок: {date}",
+      download: "Скачать график платежей (PDF)",
+    },
     rentPayments: {
       title: "Оплата аренды",
       intro: "Как можно оплатить годовую аренду.",

@@ -393,6 +393,8 @@ export default async function ProjectPage(props: PageProps<"/[lang]/projects/[sl
           {p.plan && (
             <div className="rounded-[20px] bg-surface p-6 shadow-soft">
               <PaymentPlanView
+                words={(await texts()).property.plan}
+                locale={locale}
                 steps={p.plan.steps}
                 summaryLabel={p.plan.summaryLabel}
                 notes={p.plan.notes}
