@@ -31,6 +31,7 @@ export const ru: Translation = {
       social: "Мы в соцсетях",
       links: "Ссылки",
       legal: "Правовая информация",
+      photos: "Фото: {source}",
     },
     maintenance: {
       title: "Скоро вернёмся",

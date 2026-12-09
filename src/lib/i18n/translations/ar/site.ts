@@ -29,6 +29,7 @@ export const site: Translation["site"] = {
     social: "تابعنا",
     links: "روابط",
     legal: "قانوني",
+    photos: "الصور من {source}",
   },
   maintenance: {
     title: "سنعود قريبًا",

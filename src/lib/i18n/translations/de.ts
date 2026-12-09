@@ -31,6 +31,7 @@ export const de: Translation = {
       social: "Folgen Sie uns",
       links: "Links",
       legal: "Rechtliches",
+      photos: "Fotos von {source}",
     },
     maintenance: {
       title: "Wir sind gleich wieder da",

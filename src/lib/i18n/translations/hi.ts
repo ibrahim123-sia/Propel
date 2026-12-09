@@ -31,6 +31,7 @@ export const hi: Translation = {
       social: "हमें फ़ॉलो करें",
       links: "लिंक",
       legal: "कानूनी",
+      photos: "{source} से फ़ोटो",
     },
     maintenance: {
       title: "हम जल्द लौटेंगे",

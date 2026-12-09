@@ -6,6 +6,7 @@ import { siteSettings } from "@/features/translations/queries";
 import { socialKeys } from "@/features/settings/schema";
 import { currentYear } from "@/features/site/time";
 import { getLegalLinks } from "@/features/website/site";
+import { env } from "@/lib/env";
 import { format } from "@/lib/i18n";
 import { CookieSettingsLink } from "./cookie-banner";
 import { Logo } from "./logo";
@@ -149,6 +150,7 @@ export async function SiteFooter() {
               </Anchor>
             ))}
             <CookieSettingsLink className="underline-offset-4 hover:text-surface hover:underline" />
+            {env().DEMO_MODE && <PhotoCredit text={site.footer.photos} />}
           </div>
           {general.poweredBy.show && general.poweredBy.text && (
             <PoweredBy text={general.poweredBy.text} url={general.poweredBy.url} />
@@ -167,5 +169,28 @@ function PoweredBy({ text, url }: { text: string; url: string }) {
     </Anchor>
   ) : (
     <span className="text-surface/70">{text}</span>
+  );
+}
+
+/**
+ * The demo's listing photos come from Pixabay (scripts/demo/fetch-property-photos.ts), which
+ * asks sites to show where their images come from. Only on the demo: an agency's own site
+ * shows its own photos.
+ */
+function PhotoCredit({ text }: { text: string }) {
+  const [before, after = ""] = text.split("{source}");
+  return (
+    <span>
+      {before}
+      <Anchor
+        href="https://pixabay.com/"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline-offset-4 hover:text-surface hover:underline"
+      >
+        Pixabay
+      </Anchor>
+      {after}
+    </span>
   );
 }

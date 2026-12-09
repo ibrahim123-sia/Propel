@@ -32,6 +32,7 @@ export const site = {
     social: "Follow us",
     links: "Links",
     legal: "Legal",
+    photos: "Photos from {source}",
   },
   maintenance: {
     title: "We'll be right back",
