@@ -54,7 +54,13 @@ import {
   type Picture,
 } from "./images";
 import { seedPages } from "./pages";
-import { loadRealPhotos } from "./real-photos";
+import {
+  listingNoun,
+  listingPhotoAlt,
+  loadPhotoLibrary,
+  projectPhotoAlt,
+  type LibraryShot,
+} from "./photo-library";
 import { seedContent } from "./content";
 import { seedCrm } from "./crm";
 import { seedViewings } from "./viewings";
@@ -141,7 +147,7 @@ async function storePicture(
   pic: Picture,
   meta: { fileName: string; alt: string; folder: string; caption?: string | null },
 ): Promise<string> {
-  const ext = pic.mime === "image/png" ? "png" : "jpg";
+  const ext = pic.mime === "image/png" ? "png" : pic.mime === "image/webp" ? "webp" : "jpg";
   const key = publicKey(meta.fileName, ext);
   await (await getStorage()).put(key, pic.bytes, pic.mime);
   const [row] = await db
@@ -428,46 +434,28 @@ export async function seedPreset(
 
   // Pictures ------------------------------------------------------------------------------
   progress("Pictures");
+  // Real photos from the demo's photo library (photo-library.ts) when its files are here: each
+  // listing, project and content page gets its own. Otherwise drawn scenes from a shared pool.
+  // Listings and projects pick from the pool in any case, so the random sequence, and every
+  // value seeded after it, is the same with or without the library; a scene is only drawn and
+  // stored once something uses it.
+  const library = await loadPhotoLibrary(preset.key);
+  progress(
+    library ? `Photo library: ${library.count} photos` : "Drawn pictures (no photo library)",
+  );
   type Shot = {
-    id: string;
-    kind:
-      | "living"
-      | "bedroom"
-      | "kitchen"
-      | "bathroom"
-      | "tower"
-      | "villa"
-      | "pool"
-      | "office"
-      | "land";
+    id: () => Promise<string>;
+    kind: "living" | "bedroom" | "kitchen" | "tower" | "villa" | "pool";
   };
   const shots: Shot[] = [];
   const alts: Record<Shot["kind"], string> = {
     living: "Living room with floor-to-ceiling windows",
     bedroom: "Bedroom with a large window",
     kitchen: "Fitted kitchen",
-    bathroom: "Bathroom",
     tower: "Building exterior",
     villa: "Villa with garden and pool",
     pool: "Swimming pool",
-    office: "Office space",
-    land: "Plot of land",
   };
-  // Real photos when `pnpm seed:photos` downloaded them; drawn scenes for any kind without.
-  const real = await loadRealPhotos();
-  for (const [kind, photos] of real) {
-    if (!(kind in alts)) continue;
-    for (const [i, photo] of photos.entries())
-      shots.push({
-        id: await storePicture(db, photo, {
-          fileName: `${kind}-${i + 1}`,
-          alt: photo.alt ?? alts[kind as Shot["kind"]],
-          caption: photo.credit,
-          folder: "listings",
-        }),
-        kind: kind as Shot["kind"],
-      });
-  }
   for (const [i, p] of palettes.entries()) {
     const set: Array<[Shot["kind"], () => Promise<Picture>]> = [
       ["living", () => livingRoom(p, i * 11 + 3)],
@@ -478,15 +466,57 @@ export async function seedPreset(
       ["pool", () => pool(p)],
     ];
     for (const [kind, draw] of set) {
-      if (real.has(kind)) continue;
-      const id = await storePicture(db, await draw(), {
-        fileName: `${kind}-${i + 1}`,
-        alt: alts[kind],
-        folder: "listings",
-      });
+      let stored: Promise<string> | null = null;
+      const id = () =>
+        (stored ??= draw().then((pic) =>
+          storePicture(db, pic, {
+            fileName: `${kind}-${i + 1}`,
+            alt: alts[kind],
+            folder: "listings",
+          }),
+        ));
       shots.push({ id, kind });
     }
   }
+  const drawn = (list: Shot[]) => Promise.all(list.map((s) => s.id()));
+  /** Stores a library entry's photos (once per entry) and returns their media ids in order. */
+  const libraryIds = new Map<string, Promise<string[]>>();
+  const fromLibrary = (
+    section: "listings" | "projects" | "site",
+    key: string,
+    meta: { fileName: string; folder: string; alt: (shot: LibraryShot, i: number) => string },
+  ): Promise<string[]> | null => {
+    const list = library?.manifest[section][key];
+    if (!library || !list?.length) return null;
+    const cacheKey = `${section}:${key}`;
+    let ids = libraryIds.get(cacheKey);
+    if (!ids) {
+      ids = (async () => {
+        const out: string[] = [];
+        for (const [i, shot] of list.entries())
+          out.push(
+            await storePicture(db, await library.read(shot), {
+              fileName: `${meta.fileName}-${String(i + 1).padStart(2, "0")}-${shot.room.replace("_", "-")}`,
+              alt: meta.alt(shot, i),
+              folder: meta.folder,
+            }),
+          );
+        return out;
+      })();
+      // A failed read is tried again on the next call (the listing seed retries).
+      ids.catch(() => libraryIds.delete(cacheKey));
+      libraryIds.set(cacheKey, ids);
+    }
+    return ids;
+  };
+  const sitePhoto = async (key: string, fallback: Shot | undefined, alt: string) =>
+    (
+      await fromLibrary("site", key, {
+        fileName: key.replace(":", "-"),
+        folder: "site",
+        alt: (shot) => shot.alt ?? alt,
+      })
+    )?.[0] ?? (await fallback?.id());
   const plans = new Map<number, string>();
   for (const beds of [1, 2, 3, 4])
     plans.set(
@@ -497,7 +527,7 @@ export async function seedPreset(
         folder: "listings/plans",
       }),
     );
-  const ofKind = (kind: Shot["kind"]) => shots.filter((s) => s.kind === kind).map((s) => s.id);
+  const ofKind = (kind: Shot["kind"]) => shots.filter((s) => s.kind === kind);
 
   // Agents --------------------------------------------------------------------------------
   progress("Agents");
@@ -617,7 +647,14 @@ export async function seedPreset(
       5,
       6,
     );
-    for (const [i, mediaId] of gallery.entries())
+    const galleryIds =
+      (await fromLibrary("projects", p.key, {
+        fileName: p.slug,
+        folder: "projects",
+        alt: (shot) =>
+          projectPhotoAlt(shot.room, { name: p.name, area: locByKey.get(p.location)!.name }),
+      })) ?? (await drawn(gallery));
+    for (const [i, mediaId] of galleryIds.entries())
       await db
         .insert(projectMedia)
         .values({ projectId: id, mediaId, kind: "photo", sortOrder: i, isCover: i === 0 });
@@ -682,30 +719,34 @@ export async function seedPreset(
     const villaLike = shape === "house";
     const commercial = shape === "commercial" || shape === "shop";
     const plot = shape === "plot";
-    const has = (kind: Shot["kind"]) => shots.some((s) => s.kind === kind);
-    // The cover first: the outside of the building or house (or the plot), then the rooms.
-    const outside: Shot["kind"] =
-      plot && has("land") ? "land" : villaLike || plot ? "villa" : "tower";
+    // Drawn scenes: the cover first (the outside of the building or house), then the rooms.
+    const outside: Shot["kind"] = villaLike || plot ? "villa" : "tower";
     const kinds: Array<Shot["kind"]> = plot
-      ? has("land")
-        ? ["land"]
-        : ["villa", "pool"]
+      ? ["villa", "pool"]
       : villaLike
-        ? ["living", "bedroom", "kitchen", "bathroom", "pool", "villa"]
+        ? ["living", "bedroom", "kitchen", "pool", "villa"]
         : commercial
-          ? has("office")
-            ? ["office", "tower"]
-            : ["tower", "living"]
-          : ["living", "bedroom", "kitchen", "bathroom", "pool", "tower"];
-    const cover = r.pick(shots.filter((s) => s.kind === outside).map((s) => s.id));
-    const photoIds = [
+          ? ["tower", "living"]
+          : ["living", "bedroom", "kitchen", "pool", "tower"];
+    const cover = r.pick(shots.filter((s) => s.kind === outside));
+    const scenes = [
       cover,
       ...r.some(
-        shots.filter((s) => kinds.includes(s.kind) && s.id !== cover).map((s) => s.id),
+        shots.filter((s) => kinds.includes(s.kind) && s !== cover),
         5,
         plot ? 6 : 11,
       ),
     ];
+    const noun = listingNoun(
+      preset.propertyTypes.find((t) => t.key === typeKey)?.name ?? typeKey,
+      plot || commercial ? null : beds,
+    );
+    const photoIds =
+      (await fromLibrary("listings", slugify(title), {
+        fileName: slugify(title, 40),
+        folder: "listings",
+        alt: (shot) => listingPhotoAlt(shot.room, { noun, area: loc.name, house: villaLike }),
+      })) ?? (await drawn(scenes));
     const facilityPick = plot ? [] : r.some(facilityIds, 5, 9);
     const description = listingDescription(
       title,
@@ -842,7 +883,7 @@ export async function seedPreset(
   }
 
   // Home page (06 §3) from sections; the page builder (Phase 5) edits it.
-  const heroImage = ofKind("villa")[0] ?? shots[0]!.id;
+  const heroImage = await sitePhoto("hero", ofKind("villa")[0], "A family home with a pool");
   await db.insert(pages).values({
     title: "Home",
     slug: "home",
@@ -914,9 +955,9 @@ export async function seedPreset(
   progress("Pages");
   await seedPages(db, preset.pages, {
     images: {
-      living: ofKind("living")[0],
-      villa: ofKind("villa")[1] ?? ofKind("villa")[0],
-      tower: ofKind("tower")[0],
+      living: await sitePhoto("page:living", ofKind("living")[0], "A bright living room"),
+      villa: await sitePhoto("page:villa", ofKind("villa")[1], "A house with a garden"),
+      tower: await sitePhoto("page:tower", ofKind("tower")[0], "Apartment buildings"),
     },
   });
   if (preset.content) {
@@ -924,6 +965,7 @@ export async function seedPreset(
     await seedContent(db, preset.content, {
       now,
       store: (pic, meta) => storePicture(db, pic, meta),
+      photos: (key, meta) => fromLibrary("site", key, meta),
       locationKeys: new Map(preset.locations.map((l) => [l.key, l.slug])),
     });
   }

@@ -33,6 +33,7 @@ import {
   villa,
   type Picture,
 } from "./images";
+import type { LibraryShot } from "./photo-library";
 
 /**
  * Demo website content (16 §1 "Content"): blog posts, area guides, FAQs and testimonials,
@@ -87,6 +88,11 @@ type Store = (
   pic: Picture,
   meta: { fileName: string; alt: string; folder: string },
 ) => Promise<string>;
+
+type LibraryPhotos = (
+  key: string,
+  meta: { fileName: string; folder: string; alt: (shot: LibraryShot, i: number) => string },
+) => Promise<string[]> | null;
 
 const DAY = 86_400_000;
 const text = (t: string) => ({ type: "text" as const, text: t });
@@ -177,7 +183,13 @@ async function toDoc(
 export async function seedContent(
   db: Db,
   content: SeedContent,
-  options: { now: Date; store: Store; locationKeys: Map<string, string> },
+  options: {
+    now: Date;
+    store: Store;
+    locationKeys: Map<string, string>;
+    /** Real photos from the demo's photo library ("post:<slug>", "guide:<location key>"). */
+    photos?: LibraryPhotos;
+  },
 ): Promise<void> {
   const { now, store } = options;
   // Location key -> id (the preset's keys, via their slugs).
@@ -222,11 +234,15 @@ export async function seedContent(
   // Posts, newest first in the list.
   const postIds: string[] = [];
   for (const [i, p] of content.posts.entries()) {
-    const cover = await store(await picture(p.cover, 40 + i), {
+    const coverMeta = {
       fileName: `insights-${slugify(p.title)}`,
       alt: p.title,
       folder: "insights",
-    });
+    };
+    const cover =
+      (
+        await options.photos?.(`post:${slugify(p.title)}`, { ...coverMeta, alt: () => p.title })
+      )?.[0] ?? (await store(await picture(p.cover, 40 + i), coverMeta));
     const body = await prepareBody(db, await toDoc(db, p.body, locationIds));
     const published = new Date(now.getTime() - p.daysAgo * DAY);
     const area = p.relatedArea ? locationIds.get(p.relatedArea) : undefined;
@@ -261,11 +277,18 @@ export async function seedContent(
     const locationId = locationIds.get(g.location);
     if (!locationId) continue;
     const name = locRows.find((l) => l.id === locationId)!.name;
-    const cover = await store(await picture(g.cover, 60 + i), {
+    const real = await options.photos?.(`guide:${g.location}`, {
       fileName: `area-${slugify(name)}`,
-      alt: name,
       folder: "areas",
+      alt: (_, j) => (j === 0 ? name : (g.photos[j - 1]?.caption ?? name)),
     });
+    const cover =
+      real?.[0] ??
+      (await store(await picture(g.cover, 60 + i), {
+        fileName: `area-${slugify(name)}`,
+        alt: name,
+        folder: "areas",
+      }));
     const body = await prepareBody(db, await toDoc(db, g.body, locationIds));
     const published = new Date(now.getTime() - (30 + i) * DAY);
     const [row] = await db
@@ -286,11 +309,13 @@ export async function seedContent(
       })
       .returning({ id: areaGuides.id });
     for (const [j, ph] of g.photos.entries()) {
-      const mediaId = await store(await picture(ph.picture, 80 + i * 5 + j), {
-        fileName: `area-${slugify(name)}-${j + 1}`,
-        alt: ph.caption,
-        folder: "areas",
-      });
+      const mediaId =
+        real?.[j + 1] ??
+        (await store(await picture(ph.picture, 80 + i * 5 + j), {
+          fileName: `area-${slugify(name)}-${j + 1}`,
+          alt: ph.caption,
+          folder: "areas",
+        }));
       await db
         .insert(areaGuideMedia)
         .values({ guideId: row!.id, mediaId, sortOrder: j, caption: ph.caption });
