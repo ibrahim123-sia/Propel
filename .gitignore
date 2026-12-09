@@ -58,6 +58,7 @@ next-env.d.ts
 !/docs/OPERATIONS.md
 !/docs/HANDOVER_CHECKLIST.md
 !/docs/CUSTOMIZING.md
+!/docs/photo-credits.json
 
 # Vercel CLI project link
 .vercel
