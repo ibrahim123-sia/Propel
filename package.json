@@ -26,7 +26,7 @@
     "db:check-migrations": "tsx scripts/db/check-migrations.ts",
     "db:seed": "tsx --import ./scripts/lib/register-server-only.mjs src/db/seed/index.ts",
     "db:reset": "tsx --import ./scripts/lib/register-server-only.mjs scripts/db/reset.ts",
-    "seed:photos": "tsx scripts/demo/seed-photos.ts",
+    "photos:fetch": "tsx --import ./scripts/lib/register-server-only.mjs scripts/demo/fetch-property-photos.ts",
     "demo:reset": "tsx --import ./scripts/lib/register-server-only.mjs scripts/demo/reset.ts",
     "demo:remove": "tsx --import ./scripts/lib/register-server-only.mjs scripts/demo/remove.ts",
     "health": "tsx --import ./scripts/lib/register-server-only.mjs scripts/setup/health.ts",
